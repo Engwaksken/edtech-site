@@ -745,6 +745,26 @@ if ($categoriesQuery) {
     $categoriesQuery->free();
 }
 
+$kh_category_counts = [];
+$kh_total_active = 0;
+$khCountRes = $conn->query("SELECT category, COUNT(*) AS n FROM resources WHERE status = 'active' GROUP BY category");
+while ($khCountRes && ($khRow = $khCountRes->fetch_assoc())) {
+    $kh_total_active += (int) $khRow['n'];
+    $khCat = trim((string) $khRow['category']);
+    if ($khCat !== '') {
+        $kh_category_counts[$khCat] = (int) $khRow['n'];
+    }
+}
+$kh_category_tones = [
+    'Best Practices'      => 'amber',
+    'Case Studies'        => 'violet',
+    'Regulatory Updates'  => 'teal',
+    'Toolkits'            => 'orange',
+    'Market Intelligence' => 'blue',
+    'Templates'           => 'slate',
+    'Programme Guides'    => 'green',
+];
+
 // Fixed Knowledge Hub categories first, then any older categories still in use.
 $all_cats = array_values(array_unique(array_merge(
     array_values(array_diff(ECO_KH_CATEGORIES, ['Other'])),
@@ -835,9 +855,21 @@ $to_record = min(
 $page_title = 'Knowledge Hub';
 $current_nav = 'venture_resources';
 ob_start();
-
+$kh_css_ver = (int) @filemtime(__DIR__ . '/assets/css/knowledge-hub.css');
 ?>
+    <link rel="stylesheet" href="<?= dash_h(rtrim((string) SITE_URL, '/') . '/assets/css/knowledge-hub.css?v=' . $kh_css_ver) ?>">
     <style>
+        .kh-portal { padding-top: 0; background: transparent; }
+        .kh-portal .kh-cats { margin: 0 0 22px; }
+        .kh-portal .kh-regulatory { margin: 0 0 22px; }
+        .kh-portal .kh-card__uploader { font-size: .76rem; color: #64748b; margin-top: 6px; }
+        .kh-portal .kh-card__note { flex-basis: 100%; font-size: .8rem; padding: 8px 10px; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+        .kh-portal .kh-grid { padding: 18px; }
+        .kh-portal .kh-card__footer { flex-direction: column; align-items: stretch; }
+        .kh-portal .kh-card__actions { margin-left: 0; }
+        .kh-portal .kh-card__actions > *, .kh-portal .kh-card__actions form .kh-btn { flex: 1; }
+        .kh-portal .kh-card__actions form { display: flex; }
+        @media (max-width: 600px) { .kh-portal .kh-grid { padding: 12px; } }
         .vp-content > .venture-wrap {
             width: 100%;
             min-height: 0;
@@ -1044,22 +1076,13 @@ ob_start();
                 margin-top: 5px;
             }
         }
-.kh-regulatory{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #0d9488;border-radius:14px;padding:16px 20px;margin:0 0 20px}
-.kh-regulatory-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.kh-regulatory-head h3{margin:0;font-size:1rem;color:#0f172a}
-.kh-regulatory-head a{font-size:.85rem;font-weight:700}
-.kh-regulatory ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.kh-regulatory li{padding:10px 12px;background:#f8fafc;border-radius:10px}
-.kh-regulatory li strong{display:block;font-size:.92rem;color:#0f172a}
-.kh-regulatory li span{font-size:.76rem;color:#64748b}
-.kh-regulatory li p{margin:4px 0 0;font-size:.84rem;color:#475569}
     </style>
 <?php
 $portal_extra_head = ob_get_clean();
 include __DIR__ . '/layout.php';
 ?>
 
-<div class="venture-wrap">
+<div class="venture-wrap kh-page kh-portal">
     <div class="venture-shell">
 
         <div class="venture-top">
@@ -1068,8 +1091,8 @@ include __DIR__ . '/layout.php';
 
                 <p>
                     Welcome, <?= dash_h($venture_name) ?>.
-                    Browse guides, templates and learning materials, grouped by who shared them.
-                    Open a group to see its resources, or request access to restricted items.
+                    Best practices, case studies, regulatory updates and toolkits, free for fellowship ventures.
+                    Pick a topic below, or open a group to see what each contributor has shared.
                 </p>
             </div>
         </div>
@@ -1161,40 +1184,42 @@ include __DIR__ . '/layout.php';
                     </a>
                 <?php endforeach; ?>
 
-                <?php foreach ($all_cats as $category): ?>
-                    <a
-                        href="<?= dash_h(
-                            dash_filter_url([
-                                'category' => $category,
-                            ])
-                        ) ?>"
-                        class="filter-chip <?= $filter_cat === $category ? 'active' : '' ?>"
-                    >
-                        <i class="fa <?= dash_h(eco_kh_category_icon($category)) ?>"></i>
-                        <?= dash_h($category) ?>
-                    </a>
-                <?php endforeach; ?>
             </div>
         </div>
 
+        <nav class="kh-cats" aria-label="Browse by topic">
+            <a class="kh-cat<?= $filter_cat === '' ? ' is-active' : '' ?>" href="<?= dash_h(dash_filter_url(['category' => null])) ?>">
+                <span class="kh-cat__icon kh-tone-slate"><i class="fa fa-th-large" aria-hidden="true"></i></span>
+                <span class="kh-cat__name">All topics</span>
+                <span class="kh-cat__count"><?= (int) $kh_total_active ?></span>
+            </a>
+            <?php foreach ($all_cats as $category): ?>
+                <a class="kh-cat<?= $filter_cat === $category ? ' is-active' : '' ?>" href="<?= dash_h(dash_filter_url(['category' => $category])) ?>"<?= $filter_cat === $category ? ' aria-current="page"' : '' ?>>
+                    <span class="kh-cat__icon kh-tone-<?= dash_h($kh_category_tones[$category] ?? 'slate') ?>"><i class="fa <?= dash_h(eco_kh_category_icon($category)) ?>" aria-hidden="true"></i></span>
+                    <span class="kh-cat__name"><?= dash_h($category) ?></span>
+                    <span class="kh-cat__count"><?= (int) ($kh_category_counts[$category] ?? 0) ?></span>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+
         <?php if ($kh_regulatory && $filter_cat === ''): ?>
-            <section class="kh-regulatory" aria-labelledby="khRegTitle">
+            <div class="kh-regulatory" role="region" aria-labelledby="khRegTitle">
                 <div class="kh-regulatory-head">
-                    <h3 id="khRegTitle"><i class="fa fa-balance-scale"></i> Latest regulatory updates</h3>
-                    <a href="<?= dash_h(dash_filter_url(['category' => 'Regulatory Updates'])) ?>">View all</a>
+                    <h2 id="khRegTitle"><i class="fa fa-balance-scale" aria-hidden="true"></i> Latest regulatory updates</h2>
+                    <a href="<?= dash_h(dash_filter_url(['category' => 'Regulatory Updates'])) ?>">View all <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
                 <ul>
                     <?php foreach ($kh_regulatory as $reg): ?>
                         <li>
+                            <span class="kh-regulatory-date"><?= dash_h(date('j M Y', strtotime((string) $reg['created_at']))) ?></span>
                             <strong><?= dash_h($reg['title']) ?></strong>
-                            <span><?= dash_h(date('j M Y', strtotime((string) $reg['created_at']))) ?></span>
                             <?php if (trim((string) $reg['description']) !== ''): ?>
-                                <p><?= dash_h(eco_excerpt((string) $reg['description'], 160)) ?></p>
+                                <p><?= dash_h(eco_excerpt((string) $reg['description'], 140)) ?></p>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
-            </section>
+            </div>
         <?php endif; ?>
 
         <?php if ($total_resources > 0): ?>
@@ -1289,7 +1314,7 @@ include __DIR__ . '/layout.php';
                         </span>
                     </summary>
 
-                    <div class="resource-grid kh-panel">
+                    <div class="kh-grid kh-panel">
 
                         <?php foreach ($uploaderResources as $resource): ?>
                             <?php
@@ -1364,218 +1389,75 @@ include __DIR__ . '/layout.php';
                             );
                             ?>
 
-                            <article class="resource-card">
-
-                                <div class="resource-thumb <?= dash_h($typeData['class']) ?>">
-
+                            <?php
+                            $khCategory = trim((string) ($resource['category'] ?? ''));
+                            $khTone = $kh_category_tones[$khCategory] ?? 'slate';
+                            $khCreated = strtotime((string) ($resource['created_at'] ?? '')) ?: 0;
+                            $khIsNew = $khCreated > 0 && $khCreated >= strtotime('-30 days');
+                            ?>
+                            <article class="kh-card">
+                                <div class="kh-card__media kh-tone-<?= dash_h($khTone) ?>">
                                     <?php if ($thumbnail !== ''): ?>
-
-                                        <img
-                                            src="<?= dash_h(
-                                                dash_asset_url($thumbnail)
-                                            ) ?>"
-                                            alt="<?= dash_h($resourceTitle) ?>"
-                                            loading="lazy"
-                                        >
-
+                                        <img src="<?= dash_h(dash_asset_url($thumbnail)) ?>" alt="" loading="lazy">
                                     <?php else: ?>
-
-                                        <i class="fa <?= dash_h($typeData['icon']) ?>"></i>
-
+                                        <i class="fa <?= dash_h($khCategory !== '' ? eco_kh_category_icon($khCategory) : $typeData['icon']) ?>" aria-hidden="true"></i>
                                     <?php endif; ?>
-
-                                    <?php if ($accessLevel === 'public'): ?>
-
-                                        <span class="resource-badge badge-public">
-                                            <i class="fa fa-globe"></i>
-                                            Public
-                                        </span>
-
-                                    <?php else: ?>
-
-                                        <span class="resource-badge badge-locked">
-                                            <i class="fa fa-lock"></i>
-                                            Restricted
-                                        </span>
-
-                                    <?php endif; ?>
-
+                                    <?php if ($khIsNew): ?><span class="kh-card__new">New</span><?php endif; ?>
                                 </div>
 
-                                <div class="resource-body">
-
-                                    <?php if (!empty($resource['category'])): ?>
-
-                                        <span class="resource-category">
-                                            <i class="fa fa-tag"></i>
-
-                                            <?= dash_h(
-                                                $resource['category']
-                                            ) ?>
-                                        </span>
-
+                                <div class="kh-card__body">
+                                    <?php if ($khCategory !== ''): ?>
+                                        <a class="kh-card__cat kh-tone-text-<?= dash_h($khTone) ?>" href="<?= dash_h(dash_filter_url(['category' => $khCategory])) ?>"><?= dash_h($khCategory) ?></a>
                                     <?php endif; ?>
-
-                                    <h3>
-                                        <?= dash_h($resourceTitle) ?>
-                                    </h3>
-
+                                    <h3 class="kh-card__title"><?= dash_h($resourceTitle) ?></h3>
                                     <?php if ($resourceDescription !== ''): ?>
-
-                                        <p>
-                                            <?= dash_h(
-                                                mb_strimwidth(
-                                                    $resourceDescription,
-                                                    0,
-                                                    120,
-                                                    '...'
-                                                )
-                                            ) ?>
-                                        </p>
-
+                                        <p class="kh-card__desc"><?= dash_h(eco_excerpt($resourceDescription, 160)) ?></p>
                                     <?php endif; ?>
-
-                                    <div class="resource-meta">
-                                        <span>
-                                            <i class="fa <?= dash_h($typeData['icon']) ?>"></i>
-
-                                            <?= dash_h($typeData['label']) ?>
-                                        </span>
-
-                                        <?php if ($fileSize !== ''): ?>
-                                            <span>
-                                                <i class="fa fa-database"></i>
-
-                                                <?= dash_h($fileSize) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
-
-                                    <div class="resource-upload-info">
-                                        <span>
-                                            <i class="fa fa-user"></i>
-
-                                            <?= dash_h(
-                                                $resource['uploaded_by_name']
-                                                ?? 'System'
-                                            ) ?>
-                                        </span>
-
-                                        <span>
-                                            <i class="fa fa-calendar-alt"></i>
-
-                                            <?= dash_h($uploadedDate) ?>
-                                        </span>
-                                    </div>
+                                    <ul class="kh-card__meta">
+                                        <li><i class="fa <?= dash_h($typeData['icon']) ?>" aria-hidden="true"></i> <?= dash_h($typeData['label']) ?></li>
+                                        <?php if ($fileSize !== ''): ?><li><?= dash_h($fileSize) ?></li><?php endif; ?>
+                                        <?php if ($khCreated > 0): ?><li>Added <?= dash_h(date('j M Y', $khCreated)) ?></li><?php endif; ?>
+                                    </ul>
+                                    <div class="kh-card__uploader"><i class="fa fa-user" aria-hidden="true"></i> Shared by <?= dash_h($resource['uploaded_by_name'] ?? 'Programme team') ?></div>
                                 </div>
 
-                                <div class="resource-footer">
-
-                                    <?php if ($isPending): ?>
-
-                                        <div class="request-status status-pending">
-                                            <i class="fa fa-clock"></i>
-                                            Request pending approval
-                                        </div>
-
-                                    <?php elseif ($isRejected): ?>
-
-                                        <div class="request-status status-rejected">
-                                            <i class="fa fa-times-circle"></i>
-                                            Request rejected
-
-                                            <?php if (!empty($resource['admin_note'])): ?>
-                                                <br>
-
-                                                <small>
-                                                    <?= dash_h(
-                                                        $resource['admin_note']
-                                                    ) ?>
-                                                </small>
-                                            <?php endif; ?>
-                                        </div>
-
+                                <div class="kh-card__footer">
+                                    <?php if ($accessLevel === 'public'): ?>
+                                        <span class="kh-access kh-access--free"><i class="fa fa-globe-africa" aria-hidden="true"></i> Free download</span>
                                     <?php elseif ($isApproved): ?>
-
-                                        <div class="request-status status-approved">
-                                            <i class="fa fa-check-circle"></i>
-                                            Access approved
-                                        </div>
-
-                                    <?php endif; ?>
-
-                                    <?php if ($canDownload): ?>
-
-                                        <?php if ($isPdf): ?>
-
-                                            <div class="resource-actions">
-                                                <a
-                                                    href="<?= dash_h($viewUrl) ?>"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="btn btn-outline"
-                                                >
-                                                    <i class="fa fa-eye"></i>
-                                                    View
-                                                </a>
-
-                                                <a
-                                                    href="<?= dash_h($downloadUrl) ?>"
-                                                    class="btn btn-primary"
-                                                >
-                                                    <i class="fa fa-download"></i>
-                                                    Download
-                                                </a>
-                                            </div>
-
-                                        <?php else: ?>
-
-                                            <a
-                                                href="<?= dash_h($downloadUrl) ?>"
-                                                class="btn btn-primary w-100"
-                                            >
-                                                <i class="fa fa-download"></i>
-                                                Download
-                                            </a>
-
-                                        <?php endif; ?>
-
+                                        <span class="kh-access kh-access--open"><i class="fa fa-unlock" aria-hidden="true"></i> Unlocked for you</span>
                                     <?php elseif ($isPending): ?>
-
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline w-100"
-                                            disabled
-                                        >
-                                            <i class="fa fa-clock"></i>
-                                            Awaiting Approval
-                                        </button>
-
-                                    <?php elseif ($kh_auto_approve): ?>
-
-                                        <form method="POST" action="includes/process-resources.php" class="w-100">
-                                            <input type="hidden" name="action" value="request_access">
-                                            <input type="hidden" name="resource_id" value="<?= (int) $resource['id'] ?>">
-                                            <button type="submit" class="btn btn-primary w-100">
-                                                <i class="fa fa-unlock"></i>
-                                                Get Free Access
-                                            </button>
-                                        </form>
-
+                                        <span class="kh-access kh-access--locked"><i class="fa fa-clock" aria-hidden="true"></i> Awaiting approval</span>
+                                    <?php elseif ($isRejected): ?>
+                                        <span class="kh-access kh-access--locked"><i class="fa fa-times-circle" aria-hidden="true"></i> Request declined</span>
                                     <?php else: ?>
-
-                                        <button
-                                            type="button"
-                                            class="btn btn-primary w-100 request-access-btn"
-                                            data-resource-id="<?= (int) $resource['id'] ?>"
-                                            data-resource-title="<?= dash_h($resourceTitle) ?>"
-                                        >
-                                            <i class="fa fa-lock"></i>
-                                            Request Access
-                                        </button>
-
+                                        <span class="kh-access kh-access--locked"><i class="fa fa-user-lock" aria-hidden="true"></i> Fellowship ventures</span>
                                     <?php endif; ?>
 
+                                    <div class="kh-card__actions">
+                                        <?php if ($canDownload): ?>
+                                            <?php if ($isPdf): ?>
+                                                <a href="<?= dash_h($viewUrl) ?>" target="_blank" rel="noopener noreferrer" class="kh-btn kh-btn--ghost">View</a>
+                                            <?php endif; ?>
+                                            <a href="<?= dash_h($downloadUrl) ?>" class="kh-btn kh-btn--primary"><i class="fa fa-download" aria-hidden="true"></i> Download</a>
+                                        <?php elseif ($isPending): ?>
+                                            <span class="kh-btn kh-btn--ghost" aria-disabled="true"><i class="fa fa-clock" aria-hidden="true"></i> Pending</span>
+                                        <?php elseif ($kh_auto_approve): ?>
+                                            <form method="POST" action="includes/process-resources.php">
+                                                <input type="hidden" name="action" value="request_access">
+                                                <input type="hidden" name="resource_id" value="<?= (int) $resource['id'] ?>">
+                                                <button type="submit" class="kh-btn kh-btn--primary"><i class="fa fa-unlock" aria-hidden="true"></i> Get free access</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <button type="button" class="kh-btn kh-btn--primary request-access-btn" data-resource-id="<?= (int) $resource['id'] ?>" data-resource-title="<?= dash_h($resourceTitle) ?>">
+                                                <i class="fa fa-lock" aria-hidden="true"></i> <?= $isRejected ? 'Request again' : 'Request access' ?>
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <?php if ($isRejected && !empty($resource['admin_note'])): ?>
+                                        <div class="kh-card__note"><?= dash_h($resource['admin_note']) ?></div>
+                                    <?php endif; ?>
                                 </div>
                             </article>
 

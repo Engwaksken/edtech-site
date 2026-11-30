@@ -141,7 +141,73 @@ require_once __DIR__ . '/includes/ecosystem.php';
 $categories = array_values(array_unique(array_merge(array_values(array_diff(ECO_KH_CATEGORIES, ['Other'])), $categories)));
 $kh_regulatory = eco_regulatory_updates($conn, 4);
 
-$sql = "\n    SELECT *\n    FROM resources\n    WHERE $where_sql\n    ORDER BY sort_order ASC, created_at DESC\n    LIMIT ? OFFSET ?\n";
+/* Sorting */
+$sort_options = ['featured' => 'Recommended', 'newest' => 'Newest first', 'az' => 'Title A–Z'];
+$sort = (string)($_GET['sort'] ?? 'featured');
+if (!isset($sort_options[$sort])) {
+    $sort = 'featured';
+}
+$order_sql = [
+    'featured' => 'sort_order ASC, created_at DESC',
+    'newest'   => 'created_at DESC, id DESC',
+    'az'       => 'title ASC',
+][$sort];
+
+/* Library overview: totals, per-category counts, newest items */
+$library_total = 0;
+$library_free = 0;
+$category_counts = [];
+$count_res = $conn->query("SELECT category, access_level, COUNT(*) AS n FROM resources WHERE status = 'active' GROUP BY category, access_level");
+while ($count_res && ($row = $count_res->fetch_assoc())) {
+    $n = (int)$row['n'];
+    $library_total += $n;
+    if (strtolower((string)$row['access_level']) === 'public') {
+        $library_free += $n;
+    }
+    $cat = trim((string)$row['category']);
+    if ($cat !== '') {
+        $category_counts[$cat] = ($category_counts[$cat] ?? 0) + $n;
+    }
+}
+
+$is_filtered = $search !== '' || $filter_cat !== '' || $filter_type !== '';
+$new_items = [];
+if (!$is_filtered && $page === 1 && $library_total > $per_page) {
+    $new_res = $conn->query("SELECT * FROM resources WHERE status = 'active' AND created_at >= (NOW() - INTERVAL 45 DAY) ORDER BY created_at DESC, id DESC LIMIT 3");
+    $new_items = $new_res ? $new_res->fetch_all(MYSQLI_ASSOC) : [];
+}
+
+/* Hero (configured in Admin > Knowledge Hub > Settings) */
+$hero_label    = get_setting($conn, 'resources_hero_label', 'Knowledge Hub');
+$hero_title    = get_setting($conn, 'resources_hero_title', 'Venture Knowledge Hub');
+$hero_subtitle = get_setting($conn, 'resources_hero_subtitle', '');
+if (trim($hero_subtitle) === '') {
+    $hero_subtitle = "Best practices, local case studies, regulatory updates and toolkits for Uganda's EdTech ventures.";
+}
+$hero_bg_type  = get_setting($conn, 'resources_hero_bg_type', 'color');
+$hero_bg_color = get_setting($conn, 'resources_hero_bg_color', '#111827');
+$hero_bg_image = get_setting($conn, 'resources_hero_bg_image', '');
+$hero_bg_video = get_setting($conn, 'resources_hero_bg_video', '');
+$hero_overlay  = get_setting($conn, 'resources_hero_bg_overlay', '1') === '1';
+$hero_overlay_color   = get_setting($conn, 'resources_hero_bg_overlay_color', '#000000');
+$hero_overlay_opacity = max(0, min(100, (int)get_setting($conn, 'resources_hero_bg_overlay_opacity', '45')));
+if (!preg_match('/^#[0-9a-f]{6}$/i', $hero_bg_color)) {
+    $hero_bg_color = '#111827';
+}
+if (!preg_match('/^#[0-9a-f]{6}$/i', $hero_overlay_color)) {
+    $hero_overlay_color = '#000000';
+}
+$hero_has_media = ($hero_bg_type === 'image' && $hero_bg_image !== '') || ($hero_bg_type === 'video' && $hero_bg_video !== '');
+// Light solid colours get dark text; images, video and dark colours get light text.
+$hero_light = false;
+if (!$hero_has_media) {
+    [$hr, $hg, $hb] = sscanf($hero_bg_color, '#%02x%02x%02x');
+    $hero_light = (0.299 * $hr + 0.587 * $hg + 0.114 * $hb) > 170;
+}
+
+$kh_auto_approve = eco_auto_approve_resources($conn);
+
+$sql = "\n    SELECT *\n    FROM resources\n    WHERE $where_sql\n    ORDER BY $order_sql\n    LIMIT ? OFFSET ?\n";
 $stmt = $conn->prepare($sql);
 if (!$stmt) die('Resource query failed: ' . h($conn->error));
 $params2 = $params;
@@ -232,271 +298,305 @@ $flash_msg  = $_SESSION['dash_resource_flash'] ?? '';
 $flash_type = $_SESSION['dash_resource_flash_type'] ?? 'success';
 unset($_SESSION['dash_resource_flash'], $_SESSION['dash_resource_flash_type']);
 
+$page_extra_css = ['assets/css/knowledge-hub.css'];
 include __DIR__ . '/includes/header.php';
+
+$kh_category_tones = [
+    'Best Practices'      => 'amber',
+    'Case Studies'        => 'violet',
+    'Regulatory Updates'  => 'teal',
+    'Toolkits'            => 'orange',
+    'Market Intelligence' => 'blue',
+    'Templates'           => 'slate',
+    'Programme Guides'    => 'green',
+];
+
+/** Build a /resources URL from the current filters with overrides ('' removes a key). */
+$kh_url = static function (array $over = []): string {
+    $q = array_intersect_key($_GET, array_flip(['q', 'category', 'type', 'sort', 'per_page']));
+    foreach ($over as $k => $v) {
+        $q[$k] = $v;
+    }
+    $q = array_filter($q, static fn($v) => $v !== '' && $v !== null);
+    if (($q['sort'] ?? '') === 'featured') {
+        unset($q['sort']);
+    }
+    if ((int)($q['per_page'] ?? 12) === 12) {
+        unset($q['per_page']);
+    }
+    return 'resources' . ($q ? '?' . http_build_query($q) : '');
+};
+
+$kh_card = static function (array $r, bool $featured = false) use ($type_labels, $kh_category_tones, $venture_request_status, $current_venture_id, $kh_auto_approve): void {
+    $resource_id  = (int)$r['id'];
+    $type         = strtolower(trim((string)($r['type'] ?? 'other')));
+    $type_icon    = $type_labels[$type]['icon'] ?? 'fa-file';
+    $type_label   = $type_labels[$type]['label'] ?? 'File';
+    $category     = trim((string)($r['category'] ?? ''));
+    $tone         = $kh_category_tones[$category] ?? 'slate';
+    $title        = (string)($r['title'] ?? 'Untitled resource');
+    $desc         = trim((string)($r['description'] ?? ''));
+    $thumbnail    = trim((string)($r['thumbnail'] ?? ''));
+    $img_src      = $thumbnail !== '' ? vr_asset_src($thumbnail) : '';
+    $fsize        = vr_file_size($r['file_size'] ?? 0);
+    $created      = strtotime((string)($r['created_at'] ?? '')) ?: 0;
+    $is_new       = $created > 0 && $created >= strtotime('-30 days');
+    $is_public    = strtolower(trim((string)($r['access_level'] ?? 'public'))) !== 'request_required';
+    $status       = $venture_request_status[$resource_id] ?? '';
+    $unlocked     = $is_public || $status === 'approved';
+    $request_url  = 'venture_resources?request_resource_id=' . $resource_id;
+    $login_url    = 'login?redirect=' . urlencode($request_url);
+    $download_url = 'includes/process-resources.php?action=download&resource_id=' . $resource_id;
+    $view_url     = $download_url . '&view=1';
+    $viewable     = in_array($type, ['pdf', 'image', 'video'], true);
+    ?>
+    <article class="kh-card<?= $featured ? ' kh-card--featured' : '' ?>">
+        <div class="kh-card__media kh-tone-<?= h($tone) ?>">
+            <?php if ($img_src !== ''): ?>
+                <img src="<?= h($img_src) ?>" alt="" loading="lazy">
+            <?php else: ?>
+                <i class="fas <?= h($category !== '' ? eco_kh_category_icon($category) : $type_icon) ?>" aria-hidden="true"></i>
+            <?php endif; ?>
+            <?php if ($is_new): ?><span class="kh-card__new">New</span><?php endif; ?>
+        </div>
+        <div class="kh-card__body">
+            <?php if ($category !== ''): ?>
+                <a class="kh-card__cat kh-tone-text-<?= h($tone) ?>" href="resources?category=<?= h(urlencode($category)) ?>"><?= h($category) ?></a>
+            <?php endif; ?>
+            <h3 class="kh-card__title"><?= h($title) ?></h3>
+            <?php if ($desc !== ''): ?><p class="kh-card__desc"><?= h(vr_short($desc, 160)) ?></p><?php endif; ?>
+            <ul class="kh-card__meta">
+                <li><i class="fas <?= h($type_icon) ?>" aria-hidden="true"></i> <?= h($type_label) ?></li>
+                <?php if ($fsize !== ''): ?><li><?= h($fsize) ?></li><?php endif; ?>
+                <?php if ($created > 0): ?><li>Added <?= h(date('j M Y', $created)) ?></li><?php endif; ?>
+            </ul>
+        </div>
+        <div class="kh-card__footer">
+            <?php if ($is_public): ?>
+                <span class="kh-access kh-access--free"><i class="fas fa-globe-africa" aria-hidden="true"></i> Free download</span>
+            <?php elseif ($status === 'approved'): ?>
+                <span class="kh-access kh-access--open"><i class="fas fa-unlock" aria-hidden="true"></i> Unlocked for you</span>
+            <?php else: ?>
+                <span class="kh-access kh-access--locked"><i class="fas fa-user-lock" aria-hidden="true"></i> Fellowship ventures</span>
+            <?php endif; ?>
+
+            <div class="kh-card__actions">
+                <?php if ($unlocked): ?>
+                    <?php if ($viewable): ?>
+                        <a href="<?= h($view_url) ?>" class="kh-btn kh-btn--ghost" target="_blank" rel="noopener">View</a>
+                    <?php endif; ?>
+                    <a href="<?= h($download_url) ?>" class="kh-btn kh-btn--primary"><i class="fas fa-download" aria-hidden="true"></i> Download</a>
+                <?php elseif ($current_venture_id <= 0): ?>
+                    <a href="<?= h($login_url) ?>" class="kh-btn kh-btn--primary"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Sign in to access</a>
+                <?php elseif ($status === 'pending'): ?>
+                    <a href="<?= h($request_url) ?>" class="kh-btn kh-btn--ghost"><i class="fas fa-clock" aria-hidden="true"></i> Request pending</a>
+                <?php elseif ($kh_auto_approve): ?>
+                    <form method="POST" action="includes/process-resources.php">
+                        <input type="hidden" name="action" value="request_access">
+                        <input type="hidden" name="resource_id" value="<?= $resource_id ?>">
+                        <button type="submit" class="kh-btn kh-btn--primary"><i class="fas fa-unlock" aria-hidden="true"></i> Get free access</button>
+                    </form>
+                <?php else: ?>
+                    <a href="<?= h($request_url) ?>" class="kh-btn kh-btn--primary"><i class="fas fa-lock" aria-hidden="true"></i> Request access</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </article>
+    <?php
+};
+
+$active_categories = count(array_filter($category_counts));
 ?>
 
-<main class="res-main venture-resources-main" style="padding-top:72px">
-    <section class="res-section">
-        <div class="container">
-            <form class="res-search-panel" method="GET" action="resources" role="search">
-                <div class="res-search-field">
-                    <label for="resourceSearch">Search resources</label>
-                    <div class="res-search-input">
-                        <i class="fas fa-search" aria-hidden="true"></i>
-                        <input
-                            type="search"
-                            id="resourceSearch"
-                            name="q"
-                            value="<?= h($search) ?>"
-                            placeholder="Search title, description, or tags..."
-                            autocomplete="off"
-                        >
-                    </div>
-                </div>
+<main class="kh-page">
 
-                <div class="res-filter-field">
-                    <label for="resourceType">Type</label>
-                    <select id="resourceType" name="type">
-                        <option value="">All types</option>
-                        <?php foreach ($type_labels as $type_key => $type_data): ?>
-                            <option value="<?= h($type_key) ?>" <?= $filter_type === $type_key ? 'selected' : '' ?>>
-                                <?= h($type_data['label']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+    <section class="kh-hero<?= $hero_light ? ' kh-hero--light' : '' ?>" style="--kh-hero-bg:<?= h($hero_bg_color) ?>">
+        <?php if ($hero_bg_type === 'image' && $hero_bg_image !== ''): ?>
+            <div class="kh-hero__media" style="background-image:url('<?= h(vr_asset_src($hero_bg_image)) ?>')"></div>
+        <?php elseif ($hero_bg_type === 'video' && $hero_bg_video !== ''): ?>
+            <div class="kh-hero__media"><video autoplay muted loop playsinline><source src="<?= h(vr_asset_src($hero_bg_video)) ?>"></video></div>
+        <?php endif; ?>
+        <?php if ($hero_has_media && $hero_overlay): ?>
+            <div class="kh-hero__overlay" style="background:<?= h($hero_overlay_color) ?>;opacity:<?= round($hero_overlay_opacity / 100, 2) ?>"></div>
+        <?php endif; ?>
 
-                <div class="res-filter-field">
-                    <label for="resourceCategory">Category</label>
-                    <select id="resourceCategory" name="category">
-                        <option value="">All categories</option>
-                        <?php foreach ($categories as $category): ?>
-                            <option value="<?= h($category) ?>" <?= $filter_cat === $category ? 'selected' : '' ?>><?= h($category) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+        <div class="container kh-hero__inner">
+            <span class="kh-hero__tag"><?= h($hero_label) ?></span>
+            <h1 class="kh-hero__title"><?= h($hero_title) ?></h1>
+            <p class="kh-hero__subtitle"><?= h($hero_subtitle) ?></p>
 
-                <div class="res-filter-field res-per-page-field">
-                    <label for="resourcesPerPage">Show</label>
-                    <select id="resourcesPerPage" name="per_page">
-                        <?php foreach ($allowed_per_pages as $size): ?>
-                            <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?> per page</option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="res-search-actions">
-                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Search</button>
-                    <?php if ($search !== '' || $filter_type !== '' || $filter_cat !== '' || $per_page !== 12): ?>
-                        <a class="btn btn-secondary" href="resources"><i class="fas fa-undo-alt"></i> Clear</a>
-                    <?php endif; ?>
-                </div>
+            <form class="kh-hero__search" method="GET" action="resources" role="search">
+                <label for="khSearch" class="sr-only">Search the Knowledge Hub</label>
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input id="khSearch" type="search" name="q" value="<?= h($search) ?>" placeholder="Search guides, case studies, toolkits…" autocomplete="off">
+                <?php if ($filter_cat !== ''): ?><input type="hidden" name="category" value="<?= h($filter_cat) ?>"><?php endif; ?>
+                <button type="submit">Search</button>
             </form>
 
-            <?php if ($kh_regulatory && $filter_cat === '' && $search === ''): ?>
-                <section class="kh-regulatory" aria-labelledby="khRegTitle">
+            <ul class="kh-hero__facts">
+                <li><strong><?= number_format($library_total) ?></strong> resources</li>
+                <li><strong><?= (int)$active_categories ?></strong> topics</li>
+                <li><strong><?= number_format($library_free) ?></strong> free to everyone</li>
+                <li><strong>No cost</strong> for fellowship ventures</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="kh-section">
+        <div class="container">
+
+            <?php if ($flash_msg !== ''): ?>
+                <div class="kh-flash kh-flash--<?= h($flash_type === 'error' ? 'error' : 'success') ?>" role="status"><?= h($flash_msg) ?></div>
+            <?php endif; ?>
+
+            <nav class="kh-cats" aria-label="Browse by topic">
+                <a class="kh-cat<?= $filter_cat === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['category' => '', 'page' => ''])) ?>">
+                    <span class="kh-cat__icon kh-tone-slate"><i class="fas fa-th-large" aria-hidden="true"></i></span>
+                    <span class="kh-cat__name">All topics</span>
+                    <span class="kh-cat__count"><?= number_format($library_total) ?></span>
+                </a>
+                <?php foreach ($categories as $cat):
+                    $tone = $kh_category_tones[$cat] ?? 'slate'; ?>
+                    <a class="kh-cat<?= $filter_cat === $cat ? ' is-active' : '' ?>" href="<?= h($kh_url(['category' => $cat, 'page' => ''])) ?>"<?= $filter_cat === $cat ? ' aria-current="page"' : '' ?>>
+                        <span class="kh-cat__icon kh-tone-<?= h($tone) ?>"><i class="fas <?= h(eco_kh_category_icon($cat)) ?>" aria-hidden="true"></i></span>
+                        <span class="kh-cat__name"><?= h($cat) ?></span>
+                        <span class="kh-cat__count"><?= number_format($category_counts[$cat] ?? 0) ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+
+            <?php if ($kh_regulatory && !$is_filtered): ?>
+                <div class="kh-regulatory" role="region" aria-labelledby="khRegTitle">
                     <div class="kh-regulatory-head">
-                        <h3 id="khRegTitle"><i class="fas fa-balance-scale"></i> Latest regulatory updates</h3>
-                        <a href="resources?category=<?= h(urlencode('Regulatory Updates')) ?>">View all</a>
+                        <h2 id="khRegTitle"><i class="fas fa-balance-scale" aria-hidden="true"></i> Latest regulatory updates</h2>
+                        <a href="resources?category=<?= h(urlencode('Regulatory Updates')) ?>">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                     <ul>
                         <?php foreach ($kh_regulatory as $reg): ?>
                             <li>
+                                <span class="kh-regulatory-date"><?= h(date('j M Y', strtotime((string)$reg['created_at']))) ?></span>
                                 <strong><?= h($reg['title']) ?></strong>
-                                <span><?= h(date('j M Y', strtotime((string)$reg['created_at']))) ?></span>
-                                <?php if (trim((string)$reg['description']) !== ''): ?><p><?= h(eco_excerpt((string)$reg['description'], 160)) ?></p><?php endif; ?>
+                                <?php if (trim((string)$reg['description']) !== ''): ?><p><?= h(eco_excerpt((string)$reg['description'], 140)) ?></p><?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                </section>
-            <?php endif; ?>
-
-            <div class="res-results-header">
-                <span class="res-results-count">
-                    <i class="fas fa-list"></i>
-                    Showing <?= $total_resources > 0 ? (int)($offset + 1) : 0 ?> - <?= (int)min($offset + count($resources), $total_resources) ?> of <?= (int)$total_resources ?> resources
-                </span>
-            </div>
-
-            <?php if ($flash_msg !== ''): ?>
-                <div class="nl-alert nl-alert-<?= h($flash_type) ?>" style="margin-bottom:18px">
-                    <i class="fas fa-info-circle"></i> <?= h($flash_msg) ?>
                 </div>
             <?php endif; ?>
 
-            <?php if (empty($resources)): ?>
-                <div class="empty-cohorts">
-                    <i class="fas fa-folder-open"></i>
-                    <h3>No resources found</h3>
-                    <p>Try adjusting your filters or search term.</p>
+            <?php if ($new_items): ?>
+                <div class="kh-block" role="region" aria-labelledby="khNewTitle">
+                    <div class="kh-block__head"><h2 id="khNewTitle">Recently added</h2></div>
+                    <div class="kh-grid kh-grid--featured">
+                        <?php foreach ($new_items as $item) { $kh_card($item, true); } ?>
+                    </div>
                 </div>
-            <?php else: ?>
-                <div class="res-grid">
-                    <?php foreach ($resources as $r): ?>
-                        <?php
-                        $resource_id  = (int)$r['id'];
-                        $type         = strtolower(trim((string)($r['type'] ?? 'other')));
-                        $icon         = $type_labels[$type]['icon'] ?? 'fa-file';
-                        $label        = $type_labels[$type]['label'] ?? 'Other';
-                        $color        = $type_colors[$type] ?? 'res-c-other';
-                        $title        = (string)($r['title'] ?? 'Untitled Resource');
-                        $desc         = trim((string)($r['description'] ?? ''));
-                        $thumbnail    = trim((string)($r['thumbnail'] ?? ''));
-                        $img_src      = $thumbnail !== '' ? vr_asset_src($thumbnail) : '';
-                        $fsize        = vr_file_size($r['file_size'] ?? 0);
-                        $access_level = strtolower(trim((string)($r['access_level'] ?? 'public')));
-                        $status       = $venture_request_status[$resource_id] ?? '';
+            <?php endif; ?>
 
-                        $request_url  = 'venture_resources?request_resource_id=' . $resource_id;
-                        $login_url    = 'login?redirect=' . urlencode($request_url);
-                        $download_url = 'includes/process-resources.php?action=download&resource_id=' . $resource_id;
-                        $view_url     = $download_url . '&view=1';
-                        ?>
-
-                        <div class="res-card">
-                            <div class="res-card__thumb <?= h($color) ?>">
-                                <?php if ($img_src !== ''): ?>
-                                    <img src="<?= h($img_src) ?>" alt="<?= h($title) ?>">
-                                <?php else: ?>
-                                    <i class="fas <?= h($icon) ?>"></i>
-                                <?php endif; ?>
-
-                                <?php if ($access_level === 'request_required'): ?>
-                                    <span class="res-card__lock-badge"><i class="fas fa-lock"></i></span>
-                                <?php else: ?>
-                                    <span class="res-card__free-badge"><i class="fas fa-globe"></i></span>
-                                <?php endif; ?>
-                            </div>
-
-                            <div class="res-card__body">
-                                <?php if (!empty($r['category'])): ?>
-                                    <span class="res-card__cat"><i class="fas fa-tag"></i> <?= h($r['category']) ?></span>
-                                <?php endif; ?>
-
-                                <h3 class="res-card__title"><?= h($title) ?></h3>
-
-                                <?php if ($desc !== ''): ?>
-                                    <p class="res-card__desc"><?= h(vr_short($desc, 120)) ?></p>
-                                <?php endif; ?>
-
-                                <div class="res-card__meta">
-                                    <span><i class="fas <?= h($icon) ?>"></i> <?= h($label) ?></span>
-                                    <?php if ($fsize !== ''): ?>
-                                        <span><i class="fas fa-database"></i> <?= h($fsize) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <div class="res-card__footer">
-                                <?php if ($access_level !== 'request_required'): ?>
-                                    <a href="<?= h($download_url) ?>" class="btn btn-primary res-card__dl-btn">
-                                        <i class="fas fa-download"></i> Download Free
-                                    </a>
-                                <?php elseif ($status === 'approved'): ?>
-                                    <div class="res-action-row">
-                                        <a href="<?= h($view_url) ?>" class="btn btn-primary res-card__dl-btn">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="<?= h($download_url) ?>" class="btn btn-primary res-card__dl-btn">
-                                            <i class="fas fa-download"></i> 
-                                        </a>
-                                    </div>
-                                <?php elseif ($status === 'pending'): ?>
-                                    <a href="<?= h($current_venture_id > 0 ? $request_url : $login_url) ?>" class="btn btn-primary res-card__dl-btn">
-                                        <i class="fas fa-paper-plane"></i> Resend Request
-                                    </a>
-                                <?php else: ?>
-                                    <a href="<?= h($current_venture_id > 0 ? $request_url : $login_url) ?>" class="btn btn-primary res-card__dl-btn">
-                                        <i class="fas fa-lock"></i> Request Access
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+            <div class="kh-block" role="region" aria-labelledby="khResultsTitle">
+                <div class="kh-block__head">
+                    <h2 id="khResultsTitle"><?= h($filter_cat !== '' ? $filter_cat : ($search !== '' ? 'Search results' : 'All resources')) ?></h2>
+                    <form class="kh-sort" method="GET" action="resources">
+                        <?php foreach (['q' => $search, 'category' => $filter_cat, 'type' => $filter_type] as $k => $v): ?>
+                            <?php if ($v !== ''): ?><input type="hidden" name="<?= h($k) ?>" value="<?= h($v) ?>"><?php endif; ?>
+                        <?php endforeach; ?>
+                        <label for="khSort">Sort</label>
+                        <select id="khSort" name="sort" data-autosubmit>
+                            <?php foreach ($sort_options as $k => $v): ?><option value="<?= h($k) ?>" <?= $sort === $k ? 'selected' : '' ?>><?= h($v) ?></option><?php endforeach; ?>
+                        </select>
+                        <label for="khPer">Show</label>
+                        <select id="khPer" name="per_page" data-autosubmit>
+                            <?php foreach ($allowed_per_pages as $size): ?><option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option><?php endforeach; ?>
+                        </select>
+                        <noscript><button type="submit">Apply</button></noscript>
+                    </form>
                 </div>
 
-                <?php if ($total_pages > 1): ?>
-                    <?php
-                    $page_url = static function (int $target_page): string {
-                        $query = $_GET;
-                        $query['page'] = $target_page;
-                        return 'resources?' . http_build_query($query);
-                    };
+                <div class="kh-toolbar">
+                    <div class="kh-types" role="list" aria-label="Filter by format">
+                        <a role="listitem" class="kh-chip<?= $filter_type === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['type' => '', 'page' => ''])) ?>">All formats</a>
+                        <?php foreach ($type_labels as $tk => $td): ?>
+                            <a role="listitem" class="kh-chip<?= $filter_type === $tk ? ' is-active' : '' ?>" href="<?= h($kh_url(['type' => $tk, 'page' => ''])) ?>"><i class="fas <?= h($td['icon']) ?>" aria-hidden="true"></i> <?= h($td['label']) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="kh-count" aria-live="polite">
+                        <?php if ($total_resources > 0): ?>
+                            Showing <strong><?= (int)($offset + 1) ?>–<?= (int)min($offset + count($resources), $total_resources) ?></strong> of <strong><?= (int)$total_resources ?></strong>
+                        <?php else: ?>
+                            No results
+                        <?php endif; ?>
+                    </p>
+                </div>
+
+                <?php if ($is_filtered): ?>
+                    <div class="kh-active-filters">
+                        <?php if ($search !== ''): ?><a class="kh-pill" href="<?= h($kh_url(['q' => '', 'page' => ''])) ?>">“<?= h($search) ?>” <span aria-hidden="true">×</span><span class="sr-only">Remove search</span></a><?php endif; ?>
+                        <?php if ($filter_cat !== ''): ?><a class="kh-pill" href="<?= h($kh_url(['category' => '', 'page' => ''])) ?>"><?= h($filter_cat) ?> <span aria-hidden="true">×</span><span class="sr-only">Remove topic filter</span></a><?php endif; ?>
+                        <?php if ($filter_type !== '' && isset($type_labels[$filter_type])): ?><a class="kh-pill" href="<?= h($kh_url(['type' => '', 'page' => ''])) ?>"><?= h($type_labels[$filter_type]['label']) ?> <span aria-hidden="true">×</span><span class="sr-only">Remove format filter</span></a><?php endif; ?>
+                        <a class="kh-clear" href="resources">Clear all</a>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (empty($resources)): ?>
+                    <div class="kh-empty">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <h3><?= $is_filtered ? 'Nothing matches those filters' : 'Resources are on their way' ?></h3>
+                        <p><?= $is_filtered ? 'Try a different topic or a broader search.' : 'The programme team is adding guides and toolkits. Check back soon.' ?></p>
+                        <?php if ($is_filtered): ?><a class="kh-btn kh-btn--ghost" href="resources">Browse everything</a><?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="kh-grid">
+                        <?php foreach ($resources as $r) { $kh_card($r); } ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($total_pages > 1):
                     $window_start = max(1, $page - 2);
                     $window_end = min($total_pages, $page + 2);
                     if ($window_end - $window_start < 4) {
                         $window_start = max(1, $window_end - 4);
                         $window_end = min($total_pages, $window_start + 4);
                     }
-                    ?>
-                    <nav class="pagination-wrap" aria-label="Resources pagination">
-                        <span class="pagination-summary">Page <?= $page ?> of <?= $total_pages ?></span>
-                        <div class="pagination">
-                            <a href="<?= h($page_url(1)) ?>" class="page-link page-link-text <?= $page === 1 ? 'disabled' : '' ?>" aria-label="First page">
-                                <i class="fas fa-angle-double-left"></i><span>First</span>
-                            </a>
-                            <a href="<?= h($page_url(max(1, $page - 1))) ?>" class="page-link page-link-text <?= $page === 1 ? 'disabled' : '' ?>" aria-label="Previous page">
-                                <i class="fas fa-chevron-left"></i><span>Previous</span>
-                            </a>
-
-                            <?php if ($window_start > 1): ?><span class="page-ellipsis" aria-hidden="true">...</span><?php endif; ?>
-                            <?php for ($p = $window_start; $p <= $window_end; $p++): ?>
-                                <a
-                                    href="<?= h($page_url($p)) ?>"
-                                    class="page-link <?= $p === $page ? 'active' : '' ?>"
-                                    <?= $p === $page ? 'aria-current="page"' : '' ?>
-                                ><?= $p ?></a>
-                            <?php endfor; ?>
-                            <?php if ($window_end < $total_pages): ?><span class="page-ellipsis" aria-hidden="true">...</span><?php endif; ?>
-
-                            <a href="<?= h($page_url(min($total_pages, $page + 1))) ?>" class="page-link page-link-text <?= $page === $total_pages ? 'disabled' : '' ?>" aria-label="Next page">
-                                <span>Next</span><i class="fas fa-chevron-right"></i>
-                            </a>
-                            <a href="<?= h($page_url($total_pages)) ?>" class="page-link page-link-text <?= $page === $total_pages ? 'disabled' : '' ?>" aria-label="Last page">
-                                <span>Last</span><i class="fas fa-angle-double-right"></i>
-                            </a>
-                        </div>
+                ?>
+                    <nav class="kh-pager" aria-label="Knowledge Hub pages">
+                        <?php if ($page > 1): ?>
+                            <a href="<?= h($kh_url(['page' => $page - 1])) ?>" class="kh-pager__step"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a>
+                        <?php endif; ?>
+                        <?php if ($window_start > 1): ?><a href="<?= h($kh_url(['page' => 1])) ?>">1</a><?php if ($window_start > 2): ?><span aria-hidden="true">…</span><?php endif; ?><?php endif; ?>
+                        <?php for ($p = $window_start; $p <= $window_end; $p++): ?>
+                            <a href="<?= h($kh_url(['page' => $p])) ?>" class="<?= $p === $page ? 'is-active' : '' ?>"<?= $p === $page ? ' aria-current="page"' : '' ?>><?= $p ?></a>
+                        <?php endfor; ?>
+                        <?php if ($window_end < $total_pages): ?><?php if ($window_end < $total_pages - 1): ?><span aria-hidden="true">…</span><?php endif; ?><a href="<?= h($kh_url(['page' => $total_pages])) ?>"><?= $total_pages ?></a><?php endif; ?>
+                        <?php if ($page < $total_pages): ?>
+                            <a href="<?= h($kh_url(['page' => $page + 1])) ?>" class="kh-pager__step">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                        <?php endif; ?>
                     </nav>
                 <?php endif; ?>
+            </div>
+
+            <?php if ($current_venture_id <= 0): ?>
+                <div class="kh-access-band" role="region" aria-labelledby="khAccessTitle">
+                    <div>
+                        <h2 id="khAccessTitle">How access works</h2>
+                        <ul>
+                            <li><i class="fas fa-globe-africa" aria-hidden="true"></i> <span><strong>Free download</strong> resources are open to everyone.</span></li>
+                            <li><i class="fas fa-user-lock" aria-hidden="true"></i> <span><strong>Fellowship venture</strong> resources are free for ventures in the programme after signing in.</span></li>
+                        </ul>
+                    </div>
+                    <div class="kh-access-band__cta">
+                        <a href="login?redirect=<?= h(urlencode('venture_resources')) ?>" class="kh-btn kh-btn--primary">Sign in</a>
+                        <a href="<?= h(rtrim((string)SITE_URL, '/')) ?>/#program" class="kh-btn kh-btn--ghost-light">About the fellowship</a>
+                    </div>
+                </div>
             <?php endif; ?>
+
         </div>
     </section>
 </main>
 
-<style>
-.kh-regulatory{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #0d9488;border-radius:14px;padding:16px 20px;margin:0 0 20px}
-.kh-regulatory-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.kh-regulatory-head h3{margin:0;font-size:1rem;color:#0f172a}
-.kh-regulatory-head a{font-size:.85rem;font-weight:700}
-.kh-regulatory ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.kh-regulatory li{padding:10px 12px;background:#f8fafc;border-radius:10px}
-.kh-regulatory li strong{display:block;font-size:.92rem;color:#0f172a}
-.kh-regulatory li span{font-size:.76rem;color:#64748b}
-.kh-regulatory li p{margin:4px 0 0;font-size:.84rem;color:#475569}
-.venture-resources-main .res-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;align-items:stretch}
-.venture-resources-main .res-card{border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 4px 14px rgba(15,23,42,.045);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
-.venture-resources-main .res-card:hover{transform:translateY(-3px);border-color:#cbd5e1;box-shadow:0 14px 32px rgba(15,23,42,.1)}
-.venture-resources-main .res-card__thumb{height:168px;flex-shrink:0;overflow:hidden;background-image:radial-gradient(rgba(15,23,42,.07) .7px,transparent .7px);background-size:12px 12px}
-.venture-resources-main .res-card__thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
-.venture-resources-main .res-card:hover .res-card__thumb img{transform:scale(1.035)}
-.venture-resources-main .res-card__lock-badge,.venture-resources-main .res-card__free-badge{box-shadow:0 2px 8px rgba(15,23,42,.12)}
-.venture-resources-main .res-card__body{padding:20px 21px 18px;display:flex;flex-direction:column;align-items:flex-start}
-.venture-resources-main .res-card__cat{padding:5px 9px;margin:0 0 12px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:.72rem;font-weight:750;max-width:100%}
-.venture-resources-main .res-card__title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:3em;margin-bottom:9px;font-size:1.08rem;overflow-wrap:anywhere}
-.venture-resources-main .res-card__desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:4.65em;margin-bottom:16px;font-size:.9rem}
-.venture-resources-main .res-card__meta{width:100%;gap:8px;margin-top:auto;padding-top:13px;border-top:1px solid #f1f5f9;font-size:.78rem}
-.venture-resources-main .res-card__meta span{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:#f8fafc}
-.venture-resources-main .res-card__meta i{color:#0f766e}
-.venture-resources-main .res-card__footer{padding:14px 20px 18px;border-top:0}
-.venture-resources-main .res-card__dl-btn{min-height:44px;border-radius:11px;font-weight:750}
-.venture-resources-main .res-card__dl-btn:focus-visible{outline:3px solid rgba(15,118,110,.3);outline-offset:2px}
-@media(max-width:768px){.venture-resources-main .res-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}.venture-resources-main .res-card__thumb{height:150px}.venture-resources-main .res-card__body{padding:17px}.venture-resources-main .res-card__footer{padding:12px 17px 16px}}
-@media(prefers-reduced-motion:reduce){.venture-resources-main .res-card,.venture-resources-main .res-card__thumb img{transition:none}.venture-resources-main .res-card:hover{transform:none}}
-.venture-resources-main .res-section{padding:32px 0 70px;background:#f8fafc;min-height:calc(70vh / var(--screen-zoom, 1))}.res-results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.res-results-count{font-weight:800;color:#64748b}.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}.res-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,.05);display:flex;flex-direction:column}.res-card__thumb{height:150px;display:flex;align-items:center;justify-content:center;position:relative;background:#f8fafc}.res-card__thumb>i{font-size:48px}.res-c-pdf{background:#fee2e2;color:#b91c1c}.res-c-doc,.res-c-document{background:#fef3c7;color:#b45309}.res-c-video{background:#dbeafe;color:#1d4ed8}.res-c-image{background:#dcfce7;color:#15803d}.res-c-other{background:#f1f5f9;color:#334155}.res-card__lock-badge,.res-card__free-badge{position:absolute;top:14px;right:14px;background:#fff7cc;color:#92400e;border-radius:999px;padding:6px 10px;font-size:.75rem;font-weight:900}.res-card__free-badge{background:#dcfce7;color:#166534}.res-card__body{padding:20px;flex:1}.res-card__cat{display:inline-flex;gap:6px;align-items:center;font-size:.76rem;color:#64748b;margin-bottom:8px}.res-card__title{font-size:1.05rem;line-height:1.45;margin:0 0 8px;color:#020617;font-weight:900}.res-card__desc{color:#475569;line-height:1.55;margin:0 0 14px}.res-card__meta{display:flex;gap:10px;flex-wrap:wrap;color:#64748b;font-size:.84rem}.res-card__footer{padding:16px 18px;border-top:1px solid #e5e7eb}.res-action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.res-card__dl-btn{width:100%;justify-content:center}.pagination{display:flex;gap:8px;flex-wrap:wrap}.pagination a{padding:8px 12px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;text-decoration:none;font-weight:800}.pagination a.active{background:#0f172a;color:#fff}@media(max-width:768px){.res-grid{grid-template-columns:1fr}.res-action-row{grid-template-columns:1fr}}
-.res-search-panel{display:grid;grid-template-columns:minmax(260px,2fr) minmax(145px,1fr) minmax(170px,1fr) minmax(125px,.7fr) auto;gap:14px;align-items:end;padding:18px;margin-bottom:18px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
-.res-search-field,.res-filter-field{min-width:0}.res-search-panel label{display:block;margin-bottom:7px;color:#334155;font-size:.78rem;font-weight:800}.res-search-input{position:relative}.res-search-input i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8}.res-search-input input,.res-search-panel select{box-sizing:border-box;width:100%;height:44px;padding:0 13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit;outline:0;transition:border-color .2s ease,box-shadow .2s ease}.res-search-input input{padding-left:40px}.res-search-input input:focus,.res-search-panel select:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.13)}.res-search-actions{display:flex;gap:8px;align-items:center}.res-search-actions .btn{height:44px;white-space:nowrap}.pagination-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px;padding:15px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}.pagination-summary{color:#64748b;font-size:.88rem;font-weight:700;white-space:nowrap}.pagination{align-items:center;justify-content:flex-end}.pagination .page-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:40px;box-sizing:border-box;padding:0 11px;border:1px solid #dbe3ec;background:#fff;border-radius:9px;color:#334155;text-decoration:none;font-weight:800;transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease}.pagination .page-link:hover{border-color:#0f766e;color:#0f766e;transform:translateY(-1px)}.pagination .page-link.active{border-color:#0f766e;background:#0f766e;color:#fff}.pagination .page-link.disabled{opacity:.45;pointer-events:none}.page-ellipsis{padding:0 3px;color:#94a3b8;font-weight:800}
-@media(max-width:1100px){.res-search-panel{grid-template-columns:2fr 1fr 1fr}.res-per-page-field{grid-column:auto}.res-search-actions{grid-column:span 2}}
-@media(max-width:768px){.res-search-panel{grid-template-columns:1fr;padding:14px}.res-search-actions{grid-column:auto;flex-wrap:wrap}.res-search-actions .btn{flex:1}.res-results-header{align-items:flex-start}.pagination-wrap{align-items:stretch;flex-direction:column}.pagination{justify-content:center}.pagination .page-link-text span{display:none}}
-</style>
+<script>
+document.querySelectorAll('[data-autosubmit]').forEach(function (el) {
+    el.addEventListener('change', function () { el.form.submit(); });
+});
+</script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

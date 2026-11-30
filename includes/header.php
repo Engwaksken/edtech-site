@@ -142,6 +142,9 @@ $current_url = $site_url . ($_SERVER['REQUEST_URI'] ?? '/');
 </script>
     <?php endif; ?>
 
+<?php foreach ((array)($page_extra_css ?? []) as $extra_css_path): ?>
+    <link rel="stylesheet" href="<?= h(asset_url($extra_css_path)) ?>?v=<?= (int)@filemtime(dirname(__DIR__) . '/' . ltrim((string)$extra_css_path, '/')) ?>">
+<?php endforeach; ?>
 <?php require_once __DIR__ . '/accessibility-widget.php'; ?>
 </head>
 
