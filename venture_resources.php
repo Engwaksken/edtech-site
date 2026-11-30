@@ -823,7 +823,7 @@ $to_record = min(
 |--------------------------------------------------------------------------
 */
 
-$page_title = 'Resources';
+$page_title = 'Knowledge Hub';
 $current_nav = 'venture_resources';
 ob_start();
 
@@ -843,7 +843,97 @@ ob_start();
             grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
         }
         .resource-uploader-section {
-            margin-bottom: 38px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(102, 0, 51, 0.12);
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(34, 24, 29, 0.05);
+            overflow: hidden;
+        }
+
+        .resource-uploader-section > .resource-uploader-heading {
+            margin: 0;
+            border: 0;
+            border-left: 4px solid #660033;
+            border-radius: 0;
+            box-shadow: none;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            transition: background 0.15s ease;
+        }
+
+        .resource-uploader-section > .resource-uploader-heading::-webkit-details-marker {
+            display: none;
+        }
+
+        .resource-uploader-section > .resource-uploader-heading:hover {
+            background: #fbf6f8;
+        }
+
+        .resource-uploader-section > .resource-uploader-heading:focus-visible {
+            outline: 2px solid #660033;
+            outline-offset: -2px;
+        }
+
+        .resource-uploader-section[open] > .resource-uploader-heading {
+            border-bottom: 1px solid rgba(102, 0, 51, 0.1);
+        }
+
+        .kh-panel {
+            padding: 18px;
+            background: #fcfafb;
+        }
+
+        .kh-heading-end {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex: 0 0 auto;
+        }
+
+        .kh-chevron {
+            color: #660033;
+            transition: transform 0.2s ease;
+        }
+
+        .resource-uploader-section[open] .kh-chevron {
+            transform: rotate(180deg);
+        }
+
+        .kh-type-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
+        .kh-type-summary span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .kh-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .kh-toolbar .resource-results-summary {
+            margin: 0;
+        }
+
+        .kh-toggle-all {
+            display: flex;
+            gap: 8px;
+        }
+
+        .kh-toggle-all .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
         }
 
         .resource-uploader-heading {
@@ -956,11 +1046,12 @@ include __DIR__ . '/layout.php';
 
         <div class="venture-top">
             <div class="venture-title">
-                <h1>Resources</h1>
+                <h1>Knowledge Hub</h1>
 
                 <p>
                     Welcome, <?= dash_h($venture_name) ?>.
-                    Access public resources or request restricted downloads.
+                    Browse guides, templates and learning materials, grouped by who shared them.
+                    Open a group to see its resources, or request access to restricted items.
                 </p>
             </div>
         </div>
@@ -1069,14 +1160,27 @@ include __DIR__ . '/layout.php';
         </div>
 
         <?php if ($total_resources > 0): ?>
-            <div class="resource-results-summary">
-                Showing
-                <?= (int) $from_record ?>
-                -
-                <?= (int) $to_record ?>
-                of
-                <?= (int) $total_resources ?>
-                resources
+            <div class="kh-toolbar">
+                <div class="resource-results-summary">
+                    Showing
+                    <?= (int) $from_record ?>
+                    -
+                    <?= (int) $to_record ?>
+                    of
+                    <?= (int) $total_resources ?>
+                    resources
+                </div>
+
+                <?php if (count($resourcesByUploader) > 1): ?>
+                    <div class="kh-toggle-all">
+                        <button type="button" class="btn btn-outline" data-kh-toggle="open">
+                            <i class="fa fa-angle-double-down"></i> Expand all
+                        </button>
+                        <button type="button" class="btn btn-outline" data-kh-toggle="close">
+                            <i class="fa fa-angle-double-up"></i> Collapse all
+                        </button>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
@@ -1094,11 +1198,29 @@ include __DIR__ . '/layout.php';
 
         <?php else: ?>
 
+            <?php
+            // Open every group while searching/filtering so matches are visible;
+            // otherwise open only the first group to keep the page compact.
+            $khOpenAll = ($search !== '' || $filter_type !== '' || $filter_cat !== '');
+            $khIndex = 0;
+            ?>
             <?php foreach ($resourcesByUploader as $uploaderName => $uploaderResources): ?>
+                <?php
+                $khOpen = $khOpenAll || $khIndex === 0;
+                $khIndex++;
+                $khTypes = [];
+                foreach ($uploaderResources as $khRes) {
+                    $khType = trim((string) ($khRes['type'] ?? 'other'));
+                    if (!isset($type_labels[$khType])) {
+                        $khType = 'other';
+                    }
+                    $khTypes[$khType] = ($khTypes[$khType] ?? 0) + 1;
+                }
+                ?>
 
-                <section class="resource-uploader-section">
+                <details class="resource-uploader-section"<?= $khOpen ? ' open' : '' ?>>
 
-                    <div class="resource-uploader-heading">
+                    <summary class="resource-uploader-heading">
                         <div class="resource-uploader-profile">
 
                             <div class="resource-uploader-avatar">
@@ -1110,18 +1232,26 @@ include __DIR__ . '/layout.php';
                                     <?= dash_h($uploaderName) ?>
                                 </h2>
 
-                                <p>
-                                    Uploaded resources, newest first
+                                <p class="kh-type-summary">
+                                    <?php foreach ($khTypes as $khType => $khCount): ?>
+                                        <span>
+                                            <i class="fa <?= dash_h($type_labels[$khType]['icon']) ?>"></i>
+                                            <?= (int) $khCount ?> <?= dash_h($type_labels[$khType]['label']) ?>
+                                        </span>
+                                    <?php endforeach; ?>
                                 </p>
                             </div>
                         </div>
 
-                        <span class="resource-uploader-count">
-                            <?= count($uploaderResources) ?>
+                        <span class="kh-heading-end">
+                            <span class="resource-uploader-count" title="Resources in this group">
+                                <?= count($uploaderResources) ?>
+                            </span>
+                            <i class="fa fa-chevron-down kh-chevron" aria-hidden="true"></i>
                         </span>
-                    </div>
+                    </summary>
 
-                    <div class="resource-grid">
+                    <div class="resource-grid kh-panel">
 
                         <?php foreach ($uploaderResources as $resource): ?>
                             <?php
@@ -1403,7 +1533,7 @@ include __DIR__ . '/layout.php';
                         <?php endforeach; ?>
 
                     </div>
-                </section>
+                </details>
 
             <?php endforeach; ?>
 
@@ -1748,6 +1878,15 @@ include __DIR__ . '/layout.php';
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-kh-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var shouldOpen = btn.getAttribute('data-kh-toggle') === 'open';
+                document.querySelectorAll('details.resource-uploader-section').forEach(function (d) {
+                    d.open = shouldOpen;
+                });
+            });
+        });
+
         var requestButtons = document.querySelectorAll(
             '.request-access-btn'
         );

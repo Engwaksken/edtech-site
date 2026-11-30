@@ -224,8 +224,8 @@ if ($action === 'save_hero_banner') {
     res_save_setting($conn, 'resources_hero_bg_overlay', $overlay_on);
     res_save_setting($conn, 'resources_hero_bg_overlay_color', $overlay_color);
     res_save_setting($conn, 'resources_hero_bg_overlay_opacity', (string)$overlay_opacity);
-    res_save_setting($conn, 'resources_hero_label', trim($_POST['resources_hero_label'] ?? 'Resources'));
-    res_save_setting($conn, 'resources_hero_title', trim($_POST['resources_hero_title'] ?? 'Venture Resources'));
+    res_save_setting($conn, 'resources_hero_label', trim($_POST['resources_hero_label'] ?? 'Knowledge Hub'));
+    res_save_setting($conn, 'resources_hero_title', trim($_POST['resources_hero_title'] ?? 'Venture Knowledge Hub'));
     res_save_setting($conn, 'resources_hero_subtitle', trim($_POST['resources_hero_subtitle'] ?? ''));
 
     if (!empty($_FILES['resources_hero_bg_image_file']['name'])) {
@@ -272,7 +272,7 @@ if ($action === 'save_hero_banner') {
         res_save_setting($conn, 'resources_hero_bg_type', 'video');
     }
 
-    res_redirect('Resources hero banner updated successfully.', 'success', 'settings');
+    res_redirect('Knowledge Hub hero banner updated successfully.', 'success', 'settings');
 }
 
 if ($action === 'remove_hero_image') {
@@ -285,7 +285,7 @@ if ($action === 'remove_hero_image') {
         res_save_setting($conn, 'resources_hero_bg_type', 'color');
     }
 
-    res_redirect('Resources hero image removed.', 'success', 'settings');
+    res_redirect('Knowledge Hub hero image removed.', 'success', 'settings');
 }
 
 if ($action === 'remove_hero_video') {
@@ -298,7 +298,7 @@ if ($action === 'remove_hero_video') {
         res_save_setting($conn, 'resources_hero_bg_type', 'color');
     }
 
-    res_redirect('Resources hero video removed.', 'success', 'settings');
+    res_redirect('Knowledge Hub hero video removed.', 'success', 'settings');
 }
 
 if ($action === 'save') {

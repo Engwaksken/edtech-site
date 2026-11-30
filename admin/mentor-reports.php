@@ -734,6 +734,38 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
     }
 
     @media (max-width:640px) { .mr-pagination { align-items:flex-start; flex-direction:column; } .mr-page-links { width:100%; } }
+    /* ---- Other Documents: collapsible mentor groups ---- */
+    .mr-doc-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:.82rem; color:var(--text-muted,#6b7280); }
+    .mr-doc-toggle-all { display:flex; gap:6px; }
+    .mr-doc-group { border:1px solid var(--border,#e5e7eb); border-radius:10px; background:#fff; margin-bottom:10px; overflow:hidden; }
+    .mr-doc-group-head { display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer; list-style:none; user-select:none; border-left:4px solid var(--primary,#4f46e5); }
+    .mr-doc-group-head::-webkit-details-marker { display:none; }
+    .mr-doc-group-head:hover { background:#f8fafc; }
+    .mr-doc-group-head:focus-visible { outline:2px solid var(--primary,#4f46e5); outline-offset:-2px; }
+    .mr-doc-group[open] > .mr-doc-group-head { border-bottom:1px solid var(--border,#e5e7eb); }
+    .mr-doc-avatar { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--primary-light,#eef2ff); color:var(--primary,#4f46e5); font-weight:700; flex-shrink:0; }
+    .mr-doc-group-title { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .mr-doc-group-title strong { font-size:.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mr-doc-group-stats { display:flex; flex-wrap:wrap; gap:4px; }
+    .mr-doc-group-stats .status-pill, .mr-doc-title .status-pill { margin:0; padding:1px 8px; font-size:.68rem; text-transform:capitalize; }
+    .mr-doc-count { font-size:.75rem; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--surface-alt,#f3f4f6); color:var(--text-muted,#6b7280); }
+    .mr-doc-chevron { color:var(--text-muted,#6b7280); transition:transform .2s; }
+    .mr-doc-group[open] .mr-doc-chevron { transform:rotate(180deg); }
+    .mr-doc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:8px 14px; border-bottom:1px solid #f1f5f9; }
+    .mr-doc-row:last-child { border-bottom:0; }
+    .mr-doc-row:hover { background:#fafbfc; }
+    .mr-doc-main { flex:1 1 260px; min-width:0; }
+    .mr-doc-title { display:flex; align-items:center; gap:8px; min-width:0; }
+    .mr-doc-title strong { font-size:.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+    .mr-doc-row .report-meta { margin:2px 0 0; font-size:.75rem; }
+    .mr-doc-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:5px; }
+    .mr-doc-actions form { display:inline; margin:0; }
+    .mr-doc-actions .report-file-pill { margin:0; max-width:220px; }
+    .mr-doc-actions .report-file-pill span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mr-doc-actions .btn-approve, .mr-doc-actions .btn-changes, .mr-doc-actions .btn-reject { padding:4px 9px; font-size:.74rem; }
+    .mr-doc-resubmit { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.78rem; }
+    .mr-doc-resubmit .form-control { flex:1 1 200px; max-width:340px; padding:4px 8px; }
+    @media (max-width:700px) { .mr-doc-actions { justify-content:flex-start; } }
   </style>
   
 </head>
@@ -1200,82 +1232,133 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
   <div class="stat-rb"><div class="stat-rb-num legacy-style-14a59c6694"><?= $legacy_stats['changes_requested'] ?></div><div class="stat-rb-lbl">Changes requested</div></div>
 </div>
 
-<!-- Uploaded documents list now comes first, upload form is collapsed below it -->
-<div class="reports-grid" id="other-documents">
+<!-- Uploaded documents grouped by mentor in collapsible sections; upload form is collapsed below -->
+<?php
+$mrDocGroups = [];
+foreach ($legacy_reports as $rep) {
+    $mrDocGroups[(string)($rep['mentor_name'] ?? '(Unknown mentor)')][] = $rep;
+}
+$mrDocSingle = count($mrDocGroups) <= 1;
+$mrDocIndex = 0;
+?>
+<div id="other-documents">
 <?php if (!$legacy_reports): ?>
   <div class="legacy-style-34c64b4e4b">No documents uploaded yet.</div>
-<?php else: foreach ($legacy_reports as $rep):
-    $rid = (int)$rep['id'];
-    $thread = $legacy_reviews_by_report[$rid] ?? [];
-    $can_resubmit = $IS_MENTOR && !$CAN_MANAGE && (int)$rep['mentor_id'] === $MENTOR_RECORD_ID && in_array($rep['status'], ['rejected', 'changes_requested'], true);
-?>
-  <div class="report-card">
-    <div class="report-title"><?= h($rep['title']) ?></div>
-    <div class="report-meta">
-      <?= strtoupper(h($rep['file_ext'])) ?> &middot; Uploaded <?= date('M j, Y', strtotime($rep['created_at'])) ?>
-      <?php if ($CAN_VIEW_REPORTS): ?> &middot; <?= h($rep['mentor_name']) ?><?php endif; ?>
+<?php else: ?>
+  <?php if (!$mrDocSingle): ?>
+    <div class="mr-doc-toolbar">
+      <span><?= count($mrDocGroups) ?> mentors on this page</span>
+      <span class="mr-doc-toggle-all">
+        <button type="button" class="btn btn-secondary btn-sm" data-mr-doc-toggle="open"><i class="fa fa-angle-double-down"></i> Expand all</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-mr-doc-toggle="close"><i class="fa fa-angle-double-up"></i> Collapse all</button>
+      </span>
     </div>
-    <span class="status-pill <?= h($rep['status']) ?>"><?= h(str_replace('_', ' ', ucfirst($rep['status']))) ?></span>
-    <?php if (!empty($rep['reviewed_by']) && !empty($rep['reviewed_at'])): ?>
-      <small class="legacy-style-46da3d6224">by <?= h($rep['reviewed_by']) ?>, <?= h(date('j M Y', strtotime($rep['reviewed_at']))) ?></small>
-    <?php endif; ?>
-    <?php if (strtolower((string)$rep['file_ext']) === 'pdf'): ?>
-      <a href="includes/process-mentor-reports.php?action=preview_report&id=<?= $rid ?>" target="_blank" rel="noopener" class="report-file-pill"><i class="fa fa-eye"></i> Preview <?= h($rep['file_name']) ?></a>
-      <a href="includes/process-mentor-reports.php?action=download_report&id=<?= $rid ?>" class="btn btn-sm btn-secondary" title="Download PDF"><i class="fa fa-download"></i></a>
-    <?php else: ?>
-      <a href="includes/process-mentor-reports.php?action=download_report&id=<?= $rid ?>" class="report-file-pill"><i class="fa fa-file-download"></i> <?= h($rep['file_name']) ?></a>
-    <?php endif; ?>
+  <?php endif; ?>
 
-    <?php
-      $can_delete_report = strtolower((string)$rep['status']) !== 'approved'
-          && ($CAN_MANAGE || ($IS_MENTOR && (int)$rep['mentor_id'] === $MENTOR_RECORD_ID));
+  <?php foreach ($mrDocGroups as $mrMentorName => $mrGroupReports):
+      $mrGroupOpen = $mrDocSingle || $mrDocIndex === 0;
+      $mrDocIndex++;
+      $mrGroupCounts = [];
+      foreach ($mrGroupReports as $gr) {
+          $gs = (string)($gr['status'] ?? 'pending');
+          $mrGroupCounts[$gs] = ($mrGroupCounts[$gs] ?? 0) + 1;
+      }
+  ?>
+  <details class="mr-doc-group"<?= $mrGroupOpen ? ' open' : '' ?>>
+    <summary class="mr-doc-group-head">
+      <span class="mr-doc-avatar"><?= h(strtoupper(mb_substr(trim($mrMentorName) ?: '?', 0, 1))) ?></span>
+      <span class="mr-doc-group-title">
+        <strong><?= h($mrMentorName) ?></strong>
+        <span class="mr-doc-group-stats">
+          <?php foreach ($mrGroupCounts as $gs => $gc): ?>
+            <span class="status-pill <?= h($gs) ?>"><?= (int)$gc ?> <?= h(str_replace('_', ' ', $gs)) ?></span>
+          <?php endforeach; ?>
+        </span>
+      </span>
+      <span class="mr-doc-count" title="Documents on this page"><?= count($mrGroupReports) ?></span>
+      <i class="fa fa-chevron-down mr-doc-chevron" aria-hidden="true"></i>
+    </summary>
+
+    <div class="mr-doc-list">
+    <?php foreach ($mrGroupReports as $rep):
+        $rid = (int)$rep['id'];
+        $thread = $legacy_reviews_by_report[$rid] ?? [];
+        $can_resubmit = $IS_MENTOR && !$CAN_MANAGE && (int)$rep['mentor_id'] === $MENTOR_RECORD_ID && in_array($rep['status'], ['rejected', 'changes_requested'], true);
+        $can_delete_report = strtolower((string)$rep['status']) !== 'approved'
+            && ($CAN_MANAGE || ($IS_MENTOR && (int)$rep['mentor_id'] === $MENTOR_RECORD_ID));
     ?>
-    <?php if ($can_delete_report): ?>
-      <form method="POST" action="includes/process-mentor-reports.php" class="mr-inline-delete" onsubmit="return confirm('Delete this uploaded report permanently? This action cannot be undone.');">
-        <input type="hidden" name="action" value="delete_report">
-        <input type="hidden" name="report_id" value="<?= $rid ?>">
-        <input type="hidden" name="return_tab" value="documents">
-        <input type="hidden" name="delete_token" value="<?= h($mrDeleteToken) ?>">
-        <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> Delete</button>
-      </form>
-    <?php endif; ?>
+      <div class="mr-doc-row">
+        <div class="mr-doc-main">
+          <div class="mr-doc-title">
+            <strong title="<?= h($rep['title']) ?>"><?= h($rep['title']) ?></strong>
+            <span class="status-pill <?= h($rep['status']) ?>"><?= h(str_replace('_', ' ', ucfirst($rep['status']))) ?></span>
+          </div>
+          <div class="report-meta">
+            <?= strtoupper(h($rep['file_ext'])) ?> &middot; Uploaded <?= date('M j, Y', strtotime($rep['created_at'])) ?>
+            <?php if (!empty($rep['reviewed_by']) && !empty($rep['reviewed_at'])): ?>
+              &middot; reviewed by <?= h($rep['reviewed_by']) ?>, <?= h(date('j M Y', strtotime($rep['reviewed_at']))) ?>
+            <?php endif; ?>
+          </div>
+        </div>
 
-    <?php if ($can_resubmit): ?>
-      <form method="POST" action="includes/process-mentor-reports.php" enctype="multipart/form-data" class="legacy-style-27fd7d41f4">
-        <input type="hidden" name="action" value="resubmit">
-        <input type="hidden" name="report_id" value="<?= $rid ?>">
-        <input type="file" name="report_file" class="form-control" required>
-        <button class="btn btn-primary btn-sm"><i class="fa fa-upload"></i></button>
-      </form>
-    <?php endif; ?>
+        <div class="mr-doc-actions">
+          <?php if (strtolower((string)$rep['file_ext']) === 'pdf'): ?>
+            <a href="includes/process-mentor-reports.php?action=preview_report&id=<?= $rid ?>" target="_blank" rel="noopener" class="report-file-pill" title="Preview <?= h($rep['file_name']) ?>"><i class="fa fa-eye"></i> <span><?= h($rep['file_name']) ?></span></a>
+            <a href="includes/process-mentor-reports.php?action=download_report&id=<?= $rid ?>" class="btn btn-sm btn-secondary" title="Download PDF"><i class="fa fa-download"></i></a>
+          <?php else: ?>
+            <a href="includes/process-mentor-reports.php?action=download_report&id=<?= $rid ?>" class="report-file-pill" title="Download <?= h($rep['file_name']) ?>"><i class="fa fa-file-download"></i> <span><?= h($rep['file_name']) ?></span></a>
+          <?php endif; ?>
 
-    <?php if ($CAN_REVIEW && $rep['status'] === 'pending'): ?>
-      <div class="legacy-style-def5a445a2">
-        <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
-          <input type="hidden" name="action" value="review">
-          <input type="hidden" name="report_id" value="<?= $rid ?>">
-          <input type="hidden" name="decision" value="approved">
-          <input type="hidden" name="comment_text" class="decision-comment-field" value="">
-          <button type="button" class="btn-approve" onclick="openDecisionModal(this.form,'approved')"><i class="fa fa-check"></i> Approve</button>
-        </form>
-        <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
-          <input type="hidden" name="action" value="review">
-          <input type="hidden" name="report_id" value="<?= $rid ?>">
-          <input type="hidden" name="decision" value="changes_requested">
-          <input type="hidden" name="comment_text" class="decision-comment-field" value="">
-          <button type="button" class="btn-changes" onclick="openDecisionModal(this.form,'changes_requested')"><i class="fas fa-undo-alt"></i> Request changes</button>
-        </form>
-        <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
-          <input type="hidden" name="action" value="review">
-          <input type="hidden" name="report_id" value="<?= $rid ?>">
-          <input type="hidden" name="decision" value="rejected">
-          <input type="hidden" name="comment_text" class="decision-comment-field" value="">
-          <button type="button" class="btn-reject" onclick="openDecisionModal(this.form,'rejected')"><i class="fa fa-times"></i> Reject</button>
-        </form>
+          <?php if ($CAN_REVIEW && $rep['status'] === 'pending'): ?>
+            <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
+              <input type="hidden" name="action" value="review">
+              <input type="hidden" name="report_id" value="<?= $rid ?>">
+              <input type="hidden" name="decision" value="approved">
+              <input type="hidden" name="comment_text" class="decision-comment-field" value="">
+              <button type="button" class="btn-approve" onclick="openDecisionModal(this.form,'approved')"><i class="fa fa-check"></i> Approve</button>
+            </form>
+            <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
+              <input type="hidden" name="action" value="review">
+              <input type="hidden" name="report_id" value="<?= $rid ?>">
+              <input type="hidden" name="decision" value="changes_requested">
+              <input type="hidden" name="comment_text" class="decision-comment-field" value="">
+              <button type="button" class="btn-changes" onclick="openDecisionModal(this.form,'changes_requested')"><i class="fas fa-undo-alt"></i> Request changes</button>
+            </form>
+            <form method="POST" action="includes/process-mentor-reports.php" class="review-form">
+              <input type="hidden" name="action" value="review">
+              <input type="hidden" name="report_id" value="<?= $rid ?>">
+              <input type="hidden" name="decision" value="rejected">
+              <input type="hidden" name="comment_text" class="decision-comment-field" value="">
+              <button type="button" class="btn-reject" onclick="openDecisionModal(this.form,'rejected')"><i class="fa fa-times"></i> Reject</button>
+            </form>
+          <?php endif; ?>
+
+          <?php if ($can_delete_report): ?>
+            <form method="POST" action="includes/process-mentor-reports.php" class="mr-inline-delete" onsubmit="return confirm('Delete this uploaded report permanently? This action cannot be undone.');">
+              <input type="hidden" name="action" value="delete_report">
+              <input type="hidden" name="report_id" value="<?= $rid ?>">
+              <input type="hidden" name="return_tab" value="documents">
+              <input type="hidden" name="delete_token" value="<?= h($mrDeleteToken) ?>">
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fa fa-trash"></i></button>
+            </form>
+          <?php endif; ?>
+        </div>
+
+        <?php if ($can_resubmit): ?>
+          <form method="POST" action="includes/process-mentor-reports.php" enctype="multipart/form-data" class="mr-doc-resubmit">
+            <input type="hidden" name="action" value="resubmit">
+            <input type="hidden" name="report_id" value="<?= $rid ?>">
+            <label>Upload a revised file:</label>
+            <input type="file" name="report_file" class="form-control" required>
+            <button class="btn btn-primary btn-sm" title="Resubmit"><i class="fa fa-upload"></i> Resubmit</button>
+          </form>
+        <?php endif; ?>
       </div>
-    <?php endif; ?>
-  </div>
-<?php endforeach; endif; ?>
+    <?php endforeach; ?>
+    </div>
+  </details>
+  <?php endforeach; ?>
+<?php endif; ?>
 </div>
 <?php if (!empty($legacyTotal)): ?>
   <?php mr_render_pagination('documents_page', $legacyPage, $legacyPages, $legacyTotal, 'other-documents'); ?>
@@ -1328,6 +1411,12 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
 
 <?= rs_engine_js() ?>
 <script>
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest && e.target.closest('[data-mr-doc-toggle]');
+  if (!btn) return;
+  var open = btn.getAttribute('data-mr-doc-toggle') === 'open';
+  document.querySelectorAll('details.mr-doc-group').forEach(function (d) { d.open = open; });
+});
 <?php if ($editingDraft): ?>
 document.addEventListener('DOMContentLoaded', () => {
     const card = document.getElementById('rs-form-card-<?= h($tab) ?>');

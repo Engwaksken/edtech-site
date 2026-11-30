@@ -266,6 +266,58 @@ function doc_status_badge(array $doc): string
 .doc-card { user-select: none; }
 .doc-card.dragging { opacity: .4; }
 
+/* ---- compact file list ---- */
+.doc-list {
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+.doc-list .doc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--border, #eef0f3);
+    box-shadow: none;
+    overflow: visible;
+    transition: background .12s;
+}
+.doc-list .doc-row:last-child { border-bottom: 0; }
+.doc-list .doc-row:hover { background: #f8fafc; box-shadow: none; }
+.doc-row-icon { width: 30px; height: 30px; font-size: 13px; border-radius: 7px; }
+.doc-row-main { flex: 1; min-width: 0; }
+.doc-row-title {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.doc-row-title strong {
+    font-size: 13.5px; color: var(--text, #111827);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.doc-row-title .doc-status { margin-top: 0; padding: 2px 7px; font-size: 9.5px; flex-shrink: 0; }
+.doc-vis { font-size: 11px; color: var(--text-muted, #6b7280); flex-shrink: 0; white-space: nowrap; }
+.doc-vis-on { color: #10b981; font-weight: 600; }
+.doc-row .doc-meta { margin-top: 2px; }
+.doc-row-desc {
+    font-size: 12px; color: var(--text-muted, #6b7280); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.doc-row .request-box { margin-top: 6px; padding: 6px 9px; }
+.doc-row-actions {
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+    gap: 4px; flex-shrink: 0;
+}
+.doc-row-sep { width: 1px; height: 20px; background: var(--border, #e5e7eb); margin: 0 4px; }
+@media (max-width: 900px) {
+    .doc-list .doc-row { flex-wrap: wrap; }
+    .doc-row-main { flex-basis: calc(100% - 42px); }
+    .doc-row-actions { width: 100%; justify-content: flex-start; padding-left: 42px; }
+    .doc-row-title { flex-wrap: wrap; }
+}
+
 /* ---- upload progress toast ---- */
 .upload-progress-toast {
     position: fixed; right: 20px; bottom: 20px; z-index: 4000;
@@ -450,7 +502,7 @@ foreach ($docs_arr as $d) {
         </span>
     </div>
 
-    <div class="doc-grid">
+    <div class="doc-list">
 
     <?php foreach ($by_cat[$cat_key] as $doc): ?>
         <?php
@@ -460,51 +512,45 @@ foreach ($docs_arr as $d) {
             $has_change_request = $approval_status === 'approved' && $change_status === 'requested';
         ?>
 
-        <div class="doc-card"
+        <div class="doc-card doc-row"
              draggable="true"
              data-item-type="document"
              data-item-id="<?= (int)$doc['id'] ?>"
              data-doc-group="<?= h($doc['doc_group']) ?>">
 
-            <div class="doc-card-header">
-                <div class="doc-icon" style="background:<?= h($cat_info['color']) ?>">
-                    <i class="fa <?= h($cat_info['icon']) ?>"></i>
-                </div>
-
-                <div class="legacy-style-19fb48c164">
-                    <strong class="legacy-style-60f5e7e7b2">
-                        <?= h($doc['doc_name']) ?>
-                    </strong>
-
-                    <div class="doc-meta">
-                        <?= fmt_bytes((int)$doc['file_size']) ?>
-                        &nbsp;.&nbsp; <?= strtoupper(h($doc['file_ext'])) ?>
-
-                        <?php if ((int)$doc['version_count'] > 1): ?>
-                            &nbsp;.&nbsp; <span class="version-badge">v<?= (int)$doc['version_number'] ?></span>
-                        <?php endif; ?>
-
-                        <?php if (($doc['storage_type'] ?? '') === 's3'): ?>
-                            &nbsp;<span class="s3-badge"><i class="fa fa-cloud"></i> S3</span>
-                        <?php endif; ?>
-                    </div>
-
-                    <?= doc_status_badge($doc) ?>
-                </div>
+            <div class="doc-icon doc-row-icon" style="background:<?= h($cat_info['color']) ?>">
+                <i class="fa <?= h($cat_info['icon']) ?>"></i>
             </div>
 
-            <div class="doc-card-body">
+            <div class="doc-row-main">
+                <div class="doc-row-title">
+                    <strong title="<?= h($doc['doc_name']) ?>"><?= h($doc['doc_name']) ?></strong>
+                    <?= doc_status_badge($doc) ?>
+                    <?php if (!empty($doc['is_visible_to_investors'])): ?>
+                        <span class="doc-vis doc-vis-on" title="Visible to investors"><i class="fa fa-eye"></i> Visible</span>
+                    <?php else: ?>
+                        <span class="doc-vis" title="Private"><i class="fa fa-eye-slash"></i> Private</span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="doc-meta">
+                    <?= fmt_bytes((int)$doc['file_size']) ?>
+                    &middot; <?= strtoupper(h($doc['file_ext'])) ?>
+                    <?php if ((int)$doc['version_count'] > 1): ?>
+                        &middot; <span class="version-badge">v<?= (int)$doc['version_number'] ?></span>
+                    <?php endif; ?>
+                    <?php if (($doc['storage_type'] ?? '') === 's3'): ?>
+                        &middot; <span class="s3-badge"><i class="fa fa-cloud"></i> S3</span>
+                    <?php endif; ?>
+                    &middot; <?= h($doc['uploaded_by_name'] ?? 'Admin') ?>
+                    &middot; <?= h(date('M j, Y', strtotime($doc['uploaded_at']))) ?>
+                </div>
 
                 <?php if (!empty($doc['description'])): ?>
-                    <p class="legacy-style-93c921cd94">
-                        <?= h(mb_strimwidth($doc['description'], 0, 100, '...')) ?>
-                    </p>
+                    <div class="doc-row-desc" title="<?= h($doc['description']) ?>">
+                        <?= h(mb_strimwidth($doc['description'], 0, 140, '...')) ?>
+                    </div>
                 <?php endif; ?>
-
-                <div class="doc-meta legacy-style-fe7b4979fe">
-                    Uploaded by <?= h($doc['uploaded_by_name'] ?? 'Admin') ?>
-                    . <?= h(date('M j, Y', strtotime($doc['uploaded_at']))) ?>
-                </div>
 
                 <?php if (!empty($doc['change_request_reason'])): ?>
                     <div class="request-box">
@@ -518,130 +564,119 @@ foreach ($docs_arr as $d) {
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
-
-                <div class="approval-row">
-
-                    <?php if ($approval_status !== 'approved'): ?>
-                        <form method="POST" action="includes/process-ventures.php" class="legacy-style-cccfa4560d">
-                            <input type="hidden" name="action" value="approve_doc">
-                            <input type="hidden" name="document_id" value="<?= (int)$doc['id'] ?>">
-                            <input type="hidden" name="venture_id" value="<?= (int)$venture_id ?>">
-                            <input type="hidden" name="return_folder" value="<?= (int)$current_folder_id ?>">
-                            <button class="btn btn-sm btn-success">
-                                <i class="fa fa-check"></i> Approve
-                            </button>
-                        </form>
-                    <?php endif; ?>
-
-                    <?php if ($approval_status !== 'rejected'): ?>
-                        <button
-                            type="button"
-                            class="btn btn-sm btn-danger"
-                            onclick="openRejectDocModal(<?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>')"
-                        >
-                            <i class="fa fa-times"></i> Reject
-                        </button>
-                    <?php endif; ?>
-
-                    <?php if ($has_change_request): ?>
-                        <form method="POST" action="includes/process-ventures.php" class="legacy-style-cccfa4560d">
-                            <input type="hidden" name="action" value="allow_doc_change">
-                            <input type="hidden" name="document_id" value="<?= (int)$doc['id'] ?>">
-                            <input type="hidden" name="venture_id" value="<?= (int)$venture_id ?>">
-                            <input type="hidden" name="return_folder" value="<?= (int)$current_folder_id ?>">
-                            <button class="btn btn-sm btn-primary">
-                                <i class="fa fa-unlock"></i> Allow Re-upload
-                            </button>
-                        </form>
-
-                        <button
-                            type="button"
-                            class="btn btn-sm btn-secondary"
-                            onclick="openRejectChangeModal(<?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>')"
-                        >
-                            <i class="fa fa-ban"></i> Reject Request
-                        </button>
-                    <?php endif; ?>
-
-                </div>
             </div>
 
-            <div class="doc-card-footer">
-                <div class="doc-actions">
-                    <a href="includes/process-ventures.php?action=view&id=<?= (int)$doc['id'] ?>"
-                       class="btn btn-sm btn-primary js-view-doc"
-                       target="_blank" rel="noopener" draggable="false"
-                       data-doc-id="<?= (int)$doc['id'] ?>"
-                       data-doc-name="<?= h($doc['doc_name']) ?>"
-                       data-file-ext="<?= h(strtolower((string)$doc['file_ext'])) ?>"
-                       title="View file">
-                        <i class="fa fa-eye"></i>
-                    </a>
+            <div class="doc-row-actions">
 
-                    <a href="includes/process-ventures.php?action=download&id=<?= (int)$doc['id'] ?>"
-                       class="btn btn-sm btn-secondary"
-                       draggable="false"
-                       title="Download">
-                        <i class="fa fa-download"></i>
-                    </a>
-
-                    <?php if ((int)$doc['version_count'] > 1): ?>
-                        <button
-                            class="btn btn-sm btn-teal"
-                            title="Version history"
-                            onclick="loadVersionHistory(
-                                <?= (int)$doc['id'] ?>,
-                                '<?= h(addslashes($doc['doc_name'])) ?>',
-                                '<?= h($doc['doc_group']) ?>'
-                            )"
-                        >
-                            <i class="fa fa-history"></i> <?= (int)$doc['version_count'] ?>
-                        </button>
-                    <?php endif; ?>
-
-                    <button
-                        class="btn btn-sm btn-secondary"
-                        title="Admin upload new version"
-                        onclick="openDocModal(
-                            '<?= (int)$doc['venture_id'] ?>',
-                            '<?= h($doc['doc_group']) ?>',
-                            '<?= h($doc['category']) ?>',
-                            '<?= h(addslashes($doc['doc_name'])) ?>'
-                        )"
-                    >
-                        <i class="fa fa-redo"></i>
-                    </button>
-
-                    <button
-                        class="btn btn-sm btn-secondary"
-                        title="Move to folder"
-                        onclick="openMoveModal('document', <?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>', '<?= h($doc['doc_group']) ?>')"
-                    >
-                        <i class="fa fa-arrows-alt"></i>
-                    </button>
-
-                    <form method="POST"
-                          action="includes/process-ventures.php"
-                          onsubmit="return confirm('Delete all versions of this document?')" class="legacy-style-cccfa4560d">
-                        <input type="hidden" name="action" value="delete_doc">
-                        <input type="hidden" name="doc_group" value="<?= h($doc['doc_group']) ?>">
+                <?php if ($approval_status !== 'approved'): ?>
+                    <form method="POST" action="includes/process-ventures.php" class="legacy-style-cccfa4560d">
+                        <input type="hidden" name="action" value="approve_doc">
+                        <input type="hidden" name="document_id" value="<?= (int)$doc['id'] ?>">
                         <input type="hidden" name="venture_id" value="<?= (int)$venture_id ?>">
                         <input type="hidden" name="return_folder" value="<?= (int)$current_folder_id ?>">
-                        <button class="btn btn-sm btn-danger">
-                            <i class="fa fa-trash"></i>
+                        <button class="btn btn-sm btn-success" title="Approve">
+                            <i class="fa fa-check"></i> Approve
                         </button>
                     </form>
-                </div>
-
-                <?php if (!empty($doc['is_visible_to_investors'])): ?>
-                    <span class="legacy-style-89602ad150">
-                        <i class="fa fa-eye"></i> Visible
-                    </span>
-                <?php else: ?>
-                    <span class="legacy-style-7491483f4d">
-                        <i class="fa fa-eye-slash"></i> Private
-                    </span>
                 <?php endif; ?>
+
+                <?php if ($approval_status !== 'rejected'): ?>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        title="Reject"
+                        onclick="openRejectDocModal(<?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>')"
+                    >
+                        <i class="fa fa-times"></i> Reject
+                    </button>
+                <?php endif; ?>
+
+                <?php if ($has_change_request): ?>
+                    <form method="POST" action="includes/process-ventures.php" class="legacy-style-cccfa4560d">
+                        <input type="hidden" name="action" value="allow_doc_change">
+                        <input type="hidden" name="document_id" value="<?= (int)$doc['id'] ?>">
+                        <input type="hidden" name="venture_id" value="<?= (int)$venture_id ?>">
+                        <input type="hidden" name="return_folder" value="<?= (int)$current_folder_id ?>">
+                        <button class="btn btn-sm btn-primary" title="Allow re-upload">
+                            <i class="fa fa-unlock"></i> Allow Re-upload
+                        </button>
+                    </form>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-secondary"
+                        title="Reject change request"
+                        onclick="openRejectChangeModal(<?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>')"
+                    >
+                        <i class="fa fa-ban"></i> Reject Request
+                    </button>
+                <?php endif; ?>
+
+                <span class="doc-row-sep" aria-hidden="true"></span>
+
+                <a href="includes/process-ventures.php?action=view&id=<?= (int)$doc['id'] ?>"
+                   class="btn btn-sm btn-primary js-view-doc"
+                   target="_blank" rel="noopener" draggable="false"
+                   data-doc-id="<?= (int)$doc['id'] ?>"
+                   data-doc-name="<?= h($doc['doc_name']) ?>"
+                   data-file-ext="<?= h(strtolower((string)$doc['file_ext'])) ?>"
+                   title="View file">
+                    <i class="fa fa-eye"></i>
+                </a>
+
+                <a href="includes/process-ventures.php?action=download&id=<?= (int)$doc['id'] ?>"
+                   class="btn btn-sm btn-secondary"
+                   draggable="false"
+                   title="Download">
+                    <i class="fa fa-download"></i>
+                </a>
+
+                <?php if ((int)$doc['version_count'] > 1): ?>
+                    <button
+                        class="btn btn-sm btn-teal"
+                        title="Version history"
+                        onclick="loadVersionHistory(
+                            <?= (int)$doc['id'] ?>,
+                            '<?= h(addslashes($doc['doc_name'])) ?>',
+                            '<?= h($doc['doc_group']) ?>'
+                        )"
+                    >
+                        <i class="fa fa-history"></i> <?= (int)$doc['version_count'] ?>
+                    </button>
+                <?php endif; ?>
+
+                <button
+                    class="btn btn-sm btn-secondary"
+                    title="Admin upload new version"
+                    onclick="openDocModal(
+                        '<?= (int)$doc['venture_id'] ?>',
+                        '<?= h($doc['doc_group']) ?>',
+                        '<?= h($doc['category']) ?>',
+                        '<?= h(addslashes($doc['doc_name'])) ?>'
+                    )"
+                >
+                    <i class="fa fa-redo"></i>
+                </button>
+
+                <button
+                    class="btn btn-sm btn-secondary"
+                    title="Move to folder"
+                    onclick="openMoveModal('document', <?= (int)$doc['id'] ?>, '<?= h(addslashes($doc['doc_name'])) ?>', '<?= h($doc['doc_group']) ?>')"
+                >
+                    <i class="fa fa-arrows-alt"></i>
+                </button>
+
+                <form method="POST"
+                      action="includes/process-ventures.php"
+                      onsubmit="return confirm('Delete all versions of this document?')" class="legacy-style-cccfa4560d">
+                    <input type="hidden" name="action" value="delete_doc">
+                    <input type="hidden" name="doc_group" value="<?= h($doc['doc_group']) ?>">
+                    <input type="hidden" name="venture_id" value="<?= (int)$venture_id ?>">
+                    <input type="hidden" name="return_folder" value="<?= (int)$current_folder_id ?>">
+                    <button class="btn btn-sm btn-danger" title="Delete">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </form>
             </div>
 
         </div>
