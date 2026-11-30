@@ -585,6 +585,7 @@ $active_categories = count(array_filter($category_counts));
                     <div class="kh-access-band__cta">
                         <a href="login?redirect=<?= h(urlencode('venture_resources')) ?>" class="kh-btn kh-btn--primary">Sign in</a>
                         <a href="<?= h(rtrim((string)SITE_URL, '/')) ?>/#program" class="kh-btn kh-btn--ghost-light">About the fellowship</a>
+                        <a href="join-expert" class="kh-btn kh-btn--ghost-light">Join as an expert</a>
                     </div>
                 </div>
             <?php endif; ?>

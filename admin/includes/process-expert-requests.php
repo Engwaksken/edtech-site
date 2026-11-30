@@ -8,8 +8,18 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 }
 
 $conn->set_charset('utf8mb4');
-require_page_access($conn, 'expert_requests');
 eco_ensure_schema($conn);
+
+// Experts (mentor role) may act only on requests addressed to them.
+$er_mentor_id = admin_is_mentor() ? admin_current_mentor_id($conn) : 0;
+if (admin_is_mentor()) {
+    if ($er_mentor_id <= 0) {
+        http_response_code(403);
+        exit('Your account is not linked to an expert profile.');
+    }
+} else {
+    require_page_access($conn, 'expert_requests');
+}
 
 function er_redirect(string $msg, string $type = 'success'): void
 {
@@ -42,8 +52,13 @@ if ($action === 'update_request') {
     $stmt->execute();
     $req = $stmt->get_result()->fetch_assoc();
     $stmt->close();
-    if (!$req) {
+    if (!$req || ($er_mentor_id > 0 && (int)$req['mentor_id'] !== $er_mentor_id)) {
         er_redirect('Request not found.', 'error');
+    }
+    $previousStatus = (string)$req['status'];
+    if ($er_mentor_id > 0) {
+        // An expert accepting a request is connected to the venture straight away.
+        $assign = true;
     }
 
     $stmt = $conn->prepare('UPDATE eco_expert_requests SET status = ?, admin_note = ?, handled_by = ? WHERE id = ?');
@@ -81,10 +96,17 @@ if ($action === 'update_request') {
         }
     }
 
+    if ($status !== $previousStatus) {
+        eco_notify_request_status($conn, $id);
+    }
+
     er_redirect($msg);
 }
 
 if ($action === 'delete_request') {
+    if ($er_mentor_id > 0) {
+        er_redirect('Only the programme team can delete requests.', 'error');
+    }
     $id = (int)($_POST['id'] ?? 0);
     $stmt = $conn->prepare('DELETE FROM eco_expert_requests WHERE id = ? LIMIT 1');
     $stmt->bind_param('i', $id);

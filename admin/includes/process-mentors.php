@@ -162,6 +162,17 @@ if ($action === 'save') {
         }
     }
 
+    $previous_status = '';
+    if ($id > 0) {
+        $ps = $conn->prepare('SELECT status FROM mentors WHERE id = ? LIMIT 1');
+        if ($ps) {
+            $ps->bind_param('i', $id);
+            $ps->execute();
+            $previous_status = (string)($ps->get_result()->fetch_assoc()['status'] ?? '');
+            $ps->close();
+        }
+    }
+
     if ($id > 0) {
         $sql = "
             UPDATE mentors SET
@@ -229,6 +240,34 @@ if ($action === 'save') {
 
         if ($ok) {
             save_mentor_directory_fields($conn, $id);
+
+            // An approved application: tell the expert they are now listed.
+            if ($previous_status === 'pending' && $status === 'active' && isset($_POST['directory_visible'])) {
+                $hasLogin = false;
+                $lq = $conn->query('SELECT user_id FROM mentors WHERE id = ' . (int)$id . ' LIMIT 1');
+                if ($lq && ($lrow = $lq->fetch_assoc())) {
+                    $hasLogin = (int)($lrow['user_id'] ?? 0) > 0;
+                }
+                if (!$hasLogin) {
+                    // Mentor accounts are also matched to profiles by email (see admin auth).
+                    $la = $conn->prepare("SELECT 1 FROM admin_users WHERE email = ? AND status = 'active' LIMIT 1");
+                    if ($la) {
+                        $la->bind_param('s', $email);
+                        $la->execute();
+                        $hasLogin = $la->get_result()->num_rows > 0;
+                        $la->close();
+                    }
+                }
+                eco_notify(
+                    $email,
+                    'You are now listed in the Expert Directory',
+                    'Hello ' . $full_name . ",\n\nYour expert profile has been approved and is now visible to fellowship ventures. You will be emailed whenever a venture requests your support."
+                        . ($hasLogin ? '' : "\n\nThe programme team will share your sign-in details so you can accept or decline requests online."),
+                    [],
+                    $hasLogin ? eco_site_url('admin/expert-requests') : '',
+                    $hasLogin ? 'View requests' : ''
+                );
+            }
         }
 
         mentor_flash('mentors', $ok ? 'Mentor updated.' : 'Failed: ' . $err, $ok ? 'success' : 'error');

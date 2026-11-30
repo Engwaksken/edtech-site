@@ -127,7 +127,7 @@ include 'layout.php';
 <div class="eco-head">
     <div>
         <h2>Expert Directory</h2>
-        <p>Find mentors, consultants and subject experts across Uganda by skill and district, then request support. The programme team connects you once a request is approved. There is no cost to ventures.</p>
+        <p>Find mentors, consultants and subject experts across Uganda by skill and district, then request support. The expert (or the programme team) responds and you are emailed when they accept. There is no cost to ventures.</p>
     </div>
 </div>
 

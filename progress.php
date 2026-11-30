@@ -166,6 +166,106 @@ function pg_bars(array $data, bool $alt = false): void
     echo '</div>';
 }
 
+/* ---------- PDF export (tables only: the PDF engine has no flex/grid) ---------- */
+if (($_GET['export'] ?? '') === 'pdf') {
+    $vstmt = $conn->prepare('SELECT name FROM ventures WHERE id = ? LIMIT 1');
+    $vstmt->bind_param('i', $venture_id);
+    $vstmt->execute();
+    $ventureName = (string)($vstmt->get_result()->fetch_row()[0] ?? 'Venture');
+    $vstmt->close();
+
+    $bar = static function (float $value, float $max, string $color): string {
+        $w = ($max > 0 && $value > 0) ? max(1, (int)round($value / $max * 100)) : 0;
+        return '<div style="background:#f1f5f9;height:8px;width:100%"><div style="background:' . $color . ';height:8px;width:' . $w . '%"></div></div>';
+    };
+    $monthTable = static function (array $series, string $label, string $color, string $prefix = '') use ($bar): string {
+        $max = max($series) ?: 0;
+        $html = '<table><tr><th style="width:22%">Month</th><th>' . eco_h($label) . '</th><th style="width:22%;text-align:right">Value</th></tr>';
+        foreach ($series as $ym => $v) {
+            $html .= '<tr><td>' . eco_h(date('M Y', strtotime($ym . '-01'))) . '</td><td>' . $bar((float)$v, (float)$max, $color)
+                . '</td><td style="text-align:right">' . eco_h($prefix . number_format((float)$v)) . '</td></tr>';
+        }
+        return $html . '</table>';
+    };
+    $splitTable = static function (array $data, string $label): string {
+        $total = array_sum($data);
+        if (!$data) {
+            return '<p class="meta">No data recorded yet.</p>';
+        }
+        $html = '<table><tr><th>' . eco_h($label) . '</th><th style="text-align:right">Learners</th><th style="text-align:right">Share</th></tr>';
+        foreach ($data as $k => $n) {
+            $html .= '<tr><td>' . eco_h($k) . '</td><td style="text-align:right">' . number_format($n) . '</td><td style="text-align:right">'
+                . ($total > 0 ? round($n / $total * 100) : 0) . '%</td></tr>';
+        }
+        return $html . '</table>';
+    };
+
+    $kpis = [
+        ['Learners reached', number_format($totals['learners'])],
+        ['Teachers reached', number_format($totals['teachers'])],
+        ['Schools', number_format($totals['schools'])],
+        ['Jobs created', number_format($totals['jobs'])],
+        ['Revenue recorded (UGX)', number_format($totals['revenue'])],
+        ['Finance mobilised (USD)', number_format($totals['finance'])],
+        ['Partnerships', number_format($totals['partners'])],
+        ['Expert requests approved', number_format($requests)],
+    ];
+    $body = '<style>table td, table th { padding: 4px 8px; }</style><h1>' . eco_h($ventureName) . ': progress report</h1>'
+        . '<div class="meta">Generated ' . eco_h(date('j F Y, H:i')) . ' from M&amp;E and grant records on the EdTech Fellowship platform.</div>'
+        . '<h2>Key figures</h2><table>';
+    foreach (array_chunk($kpis, 2) as $pair) {
+        $body .= '<tr>';
+        foreach ($pair as [$label, $value]) {
+            $body .= '<td style="width:50%"><div class="label">' . eco_h($label) . '</div><div style="font-size:16px;font-weight:700">' . eco_h($value) . '</div></td>';
+        }
+        $body .= '</tr>';
+    }
+    $body .= '</table>'
+        . '<h2>New learners per month (last 12 months)</h2>' . $monthTable($learnersMonthly, 'New learners', '#fc7f10')
+        . '<h2>Revenue per month, UGX (last 12 months)</h2>' . $monthTable($revenueMonthly, 'Revenue', '#0d9488')
+        . '<h2>Learners by gender</h2>' . $splitTable($gender, 'Gender')
+        . '<h2>Learners by setting</h2>' . $splitTable($setting, 'Setting');
+
+    $body .= '<h2>Reach by district</h2>';
+    if ($districtReach) {
+        $body .= '<table><tr><th>District</th><th style="text-align:right">Learners</th></tr>';
+        foreach ($districtReach as $name => $r) {
+            $body .= '<tr><td>' . eco_h($name) . '</td><td style="text-align:right">' . number_format($r['learners']) . '</td></tr>';
+        }
+        $body .= '</table>';
+    } else {
+        $body .= '<p class="meta">No learner locations matched to districts yet.</p>';
+    }
+
+    $body .= '<h2>Grant milestones</h2>';
+    if ($tranches) {
+        $body .= '<p>' . $trancheDone . ' of ' . count($tranches) . ' tranches approved or disbursed'
+            . ($committed > 0 ? '; ' . number_format($disbursed) . ' of ' . number_format($committed) . ' disbursed.' : '.') . '</p>'
+            . '<table><tr><th>Tranche</th><th style="text-align:right">Amount</th><th>Status</th></tr>';
+        foreach ($tranches as $t) {
+            $body .= '<tr><td>' . eco_h($t['label'] ?? ('Tranche ' . ($t['phase'] ?? ''))) . '</td><td style="text-align:right">'
+                . number_format((float)($t['amount'] ?? 0)) . '</td><td>' . eco_h($trancheLabels[$t['status'] ?? ''] ?? ucfirst((string)($t['status'] ?? ''))) . '</td></tr>';
+        }
+        $body .= '</table>';
+    } else {
+        $body .= '<p class="meta">No grant tranches set up yet.</p>';
+    }
+    $body .= '<div class="footer">Figures reflect the data entered by the venture and may change as records are updated.</div>';
+
+    try {
+        require_once __DIR__ . '/vendor/autoload.php';
+        require_once __DIR__ . '/includes/pdf-function.php';
+        $file = preg_replace('/[^A-Za-z0-9]+/', '-', $ventureName) . '-progress-' . date('Y-m-d') . '.pdf';
+        pdf_stream_to_browser(pdf_wrap_html($ventureName . ' progress report', $body), $file);
+    } catch (Throwable $e) {
+        error_log('progress PDF failed: ' . $e->getMessage());
+        $_SESSION['vp_flash_msg'] = 'The PDF could not be generated. Please try again.';
+        $_SESSION['vp_flash_type'] = 'error';
+        header('Location: progress');
+        exit;
+    }
+}
+
 include 'layout.php';
 ?>
 
@@ -174,7 +274,10 @@ include 'layout.php';
         <h2>My Progress</h2>
         <p>Your reach, revenue and grant milestones, built from the M&amp;E data you submit. Keep <a href="meal-data">M&amp;E Reports</a> up to date to see accurate trends.</p>
     </div>
-    <a href="meal-data" class="btn btn-primary"><i class="fa fa-clipboard-list"></i> Update M&amp;E data</a>
+    <div class="eco-toolbar-actions">
+        <a href="progress?export=pdf" class="btn btn-outline"><i class="fa fa-file-pdf"></i> Download PDF</a>
+        <a href="meal-data" class="btn btn-primary"><i class="fa fa-clipboard-list"></i> Update M&amp;E data</a>
+    </div>
 </div>
 
 <div class="stats-row">

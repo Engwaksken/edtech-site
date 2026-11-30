@@ -81,11 +81,16 @@ if ($action === 'request_expert') {
     $stmt = $conn->prepare('INSERT INTO eco_expert_requests (venture_id, mentor_id, topic, message, preferred_mode) VALUES (?,?,?,?,?)');
     $stmt->bind_param('iisss', $venture_id, $mentor_id, $topic, $message, $mode);
     $ok = $stmt->execute();
+    $newRequestId = (int)$stmt->insert_id;
     $stmt->close();
+
+    if ($ok && $newRequestId > 0) {
+        eco_notify_new_request($conn, $newRequestId);
+    }
 
     eco_back(
         'experts?view=requests',
-        $ok ? 'Request sent. The programme team will review it and connect you with ' . $mentor['full_name'] . '.' : 'Could not send your request. Please try again.',
+        $ok ? 'Request sent to ' . $mentor['full_name'] . '. You will get an email when they respond.' : 'Could not send your request. Please try again.',
         $ok ? 'success' : 'error'
     );
 }

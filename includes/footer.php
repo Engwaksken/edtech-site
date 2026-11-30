@@ -54,6 +54,8 @@ $site_location= get_setting($conn, 'site_location', 'Kampala, Uganda');
           <li><a href="<?= SITE_URL ?>/#benefits">What Fellows Receive</a></li>
           <li><a href="<?= SITE_URL ?>/cohorts">Cohorts & Startups</a></li>
           <li><a href="<?= SITE_URL ?>/faqs">FAQs</a></li>
+          <li><a href="<?= SITE_URL ?>/resources">Knowledge Hub</a></li>
+          <li><a href="<?= SITE_URL ?>/join-expert">Join as an Expert</a></li>
         </ul>
       </div>
 

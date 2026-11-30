@@ -10,12 +10,23 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 $conn->set_charset('utf8mb4');
 eco_ensure_schema($conn);
 eco_register_admin_pages($conn);
-require_page_access($conn, 'expert_requests');
+
+// Experts (mentor role) see only the requests addressed to them.
+$er_mentor_id = admin_is_mentor() ? admin_current_mentor_id($conn) : 0;
+if (admin_is_mentor()) {
+    if ($er_mentor_id <= 0) {
+        http_response_code(403);
+        exit('Your account is not linked to an expert profile yet. Please contact the programme team.');
+    }
+} else {
+    require_page_access($conn, 'expert_requests');
+}
+$er_scope = $er_mentor_id > 0 ? ' WHERE mentor_id = ' . (int)$er_mentor_id : '';
 
 $status = array_key_exists($_GET['status'] ?? '', ECO_REQUEST_STATUSES) ? (string)$_GET['status'] : '';
 
 $counts = array_fill_keys(array_keys(ECO_REQUEST_STATUSES), 0);
-$res = $conn->query('SELECT status, COUNT(*) AS n FROM eco_expert_requests GROUP BY status');
+$res = $conn->query('SELECT status, COUNT(*) AS n FROM eco_expert_requests' . $er_scope . ' GROUP BY status');
 while ($res && ($r = $res->fetch_assoc())) {
     $counts[$r['status']] = (int)$r['n'];
 }
@@ -26,8 +37,15 @@ $sql = '
     FROM eco_expert_requests r
     LEFT JOIN ventures v ON v.id = r.venture_id
     LEFT JOIN mentors m ON m.id = r.mentor_id';
+$where = [];
+if ($er_mentor_id > 0) {
+    $where[] = 'r.mentor_id = ' . (int)$er_mentor_id;
+}
 if ($status !== '') {
-    $sql .= ' WHERE r.status = ?';
+    $where[] = 'r.status = ?';
+}
+if ($where) {
+    $sql .= ' WHERE ' . implode(' AND ', $where);
 }
 $sql .= " ORDER BY FIELD(r.status, 'pending') DESC, r.created_at DESC LIMIT 300";
 
@@ -83,9 +101,15 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
 <div class="page-header">
     <div>
         <h1 class="page-title">Expert Requests</h1>
-        <p class="page-subtitle">Support requests ventures send from the Expert Directory. Approve a request to assign the expert to the venture so they can book sessions.</p>
+        <?php if ($er_mentor_id > 0): ?>
+            <p class="page-subtitle">Ventures that asked for your support through the Expert Directory. Accept a request to connect with the venture (they can then book sessions with you), or decline it with a short note.</p>
+        <?php else: ?>
+            <p class="page-subtitle">Support requests ventures send from the Expert Directory. Experts can accept or decline their own requests; you can also approve here to assign the expert to the venture.</p>
+        <?php endif; ?>
     </div>
-    <a href="mentors" class="btn btn-secondary"><i class="fa fa-user-tie"></i> Manage experts</a>
+    <?php if ($er_mentor_id <= 0): ?>
+        <a href="mentors" class="btn btn-secondary"><i class="fa fa-user-tie"></i> Manage experts</a>
+    <?php endif; ?>
 </div>
 
 <div class="er-chips">
@@ -125,19 +149,22 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
             <div class="form-group">
                 <label>Status</label>
                 <select name="status" class="form-control">
-                    <?php foreach (ECO_REQUEST_STATUSES as $k => $v): ?><option value="<?= h($k) ?>" <?= $r['status'] === $k ? 'selected' : '' ?>><?= h($v) ?></option><?php endforeach; ?>
+                    <?php foreach (ECO_REQUEST_STATUSES as $k => $v): ?><option value="<?= h($k) ?>" <?= $r['status'] === $k ? 'selected' : '' ?>><?= h($er_mentor_id > 0 && $k === 'approved' ? 'Accepted' : $v) ?></option><?php endforeach; ?>
                 </select>
             </div>
             <div class="form-group">
                 <label>Note to the venture</label>
                 <textarea name="admin_note" class="form-control" placeholder="Shown to the venture with the status."><?= h($r['admin_note']) ?></textarea>
             </div>
-            <?php if ((int)$r['is_assigned'] !== 1): ?>
+            <?php if ((int)$r['is_assigned'] !== 1 && $er_mentor_id <= 0): ?>
                 <div class="form-group"><label><input type="checkbox" name="assign_mentor" value="1" checked> When approving, assign this expert to the venture</label></div>
             <?php endif; ?>
+            <p class="er-meta">The venture is emailed when the status changes.</p>
             <div class="er-row">
                 <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-save"></i> Save</button>
-                <button type="submit" class="btn btn-danger btn-sm" name="action" value="delete_request" formnovalidate onclick="return confirm('Delete this request?')"><i class="fa fa-trash"></i></button>
+                <?php if ($er_mentor_id <= 0): ?>
+                    <button type="submit" class="btn btn-danger btn-sm" name="action" value="delete_request" formnovalidate onclick="return confirm('Delete this request?')"><i class="fa fa-trash"></i></button>
+                <?php endif; ?>
             </div>
         </form>
     </div>

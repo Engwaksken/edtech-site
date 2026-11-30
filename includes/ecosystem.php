@@ -271,7 +271,7 @@ function eco_ensure_schema(mysqli $conn): void
  */
 function eco_register_admin_pages(mysqli $conn): void
 {
-    if (!empty($_SESSION['eco_admin_pages_v1']) || !eco_table_exists($conn, 'admin_pages')) {
+    if (!empty($_SESSION['eco_admin_pages_v2']) || !eco_table_exists($conn, 'admin_pages')) {
         return;
     }
 
@@ -331,7 +331,158 @@ function eco_register_admin_pages(mysqli $conn): void
         }
     }
 
-    $_SESSION['eco_admin_pages_v1'] = 1;
+    // Experts sign in with the "mentor" role; let them open Expert Requests
+    // (the page only shows a mentor the requests addressed to them).
+    if (eco_table_exists($conn, 'role_permissions') && eco_table_exists($conn, 'roles')) {
+        $roleRes = $conn->query("SELECT role_key FROM roles WHERE role_key = 'mentor' LIMIT 1");
+        if ($roleRes && $roleRes->num_rows > 0) {
+            $conn->query("INSERT IGNORE INTO role_permissions (role_key, page_key, page_title, page_url, can_access)
+                          VALUES ('mentor', 'expert_requests', 'Expert Requests', 'expert-requests', 1)");
+        }
+    }
+
+    $_SESSION['eco_admin_pages_v2'] = 1;
+}
+
+/* --------------------------------------------------------------------------
+   Email notifications
+   -------------------------------------------------------------------------- */
+
+function eco_site_url(string $path = ''): string
+{
+    $base = defined('SITE_URL') ? rtrim((string)SITE_URL, '/') : '';
+    return $base . '/' . ltrim($path, '/');
+}
+
+/** Programme team inbox (Site Settings > site email), or '' when not set. */
+function eco_team_email(mysqli $conn): string
+{
+    foreach (['site_email', 'contact_email'] as $key) {
+        $email = trim(function_exists('get_setting') ? (string)get_setting($conn, $key, '') : '');
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $email;
+        }
+    }
+    return '';
+}
+
+/**
+ * Send a short branded email. Never throws: a mail failure must not break
+ * the action that triggered it. Returns true when the mailer reports success.
+ *
+ * @param array<int,array{0:string,1:string}> $rows label/value pairs shown as a table
+ */
+function eco_notify(string $to, string $subject, string $intro, array $rows = [], string $ctaUrl = '', string $ctaLabel = ''): bool
+{
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+    try {
+        require_once __DIR__ . '/mail-function.php';
+        if (!function_exists('sendEmail')) {
+            return false;
+        }
+        $html = '<p style="margin:0 0 14px">' . nl2br(eco_h($intro)) . '</p>';
+        if ($rows) {
+            $html .= '<table style="width:100%;border-collapse:collapse;margin:0 0 18px">';
+            foreach ($rows as [$label, $value]) {
+                $html .= '<tr><td style="padding:8px 10px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:600;width:34%;vertical-align:top">'
+                    . eco_h($label) . '</td><td style="padding:8px 10px;border:1px solid #e5e7eb;white-space:pre-line">' . eco_h($value) . '</td></tr>';
+            }
+            $html .= '</table>';
+        }
+        if ($ctaUrl !== '') {
+            $html .= '<p><a href="' . eco_h($ctaUrl) . '" style="display:inline-block;padding:11px 20px;background:#fc7f10;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">'
+                . eco_h($ctaLabel ?: 'Open') . '</a></p>';
+        }
+        $body = function_exists('email_wrapper') ? email_wrapper($html) : $html;
+        $text = $intro . "\n\n"
+            . implode("\n", array_map(static fn($r) => $r[0] . ': ' . $r[1], $rows))
+            . ($ctaUrl !== '' ? "\n\n" . $ctaUrl : '');
+        return sendEmail($to, $subject, $body, $text) === true;
+    } catch (Throwable $e) {
+        error_log('eco_notify failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/** Load an expert request with venture and expert contact details. */
+function eco_expert_request(mysqli $conn, int $id): ?array
+{
+    $stmt = $conn->prepare('
+        SELECT r.*, v.name AS venture_name, v.email AS venture_email,
+               m.full_name AS mentor_name, m.email AS mentor_email, m.expert_type
+        FROM eco_expert_requests r
+        LEFT JOIN ventures v ON v.id = r.venture_id
+        LEFT JOIN mentors m ON m.id = r.mentor_id
+        WHERE r.id = ? LIMIT 1
+    ');
+    if (!$stmt) {
+        return null;
+    }
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc() ?: null;
+    $stmt->close();
+    return $row;
+}
+
+/** Tell the expert and the programme team about a new request. */
+function eco_notify_new_request(mysqli $conn, int $requestId): void
+{
+    $r = eco_expert_request($conn, $requestId);
+    if (!$r) {
+        return;
+    }
+    $topic = $r['topic'] !== '' ? (ECO_EXPERTISE[$r['topic']] ?? $r['topic']) : 'General';
+    $rows = [
+        ['Venture', (string)$r['venture_name']],
+        ['Area of support', $topic],
+        ['Message', (string)$r['message']],
+    ];
+    eco_notify(
+        (string)$r['mentor_email'],
+        'New support request from ' . $r['venture_name'],
+        'Hello ' . $r['mentor_name'] . ",\n\n" . $r['venture_name']
+            . ' has asked for your support through the Expert Directory. You can accept or decline the request from your dashboard.',
+        $rows,
+        eco_site_url('admin/expert-requests'),
+        'Review request'
+    );
+    eco_notify(
+        eco_team_email($conn),
+        'Expert request: ' . $r['venture_name'] . ' to ' . $r['mentor_name'],
+        'A venture has requested support through the Expert Directory.',
+        array_merge([['Expert', (string)$r['mentor_name']]], $rows),
+        eco_site_url('admin/expert-requests'),
+        'Open Expert Requests'
+    );
+}
+
+/** Tell the venture its request changed status. */
+function eco_notify_request_status(mysqli $conn, int $requestId): void
+{
+    $r = eco_expert_request($conn, $requestId);
+    if (!$r || $r['status'] === 'pending') {
+        return;
+    }
+    $lines = [
+        'approved'  => $r['mentor_name'] . ' has accepted your support request. You can now book sessions from My Mentors.',
+        'declined'  => 'Your support request to ' . $r['mentor_name'] . ' was declined. You can find other experts in the Expert Directory.',
+        'completed' => 'Your support request with ' . $r['mentor_name'] . ' has been marked as completed.',
+    ];
+    $rows = [['Status', ECO_REQUEST_STATUSES[$r['status']] ?? $r['status']]];
+    if (trim((string)$r['admin_note']) !== '') {
+        $rows[] = ['Note', (string)$r['admin_note']];
+    }
+    eco_notify(
+        (string)$r['venture_email'],
+        'Your expert request: ' . (ECO_REQUEST_STATUSES[$r['status']] ?? $r['status']),
+        'Hello ' . $r['venture_name'] . ",\n\n" . ($lines[$r['status']] ?? 'Your support request was updated.'),
+        $rows,
+        eco_site_url($r['status'] === 'approved' ? 'mentors' : 'experts?view=requests'),
+        $r['status'] === 'approved' ? 'Book a session' : 'View request'
+    );
 }
 
 /* --------------------------------------------------------------------------
