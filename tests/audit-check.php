@@ -66,7 +66,9 @@ foreach (['login.php', 'admin/login.php', 'change-password.php', 'index.php'] as
 $fallbacks = [];
 foreach (array_merge(glob($root . '/*.php'), glob($root . '/admin/*.php')) as $page) {
     $source = file_get_contents($page);
-    if (preg_match('/<head[\s>]/i', $source)
+    // Only a <head> that starts a line marks a real page; HTML built inside
+    // PHP strings (e.g. export/PDF templates) is not served as a page.
+    if (preg_match('/^\s*<head[\s>]/im', $source)
         && !str_contains($source, 'favicon')
         && !str_contains($source, 'includes/header.php')) {
         $fallbacks[] = str_replace('\\', '/', substr($page, strlen($root) + 1));
