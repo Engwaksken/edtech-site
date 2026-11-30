@@ -449,6 +449,12 @@ $active_categories = count(array_filter($category_counts));
                 <div class="kh-flash kh-flash--<?= h($flash_type === 'error' ? 'error' : 'success') ?>" role="status"><?= h($flash_msg) ?></div>
             <?php endif; ?>
 
+            <nav class="kh-subnav" aria-label="Knowledge Hub sections">
+                <a href="resources" class="is-active" aria-current="page"><i class="fas fa-book-open" aria-hidden="true"></i> Resources</a>
+                <a href="market-insights"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Market Insights</a>
+                <a href="join-expert"><i class="fas fa-hands-helping" aria-hidden="true"></i> Experts</a>
+            </nav>
+
             <nav class="kh-cats" aria-label="Browse by topic">
                 <a class="kh-cat<?= $filter_cat === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['category' => '', 'page' => ''])) ?>">
                     <span class="kh-cat__icon kh-tone-slate"><i class="fas fa-th-large" aria-hidden="true"></i></span>

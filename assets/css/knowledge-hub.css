@@ -500,3 +500,58 @@
   .je-card { padding: 20px; }
   .je-submit { justify-self: stretch; }
 }
+
+/* ---------- Knowledge Hub sub-navigation ---------- */
+.kh-subnav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; padding: 6px; background: #fff; border: 1px solid var(--kh-line); border-radius: 14px; width: fit-content; max-width: 100%; }
+.kh-subnav a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; color: var(--kh-ink-2); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.kh-subnav a:hover { background: var(--kh-soft); color: var(--kh-ink); }
+.kh-subnav a.is-active { background: var(--kh-ink); color: #fff; }
+.je-layout { margin-top: 0; }
+
+/* ---------- Public market insights ---------- */
+.kh-cats--regions { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.mi-split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.mi-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--kh-line); border-radius: var(--kh-radius); }
+.mi-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.mi-table th, .mi-table td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; text-align: left; white-space: nowrap; }
+.mi-table thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--kh-muted); background: var(--kh-soft); }
+.mi-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.mi-table tbody th a { color: var(--kh-ink); font-weight: 700; text-decoration: none; }
+.mi-table tbody th a:hover { color: var(--kh-accent-dark); }
+.mi-table tr.is-selected td, .mi-table tr.is-selected th { background: #fff7ed; }
+.mi-detail { position: sticky; top: 96px; padding: 22px; background: #fff; border: 1px solid var(--kh-line); border-radius: var(--kh-radius); }
+.mi-detail h3 { margin: 0; font-size: 1.25rem; }
+.mi-detail h4 { margin: 16px 0 6px; font-size: .95rem; }
+.mi-detail__empty { text-align: center; color: var(--kh-muted); padding: 30px 6px; }
+.mi-detail__empty i { font-size: 1.8rem; opacity: .4; }
+.mi-muted { color: var(--kh-muted); font-size: .85rem; margin: 4px 0 0; }
+.mi-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
+.mi-kv div { padding: 10px 12px; background: var(--kh-soft); border-radius: 10px; }
+.mi-kv dt { font-size: .72rem; color: var(--kh-muted); }
+.mi-kv dd { margin: 2px 0 0; font-weight: 800; font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.mi-notes { white-space: pre-line; font-size: .9rem; color: var(--kh-ink-2); line-height: 1.55; }
+.mi-detail .kh-btn { margin-top: 14px; }
+.mi-insight .kh-card__desc { -webkit-line-clamp: 4; }
+.mi-more summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--kh-accent-dark); margin-bottom: 10px; }
+.mi-more div { white-space: pre-line; font-size: .88rem; line-height: 1.6; color: var(--kh-ink-2); margin-bottom: 12px; }
+.mi-experts { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding: 28px; background: #fff; border: 1px solid var(--kh-line); border-radius: 20px; }
+.mi-experts h2 { margin: 0 0 10px; font-family: var(--font-display, "Poppins", sans-serif); font-size: 1.35rem; }
+.mi-experts p { color: var(--kh-ink-2); line-height: 1.6; margin: 0 0 14px; }
+.mi-expert-types { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0 0 18px; padding: 0; color: var(--kh-muted); font-size: .9rem; }
+.mi-expert-types strong { color: var(--kh-ink); }
+.mi-expert-cta { margin-left: 0; flex-wrap: wrap; }
+.mi-skills { display: grid; gap: 10px; align-content: center; }
+.mi-skill { display: grid; grid-template-columns: 120px minmax(0, 1fr) 32px; gap: 10px; align-items: center; font-size: .86rem; }
+.mi-skill__track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.mi-skill__track span { display: block; height: 100%; background: var(--kh-accent); border-radius: 999px; }
+.mi-skill strong { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 960px) {
+  .mi-split, .mi-experts { grid-template-columns: 1fr; }
+  .mi-detail { position: static; }
+}
+@media (max-width: 600px) {
+  .mi-experts { padding: 20px; }
+  .kh-subnav { width: 100%; }
+  .kh-subnav a { flex: 1; justify-content: center; padding: 9px 10px; }
+}
+.mi-table tbody th { text-transform: none; letter-spacing: normal; font-size: .9rem; background: transparent; }
