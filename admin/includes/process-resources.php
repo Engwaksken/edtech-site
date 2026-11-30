@@ -197,6 +197,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $action = $_POST['action'] ?? '';
 
+if ($action === 'save_access_settings') {
+    $auto = isset($_POST['resources_auto_approve_ventures']) ? '1' : '0';
+    res_save_setting($conn, 'resources_auto_approve_ventures', $auto);
+    res_redirect($auto === '1'
+        ? 'Signed-in ventures now get instant access to Request Required resources.'
+        : 'Request Required resources now need manual approval.', 'success', 'settings');
+}
+
 if ($action === 'save_hero_banner') {
     $err = '';
 
@@ -307,6 +315,18 @@ if ($action === 'save') {
     $description = trim($_POST['description'] ?? '');
     $type        = trim($_POST['type'] ?? 'pdf');
     $category    = trim($_POST['category'] ?? '');
+    require_once __DIR__ . '/../../includes/ecosystem.php';
+    if (!in_array($category, ECO_KH_CATEGORIES, true)) {
+        // Keep an existing older category as-is; anything else becomes "Other".
+        $catChk = $conn->prepare('SELECT 1 FROM resources WHERE category = ? LIMIT 1');
+        $catChk->bind_param('s', $category);
+        $catChk->execute();
+        $knownCategory = $category !== '' && $catChk->get_result()->num_rows > 0;
+        $catChk->close();
+        if (!$knownCategory) {
+            $category = 'Other';
+        }
+    }
     $tags        = trim($_POST['tags'] ?? '');
     $access      = trim($_POST['access_level'] ?? 'request_required');
     $status      = trim($_POST['status'] ?? 'active');

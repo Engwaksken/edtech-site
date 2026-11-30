@@ -4,6 +4,9 @@ require_once 'includes/auth.php';
 
 if (!isset($conn) || !($conn instanceof mysqli)) die('DB error');
 $conn->set_charset('utf8mb4');
+require_once __DIR__ . '/../includes/ecosystem.php';
+eco_ensure_schema($conn);
+$eco_district_names = eco_district_names($conn);
 
 if (!function_exists('h')) {
     function h($v): string {
@@ -489,6 +492,26 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
             </div>
 
             <div class="form-group">
+                <label>District (Uganda)</label>
+                <input type="text" name="district" id="m_district" class="form-control" list="ecoDistrictList" maxlength="120" placeholder="e.g. Gulu">
+                <datalist id="ecoDistrictList">
+                    <?php foreach ($eco_district_names as $dn): ?><option value="<?= h($dn) ?>"><?php endforeach; ?>
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label>Directory listing type</label>
+                <select name="expert_type" id="m_expert_type" class="form-control">
+                    <?php foreach (ECO_EXPERT_TYPES as $ek => $ev): ?><option value="<?= h($ek) ?>"><?= h($ev) ?></option><?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Expert Directory</label>
+                <label><input type="checkbox" name="directory_visible" id="m_directory_visible" value="1" checked> Show in the ventures' Expert Directory</label>
+            </div>
+
+            <div class="form-group">
                 <label>LinkedIn</label>
                 <input type="url" name="linkedin_url" id="m_linkedin" class="form-control">
             </div>
@@ -608,6 +631,8 @@ function resetMentorForm() {
     document.getElementById('m_availability').value = 'available';
     document.getElementById('m_format').value = 'video';
     document.getElementById('m_status').value = 'active';
+    document.getElementById('m_expert_type').value = 'mentor';
+    document.getElementById('m_directory_visible').checked = true;
 
     const preview = document.getElementById('adminUserPreview');
     preview.classList.remove('active');
@@ -628,6 +653,9 @@ function editMentor(d) {
     document.getElementById('m_org').value = d.organisation || '';
     document.getElementById('m_phone').value = d.phone || '';
     document.getElementById('m_location').value = d.location || '';
+    document.getElementById('m_district').value = d.district || '';
+    document.getElementById('m_expert_type').value = d.expert_type || 'mentor';
+    document.getElementById('m_directory_visible').checked = String(d.directory_visible ?? '1') === '1';
     document.getElementById('m_linkedin').value = d.linkedin_url || '';
     document.getElementById('m_website').value = d.website || '';
     document.getElementById('m_bio').value = d.bio || '';

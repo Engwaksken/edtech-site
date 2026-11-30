@@ -181,6 +181,9 @@ include __DIR__ . '/layout.php';
     </div>
 
     <div class="qa-grid">
+      <a href="progress" class="qa-btn"><i class="fa fa-chart-line"></i>My Progress</a>
+      <a href="experts" class="qa-btn"><i class="fa fa-hands-helping"></i>Find an Expert</a>
+      <a href="market-intelligence" class="qa-btn"><i class="fa fa-map-marked-alt"></i>Market Intelligence</a>
       <a href="documents?action=upload" class="qa-btn"><i class="fa fa-cloud-upload-alt"></i>Upload Doc</a>
       <a href="profile" class="qa-btn"><i class="fa fa-edit"></i>Edit Profile</a>
       <a href="team?action=add" class="qa-btn"><i class="fa fa-user-plus"></i>Add Team Member</a>

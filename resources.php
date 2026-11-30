@@ -137,6 +137,9 @@ if ($category_result) {
     }
     $category_result->free();
 }
+require_once __DIR__ . '/includes/ecosystem.php';
+$categories = array_values(array_unique(array_merge(array_values(array_diff(ECO_KH_CATEGORIES, ['Other'])), $categories)));
+$kh_regulatory = eco_regulatory_updates($conn, 4);
 
 $sql = "\n    SELECT *\n    FROM resources\n    WHERE $where_sql\n    ORDER BY sort_order ASC, created_at DESC\n    LIMIT ? OFFSET ?\n";
 $stmt = $conn->prepare($sql);
@@ -235,7 +238,7 @@ include __DIR__ . '/includes/header.php';
 <main class="res-main venture-resources-main" style="padding-top:72px">
     <section class="res-section">
         <div class="container">
-            <form class="res-search-panel" method="GET" action="venture_resources" role="search">
+            <form class="res-search-panel" method="GET" action="resources" role="search">
                 <div class="res-search-field">
                     <label for="resourceSearch">Search resources</label>
                     <div class="res-search-input">
@@ -285,10 +288,28 @@ include __DIR__ . '/includes/header.php';
                 <div class="res-search-actions">
                     <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Search</button>
                     <?php if ($search !== '' || $filter_type !== '' || $filter_cat !== '' || $per_page !== 12): ?>
-                        <a class="btn btn-secondary" href="venture_resources"><i class="fas fa-undo-alt"></i> Clear</a>
+                        <a class="btn btn-secondary" href="resources"><i class="fas fa-undo-alt"></i> Clear</a>
                     <?php endif; ?>
                 </div>
             </form>
+
+            <?php if ($kh_regulatory && $filter_cat === '' && $search === ''): ?>
+                <section class="kh-regulatory" aria-labelledby="khRegTitle">
+                    <div class="kh-regulatory-head">
+                        <h3 id="khRegTitle"><i class="fas fa-balance-scale"></i> Latest regulatory updates</h3>
+                        <a href="resources?category=<?= h(urlencode('Regulatory Updates')) ?>">View all</a>
+                    </div>
+                    <ul>
+                        <?php foreach ($kh_regulatory as $reg): ?>
+                            <li>
+                                <strong><?= h($reg['title']) ?></strong>
+                                <span><?= h(date('j M Y', strtotime((string)$reg['created_at']))) ?></span>
+                                <?php if (trim((string)$reg['description']) !== ''): ?><p><?= h(eco_excerpt((string)$reg['description'], 160)) ?></p><?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </section>
+            <?php endif; ?>
 
             <div class="res-results-header">
                 <span class="res-results-count">
@@ -399,7 +420,7 @@ include __DIR__ . '/includes/header.php';
                     $page_url = static function (int $target_page): string {
                         $query = $_GET;
                         $query['page'] = $target_page;
-                        return 'venture_resources?' . http_build_query($query);
+                        return 'resources?' . http_build_query($query);
                     };
                     $window_start = max(1, $page - 2);
                     $window_end = min($total_pages, $page + 2);
@@ -443,6 +464,15 @@ include __DIR__ . '/includes/header.php';
 </main>
 
 <style>
+.kh-regulatory{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #0d9488;border-radius:14px;padding:16px 20px;margin:0 0 20px}
+.kh-regulatory-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.kh-regulatory-head h3{margin:0;font-size:1rem;color:#0f172a}
+.kh-regulatory-head a{font-size:.85rem;font-weight:700}
+.kh-regulatory ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kh-regulatory li{padding:10px 12px;background:#f8fafc;border-radius:10px}
+.kh-regulatory li strong{display:block;font-size:.92rem;color:#0f172a}
+.kh-regulatory li span{font-size:.76rem;color:#64748b}
+.kh-regulatory li p{margin:4px 0 0;font-size:.84rem;color:#475569}
 .venture-resources-main .res-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;align-items:stretch}
 .venture-resources-main .res-card{border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 4px 14px rgba(15,23,42,.045);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .venture-resources-main .res-card:hover{transform:translateY(-3px);border-color:#cbd5e1;box-shadow:0 14px 32px rgba(15,23,42,.1)}

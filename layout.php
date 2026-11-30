@@ -250,6 +250,7 @@ if (!function_exists('vp_redir')) {
 $nav_sections = [
     'Overview' => [
         ['dashboard', 'fa-th-large', 'Dashboard', 0],
+        ['progress', 'fa-chart-line', 'My Progress', 0],
     ],
 
     'Venture Workspace' => [
@@ -257,19 +258,24 @@ $nav_sections = [
         ['team', 'fa-users', 'Team', 0],
         ['meal-data', 'fa-clipboard-list', 'M&E Reports', 0],
         ['documents', 'fa-folder-open', 'Documents', 0],
-        ['venture_resources', 'fa-book-open', 'Knowledge Hub', 0],
-      
         ['tranches', 'fa-file', 'Tranches', 0],
+    ],
+
+    'Knowledge & Markets' => [
+        ['venture_resources', 'fa-book-open', 'Knowledge Hub', 0],
+        ['market-intelligence', 'fa-map-marked-alt', 'Market Intelligence', 0],
     ],
 
     'Mentorship' => [
         ['mentors', 'fa-user-tie', 'My Mentors', 0],
+        ['experts', 'fa-hands-helping', 'Expert Directory', 0],
         ['calendar', 'fa-calendar-alt', 'Calendar', $session_pending],
         ['sessions', 'fa-comments', 'Sessions', $session_pending],
         ['deliverables', 'fa-file', 'Deliverables', 0],
     ],
 
     'Engagement' => [
+        ['community', 'fa-comments', 'Community', 0],
         ['events', 'fa-calendar-check', 'Events', 0],
         ['investors', 'fa-handshake', 'Investors', 0],
         ['messages', 'fa-comment-dots', 'Messages', $unread],
@@ -277,7 +283,10 @@ $nav_sections = [
 ];
 
 if (!$has_mentors) {
-    unset($nav_sections['Mentorship']);
+    // Without assigned mentors, keep only the Expert Directory so the venture can find support.
+    $nav_sections['Mentorship'] = [
+        ['experts', 'fa-hands-helping', 'Expert Directory', 0],
+    ];
 }
 
 /* Assets */

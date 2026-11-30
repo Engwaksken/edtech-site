@@ -14,6 +14,9 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 }
 
 $conn->set_charset('utf8mb4');
+require_once __DIR__ . '/includes/ecosystem.php';
+$kh_auto_approve = eco_auto_approve_resources($conn);
+$kh_regulatory = eco_regulatory_updates($conn, 4);
 
 /*
 |--------------------------------------------------------------------------
@@ -742,6 +745,12 @@ if ($categoriesQuery) {
     $categoriesQuery->free();
 }
 
+// Fixed Knowledge Hub categories first, then any older categories still in use.
+$all_cats = array_values(array_unique(array_merge(
+    array_values(array_diff(ECO_KH_CATEGORIES, ['Other'])),
+    $all_cats
+)));
+
 /*
 |--------------------------------------------------------------------------
 | Load resource type totals
@@ -1035,6 +1044,15 @@ ob_start();
                 margin-top: 5px;
             }
         }
+.kh-regulatory{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #0d9488;border-radius:14px;padding:16px 20px;margin:0 0 20px}
+.kh-regulatory-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.kh-regulatory-head h3{margin:0;font-size:1rem;color:#0f172a}
+.kh-regulatory-head a{font-size:.85rem;font-weight:700}
+.kh-regulatory ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kh-regulatory li{padding:10px 12px;background:#f8fafc;border-radius:10px}
+.kh-regulatory li strong{display:block;font-size:.92rem;color:#0f172a}
+.kh-regulatory li span{font-size:.76rem;color:#64748b}
+.kh-regulatory li p{margin:4px 0 0;font-size:.84rem;color:#475569}
     </style>
 <?php
 $portal_extra_head = ob_get_clean();
@@ -1152,12 +1170,32 @@ include __DIR__ . '/layout.php';
                         ) ?>"
                         class="filter-chip <?= $filter_cat === $category ? 'active' : '' ?>"
                     >
-                        <i class="fa fa-folder"></i>
+                        <i class="fa <?= dash_h(eco_kh_category_icon($category)) ?>"></i>
                         <?= dash_h($category) ?>
                     </a>
                 <?php endforeach; ?>
             </div>
         </div>
+
+        <?php if ($kh_regulatory && $filter_cat === ''): ?>
+            <section class="kh-regulatory" aria-labelledby="khRegTitle">
+                <div class="kh-regulatory-head">
+                    <h3 id="khRegTitle"><i class="fa fa-balance-scale"></i> Latest regulatory updates</h3>
+                    <a href="<?= dash_h(dash_filter_url(['category' => 'Regulatory Updates'])) ?>">View all</a>
+                </div>
+                <ul>
+                    <?php foreach ($kh_regulatory as $reg): ?>
+                        <li>
+                            <strong><?= dash_h($reg['title']) ?></strong>
+                            <span><?= dash_h(date('j M Y', strtotime((string) $reg['created_at']))) ?></span>
+                            <?php if (trim((string) $reg['description']) !== ''): ?>
+                                <p><?= dash_h(eco_excerpt((string) $reg['description'], 160)) ?></p>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
 
         <?php if ($total_resources > 0): ?>
             <div class="kh-toolbar">
@@ -1512,6 +1550,17 @@ include __DIR__ . '/layout.php';
                                             <i class="fa fa-clock"></i>
                                             Awaiting Approval
                                         </button>
+
+                                    <?php elseif ($kh_auto_approve): ?>
+
+                                        <form method="POST" action="includes/process-resources.php" class="w-100">
+                                            <input type="hidden" name="action" value="request_access">
+                                            <input type="hidden" name="resource_id" value="<?= (int) $resource['id'] ?>">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fa fa-unlock"></i>
+                                                Get Free Access
+                                            </button>
+                                        </form>
 
                                     <?php else: ?>
 

@@ -26,6 +26,27 @@ function mentor_flash(string $key, string $msg, string $type = 'success'): void
     }
 }
 
+/** Expert Directory fields live in separate columns added by includes/ecosystem.php. */
+function save_mentor_directory_fields(mysqli $conn, int $mentorId): void
+{
+    if ($mentorId <= 0) {
+        return;
+    }
+    require_once __DIR__ . '/../../includes/ecosystem.php';
+    eco_ensure_schema($conn);
+
+    $type = array_key_exists($_POST['expert_type'] ?? '', ECO_EXPERT_TYPES) ? (string)$_POST['expert_type'] : 'mentor';
+    $district = mb_substr(trim((string)($_POST['district'] ?? '')), 0, 120);
+    $visible = isset($_POST['directory_visible']) ? 1 : 0;
+
+    $stmt = $conn->prepare('UPDATE mentors SET expert_type = ?, district = ?, directory_visible = ? WHERE id = ?');
+    if ($stmt) {
+        $stmt->bind_param('ssii', $type, $district, $visible, $mentorId);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+
 function ensure_message_drafts_table(mysqli $conn): void
 {
     $conn->query("
@@ -171,7 +192,7 @@ if ($action === 'save') {
         }
 
         $stmt->bind_param(
-            'sssssssssssssiiii',
+            'sssssssssssssiisi',
             $full_name,
             $email,
             $job_title,
@@ -204,6 +225,10 @@ if ($action === 'save') {
                 $pw_stmt->execute();
                 $pw_stmt->close();
             }
+        }
+
+        if ($ok) {
+            save_mentor_directory_fields($conn, $id);
         }
 
         mentor_flash('mentors', $ok ? 'Mentor updated.' : 'Failed: ' . $err, $ok ? 'success' : 'error');
@@ -244,7 +269,7 @@ if ($action === 'save') {
         }
 
         $stmt->bind_param(
-            'sssssssssssssiiis',
+            'sssssssssssssiiss',
             $full_name,
             $email,
             $job_title,
@@ -278,7 +303,7 @@ if ($action === 'save') {
         }
 
         $stmt->bind_param(
-            'sssssssssssssiii',
+            'sssssssssssssiis',
             $full_name,
             $email,
             $job_title,
@@ -300,7 +325,12 @@ if ($action === 'save') {
 
     $ok = $stmt->execute();
     $err = $stmt->error;
+    $newMentorId = (int)$stmt->insert_id;
     $stmt->close();
+
+    if ($ok) {
+        save_mentor_directory_fields($conn, $newMentorId);
+    }
 
     mentor_flash('mentors', $ok ? 'Mentor created.' : 'Failed: ' . $err, $ok ? 'success' : 'error');
     redir_m();

@@ -182,6 +182,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'request_access') {
 
     $venture_id = (int)$_SESSION['venture_id'];
     $reason = trim((string)($_POST['reason'] ?? ''));
+    require_once __DIR__ . '/ecosystem.php';
+    $auto_approve = eco_auto_approve_resources($conn);
+    if ($reason === '' && $auto_approve) {
+        $reason = 'Instant access (auto-approved)';
+    }
 
     if ($resource_id <= 0) {
         pr_flash_redirect('../venture_resources', 'Invalid resource selected.', 'error');
@@ -242,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'request_access') {
     if ($existing) {
         $existing_id = (int)$existing['id'];
 
-        $set = "requester_name = ?, requester_email = ?, requester_org = ?, reason = ?, status = 'pending', updated_at = NOW()";
+        $set = "requester_name = ?, requester_email = ?, requester_org = ?, reason = ?, status = '" . ($auto_approve ? 'approved' : 'pending') . "', updated_at = NOW()";
         if ($has_download_token) {
             $set .= ", download_token = NULL";
         }
@@ -267,12 +272,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'request_access') {
 
         pr_flash_redirect(
             '../venture_resources',
-            'Your resource access request has been resent successfully and is pending approval.',
+            $auto_approve
+                ? 'Access granted. You can now view or download this resource.'
+                : 'Your resource access request has been resent successfully and is pending approval.',
             'success'
         );
     }
 
-    $status = 'pending';
+    $status = $auto_approve ? 'approved' : 'pending';
 
     if ($has_request_venture_id) {
         $stmt = $conn->prepare("\n            INSERT INTO resource_requests\n            (resource_id, venture_id, requester_name, requester_email, requester_org, reason, status, created_at, updated_at)\n            VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())\n        ");
@@ -300,7 +307,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'request_access') {
 
     $stmt->close();
 
-    pr_flash_redirect('../venture_resources', 'Your resource access request has been submitted successfully.', 'success');
+    pr_flash_redirect(
+        '../venture_resources',
+        $auto_approve
+            ? 'Access granted. You can now view or download this resource.'
+            : 'Your resource access request has been submitted successfully.',
+        'success'
+    );
 }
 
 /* =========================================================

@@ -786,6 +786,10 @@ $site_subtitle = get_setting(
     ''
 );
 
+require_once __DIR__ . '/../../includes/ecosystem.php';
+eco_ensure_schema($conn);
+eco_register_admin_pages($conn);
+
 $menu_groups = sidebar_pages($conn);
 $display_logo = sidebar_logo_exists($site_logo);
 ?>

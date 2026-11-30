@@ -7,6 +7,7 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 }
 
 $conn->set_charset('utf8mb4');
+require_once __DIR__ . '/../includes/ecosystem.php';
 
 if (!function_exists('h')) {
     function h($v): string {
@@ -591,6 +592,21 @@ if ($requests) {
      TAB: Settings / Hero Banner
      ══════════════════════════════════════════════════════════════════════ -->
 <div id="tab_settings" class="tab-content <?= $tab === 'settings' ? 'active' : '' ?>">
+    <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h3 class="card-title"><i class="fa fa-unlock-alt"></i> Venture access</h3></div>
+        <div class="card-body">
+            <form method="POST" action="includes/process-resources.php">
+                <input type="hidden" name="action" value="save_access_settings">
+                <label style="display:flex;gap:10px;align-items:flex-start">
+                    <input type="checkbox" name="resources_auto_approve_ventures" value="1" <?= eco_auto_approve_resources($conn) ? 'checked' : '' ?>>
+                    <span><strong>Give signed-in ventures instant, free access to "Request Required" resources.</strong><br>
+                    <span class="form-hint">Requests are still logged so you can see who used what. Turn this off to approve each request manually. Visitors who are not signed in still have to log in first.</span></span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm" style="margin-top:12px"><i class="fa fa-save"></i> Save access setting</button>
+            </form>
+        </div>
+    </div>
+
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">
@@ -778,12 +794,20 @@ if ($requests) {
     </div>
     <div class="form-group">
         <label>Category</label>
-        <input type="text" name="category" id="res_category" class="form-control" list="categoryList">
-        <datalist id="categoryList">
-            <?php foreach ($categories as $cat): ?>
-                <option value="<?= h($cat) ?>">
+        <select name="category" id="res_category" class="form-control" required>
+            <?php foreach (ECO_KH_CATEGORIES as $cat): ?>
+                <option value="<?= h($cat) ?>"><?= h($cat) ?></option>
             <?php endforeach; ?>
-        </datalist>
+            <?php $legacyCats = array_diff($categories, ECO_KH_CATEGORIES); ?>
+            <?php if ($legacyCats): ?>
+                <optgroup label="Older categories (please move to one above)">
+                    <?php foreach ($legacyCats as $cat): ?>
+                        <option value="<?= h($cat) ?>"><?= h($cat) ?></option>
+                    <?php endforeach; ?>
+                </optgroup>
+            <?php endif; ?>
+        </select>
+        <span class="form-hint">Regulatory Updates appear in the "Latest regulatory updates" panel on the Knowledge Hub.</span>
     </div>
     <div class="form-group">
         <label>Tags</label>
@@ -1325,7 +1349,11 @@ function openEditResource(d) {
     document.getElementById('res_title').value         = d.title || '';
     document.getElementById('res_description').value   = d.description || '';
     document.getElementById('res_type').value          = d.type || 'pdf';
-    document.getElementById('res_category').value      = d.category || '';
+    const catSel = document.getElementById('res_category');
+    if (d.category && !Array.from(catSel.options).some(o => o.value === d.category)) {
+        catSel.add(new Option(d.category, d.category));
+    }
+    catSel.value = d.category || 'Other';
     document.getElementById('res_tags').value          = d.tags || '';
     document.getElementById('res_access').value        = d.access_level || 'request_required';
     document.getElementById('res_status').value        = d.status || 'active';
