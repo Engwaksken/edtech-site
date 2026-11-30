@@ -437,7 +437,7 @@ if ($requests) {
 
 <div class="tabs legacy-style-13f24e7378">
     <button class="tab-btn <?= $tab === 'resources' ? 'active' : '' ?>" onclick="setTab('resources',this)" type="button">
-        <i class="fa fa-folder"></i> Resources
+        <i class="fa fa-folder"></i> Knowledge Hub
         <span class="badge badge-gray legacy-style-391ef1246f"><?= $res_count ?></span>
     </button>
     <button class="tab-btn <?= $tab === 'requests' ? 'active' : '' ?>" onclick="setTab('requests',this)" type="button">

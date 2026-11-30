@@ -38,7 +38,9 @@ $current_page = preg_replace('/\.php$/i', '', $current_page);
 $page_title = $site_name;
 
 if ($current_page !== 'index') {
-    $page_title .= ' - ' . ucwords(str_replace(['-', '_'], ' ', $current_page));
+    $page_title .= ' - ' . ($current_page === 'resources'
+        ? 'Knowledge Hub'
+        : ucwords(str_replace(['-', '_'], ' ', $current_page)));
 }
 
 

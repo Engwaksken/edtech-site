@@ -650,6 +650,12 @@ if (!function_exists('sidebar_pages')) {
                 $groups[$groupName] = [];
             }
 
+            // The Resources section is presented as "Knowledge Hub"; older
+            // admin_pages rows still carry the default "Resources" title.
+            if (strcasecmp(trim((string)($page['page_title'] ?? '')), 'Resources') === 0) {
+                $page['page_title'] = 'Knowledge Hub';
+            }
+
             $groups[$groupName][] = $page;
         }
 
