@@ -142,8 +142,8 @@ if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $hero_overlay_color)) {
 }
 $hero_overlay_opacity = (int)admin_res_setting($conn, 'resources_hero_bg_overlay_opacity', '35');
 $hero_overlay_opacity = max(0, min(100, $hero_overlay_opacity));
-$hero_label    = admin_res_setting($conn, 'resources_hero_label', 'Resources');
-$hero_title    = admin_res_setting($conn, 'resources_hero_title', 'Venture Resources');
+$hero_label    = admin_res_setting($conn, 'resources_hero_label', 'Knowledge Hub');
+$hero_title    = admin_res_setting($conn, 'resources_hero_title', 'Venture Knowledge Hub');
 $hero_subtitle = admin_res_setting($conn, 'resources_hero_subtitle', 'Access guides, templates, videos, and documents curated for ' . $site_name . ' ventures.');
 
 $preview_style = 'background:' . h($hero_bg_color) . ';';
@@ -236,7 +236,7 @@ if ($requests) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Resources - <?= h($site_name) ?> Admin</title>
+<title>Knowledge Hub - <?= h($site_name) ?> Admin</title>
 <link rel="icon" href="<?= h($favicon_path) ?>" type="image/png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="assets/css/admin.css">
@@ -393,12 +393,12 @@ if ($requests) {
 <header class="admin-topbar">
     <div class="topbar-left">
         <div class="topbar-breadcrumb">
-            <a href="./">Dashboard</a> &gt; <strong>Resources</strong>
+            <a href="./">Dashboard</a> &gt; <strong>Knowledge Hub</strong>
         </div>
     </div>
     <div class="topbar-right">
         <a href="<?= h(rtrim(SITE_URL, '/')) ?>/resources" target="_blank" class="btn btn-secondary btn-sm">
-            <i class="fa fa-eye"></i> View Resources
+            <i class="fa fa-eye"></i> View Knowledge Hub
         </a>
     </div>
 </header>
@@ -427,8 +427,8 @@ if ($requests) {
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Resources</h1>
-        <p class="page-subtitle">Upload resources, review access requests, and manage the frontend hero banner.</p>
+        <h1 class="page-title">Knowledge Hub</h1>
+        <p class="page-subtitle">Upload Knowledge Hub resources, review access requests, and manage the frontend hero banner.</p>
     </div>
     <button class="btn btn-primary" onclick="openResourceModal()" type="button">
         <i class="fa fa-plus"></i> Upload Resource
@@ -595,7 +595,7 @@ if ($requests) {
         <div class="card-header">
             <h3 class="card-title">
                 <i class="fa fa-image legacy-style-ac3e88a561"></i>
-                Resources Hero Banner
+                Knowledge Hub Hero Banner
             </h3>
         </div>
 
@@ -611,8 +611,8 @@ if ($requests) {
                     <span class="hero-settings-preview__badge">
                         <i class="fa fa-folder-open"></i><?= h(strtoupper($hero_bg_type)) ?> Hero
                     </span>
-                    <h2><?= h($hero_title ?: 'Venture Resources') ?></h2>
-                    <p><?= h($hero_subtitle ?: 'Preview how the resources page hero appears on the frontend.') ?></p>
+                    <h2><?= h($hero_title ?: 'Venture Knowledge Hub') ?></h2>
+                    <p><?= h($hero_subtitle ?: 'Preview how the Knowledge Hub hero appears on the frontend.') ?></p>
                 </div>
             </div>
 

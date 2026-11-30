@@ -257,7 +257,7 @@ $nav_sections = [
         ['team', 'fa-users', 'Team', 0],
         ['meal-data', 'fa-clipboard-list', 'M&E Reports', 0],
         ['documents', 'fa-folder-open', 'Documents', 0],
-        ['venture_resources', 'fa-book-open', 'Resources', 0],
+        ['venture_resources', 'fa-book-open', 'Knowledge Hub', 0],
       
         ['tranches', 'fa-file', 'Tranches', 0],
     ],
