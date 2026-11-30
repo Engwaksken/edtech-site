@@ -9318,38 +9318,68 @@ body.admin-login-page .btn-primary {
   margin-bottom: 22px;
 }
 
-.grant-tracking-page .stat-mini {
+.grant-tracking-page .stat-card {
   min-height: 118px;
   padding: 20px;
-  border: 1px solid var(--border, #dbe3ee);
+  gap: 16px;
+  align-items: center;
   border-radius: 16px;
-  background: #fff;
   box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.grant-tracking-page .stat-mini:hover {
+.grant-tracking-page .stat-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 28px rgba(15, 23, 42, .1);
 }
 
-.grant-tracking-page .stat-mini .num {
-  color: var(--primary, #f97316);
-  font-size: clamp(1.35rem, calc(2vw / var(--screen-zoom, 1)), 1.8rem);
-  font-weight: 800;
-  line-height: 1.15;
+.grant-tracking-page .stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 1.2rem;
+  flex-shrink: 0;
 }
 
-.grant-tracking-page .stat-mini .label {
-  margin-top: 8px;
+.grant-tracking-page .stat-content { min-width: 0; }
+
+.grant-tracking-page .stat-value {
+  /* Overrides the unscoped risk-report .stat-value rule (serif italic). */
+  font-family: inherit;
+  font-style: normal;
+  margin-bottom: 0;
+  font-size: clamp(1.3rem, calc(1.9vw / var(--screen-zoom, 1)), 1.7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text, #0f172a);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.grant-tracking-page .stat-label {
+  margin-top: 6px;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
   color: var(--text-muted, #64748b);
-  font-size: .86rem;
-  font-weight: 600;
+}
+
+.grant-tracking-page .stat-hint {
+  margin-top: 4px;
+  font-size: .78rem;
+  color: var(--text-muted, #64748b);
   line-height: 1.35;
 }
+
+.grant-tracking-page .form-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: .78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.grant-tracking-page .form-control::placeholder { color: #94a3b8; opacity: 1; }
 
 .grant-tracking-page .filter-bar {
   position: relative;
@@ -9369,6 +9399,24 @@ body.admin-login-page .btn-primary {
 .grant-tracking-page .gt-cohort-select,
 .grant-tracking-page .search-bar-flex {
   width: 100%;
+}
+
+/* Keep the cohort filter and venture search side by side: the site-wide
+   .admin-content .filter-bar rule (flex + overflow-x) otherwise lets the
+   cohort select take the full width and clips the venture search. */
+.grant-tracking-page .admin-content .filter-bar {
+  display: grid;
+  grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
+  overflow: visible;
+}
+.grant-tracking-page .admin-content .filter-bar > .gt-cohort-select,
+.grant-tracking-page .admin-content .filter-bar > .search-bar-flex {
+  flex: none;
+  min-width: 0;
+  max-width: none;
+}
+@media (max-width: 760px) {
+  .grant-tracking-page .admin-content .filter-bar { grid-template-columns: 1fr; }
 }
 
 .grant-tracking-page .search-bar-flex {
@@ -9703,7 +9751,7 @@ body.admin-login-page .btn-primary {
 @media (max-width: 760px) {
   .grant-tracking-page .admin-content { padding: 16px; }
   .grant-tracking-page .stats-grid { grid-template-columns: 1fr; gap: 12px; }
-  .grant-tracking-page .stat-mini { min-height: 96px; }
+  .grant-tracking-page .stat-card { min-height: 96px; }
   .grant-tracking-page .filter-bar { grid-template-columns: 1fr; padding: 14px; }
   .grant-tracking-page .form-grid-2 { grid-template-columns: 1fr; }
   .grant-tracking-page .form-group.full { grid-column: auto; }

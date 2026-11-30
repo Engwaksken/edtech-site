@@ -256,10 +256,28 @@ if (
       $total_pending = array_sum(array_column($org_summary, 'pending_review'));
       $total_awaiting = array_sum(array_column($org_summary, 'awaiting_disbursement'));
     ?>
-    <div class="stat-mini"><div class="num">$<?= number_format($total_committed) ?></div><div class="label">Total Committed (All Ventures)</div></div>
-    <div class="stat-mini"><div class="num">$<?= number_format($total_disbursed) ?></div><div class="label">Total Disbursed</div></div>
-    <div class="stat-mini"><div class="num">$<?= number_format($total_pending) ?></div><div class="label">Pending Review</div></div>
-    <div class="stat-mini"><div class="num">$<?= number_format($total_awaiting) ?></div><div class="label">Approved, Awaiting Payment</div></div>
+    <?php
+      $gt_venture_count = count($org_summary);
+      $gt_disbursed_pct = $total_committed > 0 ? round($total_disbursed / $total_committed * 100) : 0;
+      $gt_pending_count = count(array_filter($org_summary, static fn($r) => (float)($r['pending_review'] ?? 0) > 0));
+      $gt_awaiting_count = count(array_filter($org_summary, static fn($r) => (float)($r['awaiting_disbursement'] ?? 0) > 0));
+      $gt_stats = [
+        ['is-primary', 'orange', 'fa-hand-holding-dollar', $total_committed, 'Total Committed', $gt_venture_count . ' venture' . ($gt_venture_count === 1 ? '' : 's')],
+        ['is-success', 'green', 'fa-money-bill-transfer', $total_disbursed, 'Total Disbursed', $gt_disbursed_pct . '% of committed'],
+        ['is-warning', 'purple', 'fa-hourglass-half', $total_pending, 'Pending Review', $gt_pending_count . ' venture' . ($gt_pending_count === 1 ? '' : 's') . ' with submissions'],
+        ['is-info', 'blue', 'fa-file-invoice-dollar', $total_awaiting, 'Awaiting Payment', $gt_awaiting_count . ' approved, not yet paid'],
+      ];
+    ?>
+    <?php foreach ($gt_stats as [$gtAccent, $gtTone, $gtIcon, $gtValue, $gtLabel, $gtHint]): ?>
+      <div class="stat-card <?= h($gtAccent) ?>">
+        <div class="stat-icon <?= h($gtTone) ?>"><i class="fa-solid <?= h($gtIcon) ?>" aria-hidden="true"></i></div>
+        <div class="stat-content">
+          <div class="stat-value">$<?= number_format((float)$gtValue) ?></div>
+          <div class="stat-label"><?= h($gtLabel) ?></div>
+          <div class="stat-hint"><?= h($gtHint) ?></div>
+        </div>
+      </div>
+    <?php endforeach; ?>
   </div>
 
   <div class="filter-bar">
@@ -520,39 +538,41 @@ if (
             <div class="form-grid form-grid-2">
               <div class="form-group">
                 <label>Fellow Legal Name</label>
-                <input type="text" class="form-control" name="fellow_legal_name" value="<?= h($selected_loa['fellow_legal_name'] ?? $selected_venture['name']) ?>" required>
+                <input type="text" class="form-control" name="fellow_legal_name" placeholder="e.g. EduConnect Uganda Limited" value="<?= h($selected_loa['fellow_legal_name'] ?? $selected_venture['name']) ?>" required>
               </div>
               <div class="form-group">
                 <label>Legal Entity Type</label>
-                <input type="text" class="form-control" name="entity_type" placeholder="e.g. private limited company" value="<?= h($selected_loa['entity_type'] ?? '') ?>" required>
+                <input type="text" class="form-control" name="entity_type" placeholder="e.g. Private limited company" value="<?= h($selected_loa['entity_type'] ?? '') ?>" required>
               </div>
               <div class="form-group full">
                 <label>Registered Address</label>
-                <input type="text" class="form-control" name="fellow_address" value="<?= h($selected_loa['fellow_address'] ?? '') ?>" required>
+                <input type="text" class="form-control" name="fellow_address" placeholder="e.g. Plot 12, Kampala Road, P.O. Box 1234, Kampala" value="<?= h($selected_loa['fellow_address'] ?? '') ?>" required>
               </div>
               <div class="form-group">
                 <label>Representative Title</label>
-                <input type="text" class="form-control" name="rep_title" placeholder="e.g. Director/CEO" value="<?= h($selected_loa['rep_title'] ?? '') ?>" required>
+                <input type="text" class="form-control" name="rep_title" placeholder="e.g. Director / CEO" value="<?= h($selected_loa['rep_title'] ?? '') ?>" required>
               </div>
               <div class="form-group">
                 <label>Representative Name</label>
-                <input type="text" class="form-control" name="rep_name" value="<?= h($selected_loa['rep_name'] ?? '') ?>" required>
+                <input type="text" class="form-control" name="rep_name" placeholder="e.g. Jane Namukasa" value="<?= h($selected_loa['rep_name'] ?? '') ?>" required>
               </div>
               <div class="form-group">
                 <label>Effective Date</label>
-                <input type="date" class="form-control" name="effective_date" value="<?= h($selected_loa['effective_date'] ?? '') ?>" required>
+                <input type="date" class="form-control" name="effective_date" placeholder="dd/mm/yyyy" value="<?= h($selected_loa['effective_date'] ?? '') ?>" required>
+                <span class="form-hint">The date the agreement takes effect.</span>
               </div>
               <div class="form-group">
                 <label>End Date</label>
-                <input type="date" class="form-control" name="end_date" value="<?= h($selected_loa['end_date'] ?? '') ?>" required>
+                <input type="date" class="form-control" name="end_date" placeholder="dd/mm/yyyy" value="<?= h($selected_loa['end_date'] ?? '') ?>" required>
+                <span class="form-hint">The last day of the grant period.</span>
               </div>
               <div class="form-group">
                 <label>Total Grant (USD)</label>
-                <input type="number" step="0.01" class="form-control" name="grant_total" value="<?= h($selected_loa['grant_total'] ?? '70000.00') ?>" required>
+                <input type="number" step="0.01" class="form-control" name="grant_total" min="0" placeholder="e.g. 70000.00" value="<?= h($selected_loa['grant_total'] ?? '70000.00') ?>" required>
               </div>
               <div class="form-group">
                 <label>Total Grant (in words)</label>
-                <input type="text" class="form-control" name="grant_total_words" value="<?= h($selected_loa['grant_total_words'] ?? 'Seventy Thousand') ?>" required>
+                <input type="text" class="form-control" name="grant_total_words" placeholder="e.g. Seventy Thousand" value="<?= h($selected_loa['grant_total_words'] ?? 'Seventy Thousand') ?>" required>
               </div>
             </div>
 
@@ -566,11 +586,27 @@ if (
           <div class="tab-content<?= $default_main_tab === 'fund' ? ' active' : '' ?>" id="gt-main-panel-fund" role="tabpanel">
             <h3 class="card-title mb-16"><i class="fa fa-wallet"></i> Fund Summary</h3>
             <?php if ($selected_fund_summary): ?>
+              <?php
+                $gtCommitted = (float)$selected_fund_summary['total_committed'];
+                $gtPct = static fn(float $v): string => $gtCommitted > 0 ? round($v / $gtCommitted * 100) . '% of committed' : 'No funds committed yet';
+                $gt_fund_stats = [
+                  ['is-primary', 'orange', 'fa-handshake', $gtCommitted, 'Committed', 'Total in the agreement'],
+                  ['is-success', 'green', 'fa-circle-check', (float)$selected_fund_summary['total_disbursed'], 'Disbursed', $gtPct((float)$selected_fund_summary['total_disbursed'])],
+                  ['is-warning', 'purple', 'fa-hourglass-half', (float)$selected_fund_summary['total_pending'], 'Pending', 'Submitted or approved'],
+                  ['is-info', 'blue', 'fa-piggy-bank', (float)$selected_fund_summary['total_remaining'], 'Remaining', $gtPct((float)$selected_fund_summary['total_remaining'])],
+                ];
+              ?>
               <div class="stats-grid mb-0">
-                <div class="stat-mini"><div class="num">$<?= number_format((float)$selected_fund_summary['total_committed']) ?></div><div class="label">Committed</div></div>
-                <div class="stat-mini"><div class="num">$<?= number_format((float)$selected_fund_summary['total_disbursed']) ?></div><div class="label">Disbursed</div></div>
-                <div class="stat-mini"><div class="num">$<?= number_format((float)$selected_fund_summary['total_pending']) ?></div><div class="label">Pending</div></div>
-                <div class="stat-mini"><div class="num">$<?= number_format((float)$selected_fund_summary['total_remaining']) ?></div><div class="label">Remaining</div></div>
+                <?php foreach ($gt_fund_stats as [$gtAccent, $gtTone, $gtIcon, $gtValue, $gtLabel, $gtHint]): ?>
+                  <div class="stat-card <?= h($gtAccent) ?>">
+                    <div class="stat-icon <?= h($gtTone) ?>"><i class="fa-solid <?= h($gtIcon) ?>" aria-hidden="true"></i></div>
+                    <div class="stat-content">
+                      <div class="stat-value">$<?= number_format($gtValue) ?></div>
+                      <div class="stat-label"><?= h($gtLabel) ?></div>
+                      <div class="stat-hint"><?= h($gtHint) ?></div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
               </div>
             <?php else: ?>
               <p class="text-muted">No fund data yet for this venture.</p>
@@ -636,7 +672,7 @@ if (
                       <input type="hidden" name="tranche_id" value="<?= $tid ?>">
                       <input type="hidden" name="venture_id" value="<?= (int)$selected_venture['id'] ?>">
 
-                      <select name="status" class="form-control gt-field-md" required>
+                      <select name="status" class="form-control gt-field-md" required aria-label="Tranche status">
                         <?php foreach ($status_labels as $statusValue => $statusLabel): ?>
                           <option
                             value="<?= h($statusValue) ?>"
@@ -667,7 +703,8 @@ if (
                           name="review_notes"
                           class="form-control gt-review-notes"
                           value="Please update the requested evidence and resubmit this tranche."
-                          placeholder="Reason or instructions for resubmission"
+                          placeholder="Reason or instructions for resubmission, e.g. Upload the updated financial report"
+                          aria-label="Resubmission instructions"
                         >
 
                         <button type="submit" class="btn btn-secondary btn-sm">
@@ -736,7 +773,7 @@ if (
                         <form method="POST" action="../includes/grant-process.php" class="inline-form-row">
                           <input type="hidden" name="action" value="review_tranche_submission">
                           <input type="hidden" name="submission_id" value="<?= (int)$latest['id'] ?>">
-                          <input type="text" name="review_notes" placeholder="Review notes (required for changes/rejection)" class="form-control gt-review-notes">
+                          <input type="text" name="review_notes" placeholder="Review notes, e.g. Please attach the signed attendance register (required to request changes or reject)" aria-label="Review notes" class="form-control gt-review-notes">
                           <button type="submit" name="decision" value="approved" class="btn btn-primary btn-sm"><i class="fa fa-check"></i> Approve</button>
                           <button type="submit" name="decision" value="changes_requested" class="btn btn-secondary btn-sm"><i class="fa fa-rotate-right"></i> Request Changes</button>
                           <button type="submit" name="decision" value="rejected" class="btn btn-danger btn-sm"><i class="fa fa-xmark"></i> Reject</button>
@@ -770,10 +807,10 @@ if (
                       <input type="hidden" name="action" value="record_disbursement">
                       <input type="hidden" name="tranche_id" value="<?= (int)$t['id'] ?>">
                       <input type="hidden" name="venture_id" value="<?= (int)$selected_venture['id'] ?>">
-                      <input type="number" step="0.01" class="form-control" name="amount" value="<?= h($t['amount']) ?>" required placeholder="Amount" class="form-control gt-field-sm">
-                      <input type="date" name="disbursed_date" required class="form-control gt-field-md">
-                      <input type="text" name="transaction_ref" placeholder="Transaction ref" class="form-control gt-field-md">
-                      <input type="text" name="payment_method" placeholder="Payment method" value="Bank Transfer" class="form-control gt-field-md">
+                      <input type="number" step="0.01" min="0" name="amount" value="<?= h($t['amount']) ?>" required placeholder="Amount (USD), e.g. 20000" aria-label="Amount disbursed (USD)" class="form-control gt-field-sm">
+                      <input type="date" name="disbursed_date" required placeholder="dd/mm/yyyy" aria-label="Date disbursed" title="Date disbursed" class="form-control gt-field-md">
+                      <input type="text" name="transaction_ref" placeholder="Transaction ref, e.g. TRX-2026-0042" aria-label="Transaction reference" class="form-control gt-field-md">
+                      <input type="text" name="payment_method" placeholder="Payment method, e.g. Bank Transfer" aria-label="Payment method" value="Bank Transfer" class="form-control gt-field-md">
                       <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-money-bill-wave"></i> Record Disbursement</button>
                     </form>
                   <?php endif; ?>
