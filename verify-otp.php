@@ -230,6 +230,8 @@ $otpSecondsLeft = max(
     Verify Login - <?= h($site_name) ?>
 </title>
 
+<?php require_once __DIR__ . '/includes/favicon.php'; ?>
+
 <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
     rel="stylesheet"
