@@ -177,6 +177,38 @@ if ($venture && $doc_param > 0) {
 $recent = (!$venture && $search === '') ? dc_recent($conn, 8, $allowed_ids) : [];
 
 /* ------------------------------------------------------------
+   HOME: every venture's submitted files, grouped for the
+   collapsible folder list (collapsed by default).
+------------------------------------------------------------ */
+$home_files = [];
+$home_comment_counts = [];
+$home_file_limit = 10;
+if (!$venture && $search === '' && $ventures) {
+    $res = $conn->query("
+        SELECT d.id, d.venture_id, d.folder_id, d.doc_name, d.doc_group, d.file_ext, d.file_path,
+               d.file_size, d.uploaded_at, d.approval_status, d.version_number, f.folder_name
+        FROM venture_documents d
+        LEFT JOIN venture_document_folders f ON f.id = d.folder_id
+        WHERE d.is_latest = 1
+        ORDER BY d.uploaded_at DESC, d.id DESC
+    ");
+    if ($res) {
+        foreach ($res->fetch_all(MYSQLI_ASSOC) as $d) {
+            $vid = (int)$d['venture_id'];
+            if (isset($ventures[$vid])) {
+                $home_files[$vid][] = $d;
+            }
+        }
+    }
+    $res = $conn->query('SELECT venture_id, doc_key, COUNT(*) AS c FROM venture_document_comments GROUP BY venture_id, doc_key');
+    if ($res) {
+        foreach ($res->fetch_all(MYSQLI_ASSOC) as $r) {
+            $home_comment_counts[(int)$r['venture_id']][(string)$r['doc_key']] = (int)$r['c'];
+        }
+    }
+}
+
+/* ------------------------------------------------------------
    VIEW HELPERS
 ------------------------------------------------------------ */
 function vdl_url(array $params): string
@@ -267,7 +299,7 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-nav ul{list-style:none;margin:0;padding:6px;overflow:auto}
 .vdl-nav li a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--text);text-decoration:none;font-size:.88rem}
 .vdl-nav li a:hover{background:var(--light)}
-.vdl-nav li a:focus-visible,.vdl-table a:focus-visible,.vdl-tile:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.vdl-nav li a:focus-visible,.vdl-table a:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .vdl-nav li a[aria-current="page"]{background:var(--teal-light);color:#1f5a4e;font-weight:700}
 .vdl-nav .vdl-n{margin-left:auto;font-size:.75rem;color:var(--text-muted)}
 .vdl-new{display:inline-block;padding:1px 7px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:.7rem;font-weight:700;white-space:nowrap}
@@ -283,13 +315,6 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-search{margin-left:auto;display:flex;gap:6px}
 .vdl-search input{width:230px;max-width:100%}
 .vdl-body{padding:16px}
-.vdl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.vdl-tile{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);background:var(--white);transition:var(--transition)}
-.vdl-tile:hover{border-color:var(--teal);box-shadow:var(--shadow)}
-.vdl-tile .fa-folder{font-size:30px;color:#d4a017}
-.vdl-tile strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vdl-tile span{font-size:.78rem;color:var(--text-muted)}
-.vdl-tile .vdl-mine{align-self:flex-start;font-size:.7rem;font-weight:700;color:#1f5a4e;background:var(--teal-light);padding:1px 8px;border-radius:999px}
 .vdl-table{width:100%;border-collapse:collapse;font-size:.88rem}
 .vdl-table th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
 .vdl-table td{padding:10px;border-bottom:1px solid #eef1f4;vertical-align:middle}
@@ -311,13 +336,41 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-props dd{margin:0;overflow-wrap:anywhere}
 .vdl-open{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .vdl-comments{padding:16px}
-.vdl-section-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:22px 0 10px}
 .vdl-recent{list-style:none;margin:0;padding:0}
 .vdl-recent li{padding:10px 0;border-bottom:1px solid #eef1f4;font-size:.86rem}
 .vdl-recent a{font-weight:600;color:var(--text);text-decoration:none}
 .vdl-recent a:hover{text-decoration:underline}
 .vdl-recent p{margin:4px 0 0;color:var(--text-muted)}
 .vdl-nav-filter{width:100%}
+.vdl-acc-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.vdl-acc-heading{font-size:.85rem;font-weight:600;color:var(--text-muted);margin:0}
+.vdl-acc-tools{display:flex;gap:6px}
+.vdl-acc-list{display:flex;flex-direction:column;gap:8px}
+.vdl-acc{border:1px solid var(--border);border-radius:10px;background:var(--white);transition:border-color .15s,box-shadow .15s}
+.vdl-acc:hover{border-color:#cbd5e1}
+.vdl-acc[open]{border-color:var(--teal);box-shadow:var(--shadow)}
+.vdl-acc>summary{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;list-style:none;user-select:none;border-radius:10px}
+.vdl-acc>summary::-webkit-details-marker{display:none}
+.vdl-acc>summary:hover{background:#f8fafc}
+.vdl-acc>summary:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.vdl-acc[open]>summary{border-bottom:1px solid var(--border);border-radius:10px 10px 0 0;background:#f8fafc}
+.vdl-acc-chev{font-size:.75rem;color:var(--text-muted);width:12px;transition:transform .2s ease}
+.vdl-acc[open] .vdl-acc-chev{transform:rotate(90deg)}
+.vdl-acc-icon{font-size:20px;color:#d4a017;flex:0 0 22px;text-align:center}
+.vdl-acc-icon-info{color:var(--info)}
+.vdl-acc-title{display:flex;flex-direction:column;min-width:0;flex:1}
+.vdl-acc-title strong{font-size:.92rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vdl-acc-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.vdl-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums}
+.vdl-pill i{font-size:.7rem;color:var(--text-muted)}
+.vdl-acc-body{padding:4px 14px 12px}
+.vdl-acc-empty{margin:12px 0 4px;font-size:.85rem;color:var(--text-muted)}
+.vdl-acc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+.vdl-table-compact td{padding:8px 10px}
+.vdl-table-compact .vdl-name i{font-size:17px}
+.vdl-acc-recent{margin-top:20px}
+.vdl-acc-recent .vdl-acc-body{padding-top:0}
+.vdl-acc-recent .vdl-recent li:last-child{border-bottom:none}
 @media (max-width:1280px){
   .vdl-shell.has-details{grid-template-columns:240px minmax(0,1fr)}
   .vdl-shell.has-details .vdl-details{grid-column:1 / -1;position:static;max-height:none}
@@ -429,24 +482,95 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 
         <?php elseif (!$venture): ?>
             <?php if ($ventures): ?>
-            <h2 class="vdl-sub" style="margin:0 0 12px;font-size:.85rem">Open a venture folder to see its submitted files</h2>
-            <div class="vdl-tiles">
-                <?php foreach ($ventures as $v): ?>
-                <a class="vdl-tile" href="<?= h(vdl_url(['venture' => (int)$v['id']])) ?>">
-                    <i class="fa fa-folder" aria-hidden="true"></i>
-                    <strong><?= h($v['name']) ?></strong>
-                    <span><?= (int)$v['doc_count'] ?> file<?= (int)$v['doc_count'] === 1 ? '' : 's' ?> · <?= (int)$v['comment_count'] ?> comment<?= (int)$v['comment_count'] === 1 ? '' : 's' ?></span>
-                    <span><?= !empty($v['last_upload']) ? 'Updated ' . h(vdl_date($v['last_upload'])) : 'No files yet' ?><?= !empty($v['cohort_name']) ? ' · ' . h($v['cohort_name']) : '' ?></span>
-                    <?php if (!empty($unseen[(int)$v['id']])): ?><span class="vdl-mine"><?= (int)$unseen[(int)$v['id']] ?> new comment<?= (int)$unseen[(int)$v['id']] === 1 ? '' : 's' ?></span><?php endif; ?>
-                </a>
+            <div class="vdl-acc-toolbar">
+                <h2 class="vdl-acc-heading">Open a venture folder to see its submitted files</h2>
+                <div class="vdl-acc-tools">
+                    <button type="button" class="btn btn-secondary btn-sm" data-acc="expand"><i class="fa fa-expand-alt" aria-hidden="true"></i> Expand all</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-acc="collapse"><i class="fa fa-compress-alt" aria-hidden="true"></i> Collapse all</button>
+                </div>
+            </div>
+            <div class="vdl-acc-list" id="vdlAccList">
+                <?php foreach ($ventures as $vid => $v):
+                    $v_files = $home_files[$vid] ?? [];
+                    $v_total = count($v_files);
+                    $v_new   = (int)($unseen[$vid] ?? 0);
+                    $v_cc    = $home_comment_counts[$vid] ?? [];
+                ?>
+                <details class="vdl-acc" data-name="<?= h(mb_strtolower((string)$v['name'])) ?>">
+                    <summary>
+                        <i class="fa fa-chevron-right vdl-acc-chev" aria-hidden="true"></i>
+                        <i class="fa fa-folder vdl-acc-icon" aria-hidden="true"></i>
+                        <span class="vdl-acc-title">
+                            <strong><?= h($v['name']) ?></strong>
+                            <span class="vdl-sub"><?= !empty($v['cohort_name']) ? h($v['cohort_name']) . ' · ' : '' ?><?= !empty($v['last_upload']) ? 'Updated ' . h(vdl_date($v['last_upload'])) : 'No files yet' ?></span>
+                        </span>
+                        <span class="vdl-acc-meta">
+                            <?php if ($v_new > 0): ?><span class="vdl-new"><?= $v_new ?> new comment<?= $v_new === 1 ? '' : 's' ?></span><?php endif; ?>
+                            <span class="vdl-pill" title="Files"><i class="fa fa-file-alt" aria-hidden="true"></i> <?= (int)$v['doc_count'] ?><span class="vdl-skip"> files</span></span>
+                            <span class="vdl-pill vdl-col-hide" title="Comments"><i class="fa fa-comment" aria-hidden="true"></i> <?= (int)$v['comment_count'] ?><span class="vdl-skip"> comments</span></span>
+                        </span>
+                    </summary>
+                    <div class="vdl-acc-body">
+                        <?php if (!$v_files): ?>
+                            <p class="vdl-acc-empty"><i class="fa fa-folder-open" aria-hidden="true"></i> <?= h($v['name']) ?> has not submitted any files yet.</p>
+                        <?php else: ?>
+                        <div class="table-wrap">
+                        <table class="vdl-table vdl-table-compact">
+                            <caption class="vdl-skip">Files submitted by <?= h($v['name']) ?></caption>
+                            <thead><tr>
+                                <th scope="col">Name</th>
+                                <th scope="col" class="vdl-col-hide">Folder</th>
+                                <th scope="col" class="vdl-col-hide">Modified</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Comments</th>
+                                <th scope="col"><span class="vdl-skip">Actions</span></th>
+                            </tr></thead>
+                            <tbody>
+                            <?php foreach (array_slice($v_files, 0, $home_file_limit) as $d):
+                                [$ic, $col, $label] = vdl_file_meta($d);
+                                $n = $v_cc[dc_doc_key($d)] ?? 0;
+                                $open_url = vdl_url(['venture' => $vid, 'folder' => (int)($d['folder_id'] ?? 0), 'doc' => (int)$d['id']]) . '#comments';
+                            ?>
+                                <tr>
+                                    <td><div class="vdl-name"><i class="fa <?= h($ic) ?>" style="color:<?= h($col) ?>" aria-hidden="true"></i>
+                                        <div><a href="<?= h($open_url) ?>"><?= h($d['doc_name']) ?></a>
+                                        <div class="vdl-sub"><?= h($label) ?> · <?= h(vdl_bytes($d['file_size'] ?? 0)) ?><?= (int)($d['version_number'] ?? 1) > 1 ? ' · v' . (int)$d['version_number'] : '' ?></div></div></div></td>
+                                    <td class="vdl-col-hide"><?= !empty($d['folder_name']) ? '<i class="fa fa-folder" style="color:#d4a017" aria-hidden="true"></i> ' . h($d['folder_name']) : '<span class="vdl-sub">Top level</span>' ?></td>
+                                    <td class="vdl-col-hide"><?= h(vdl_date($d['uploaded_at'] ?? null)) ?></td>
+                                    <td><?= vdl_status($d) ?></td>
+                                    <td><a href="<?= h($open_url) ?>" class="dc-badge<?= $n > 0 ? ' has' : '' ?>" aria-label="<?= $n ?> comment<?= $n === 1 ? '' : 's' ?> on <?= h($d['doc_name']) ?>"><i class="fa fa-comment" aria-hidden="true"></i> <?= $n ?></a></td>
+                                    <td><div class="vdl-actions">
+                                        <a href="includes/process-ventures.php?action=view&amp;id=<?= (int)$d['id'] ?>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open <?= h($d['doc_name']) ?> in a new tab"><i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="vdl-skip">Open <?= h($d['doc_name']) ?></span></a>
+                                        <a href="includes/process-ventures.php?action=download&amp;id=<?= (int)$d['id'] ?>" class="btn btn-secondary btn-sm" title="Download <?= h($d['doc_name']) ?>"><i class="fa fa-download" aria-hidden="true"></i><span class="vdl-skip">Download <?= h($d['doc_name']) ?></span></a>
+                                    </div></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                        </div>
+                        <?php endif; ?>
+                        <div class="vdl-acc-foot">
+                            <?php if ($v_total > $home_file_limit): ?><span class="vdl-sub">Showing the <?= $home_file_limit ?> most recent of <?= $v_total ?> files</span><?php else: ?><span></span><?php endif; ?>
+                            <a href="<?= h(vdl_url(['venture' => $vid])) ?>" class="btn btn-secondary btn-sm"><i class="fa fa-folder-open" aria-hidden="true"></i> Open folder</a>
+                        </div>
+                    </div>
+                </details>
                 <?php endforeach; ?>
+                <p class="vdl-sub" id="vdlAccNoMatch" hidden>No ventures match your filter.</p>
             </div>
             <?php else: ?>
             <div class="empty-state"><i class="fa fa-folder-open" aria-hidden="true"></i><h3><?= $is_scoped ? 'No ventures are assigned to you yet' : 'No ventures yet' ?></h3><?php if ($is_scoped): ?><p>Ask the programme team to assign you to a venture or cohort.</p><?php endif; ?></div>
             <?php endif; ?>
 
             <?php if ($recent): ?>
-            <h2 class="vdl-section-title">Recent comments</h2>
+            <details class="vdl-acc vdl-acc-recent">
+            <summary>
+                <i class="fa fa-chevron-right vdl-acc-chev" aria-hidden="true"></i>
+                <i class="fa fa-comments vdl-acc-icon vdl-acc-icon-info" aria-hidden="true"></i>
+                <span class="vdl-acc-title"><strong>Recent comments</strong><span class="vdl-sub">Latest feedback across your ventures</span></span>
+                <span class="vdl-acc-meta"><span class="vdl-pill"><?= count($recent) ?></span></span>
+            </summary>
+            <div class="vdl-acc-body">
             <ul class="vdl-recent">
                 <?php foreach ($recent as $c): ?>
                 <li>
@@ -457,6 +581,8 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                 </li>
                 <?php endforeach; ?>
             </ul>
+            </div>
+            </details>
             <?php endif; ?>
 
         <?php else: ?>
@@ -566,9 +692,24 @@ document.getElementById('sidebarToggle')?.addEventListener('click', () => {
 (function () {
     const input = document.getElementById('vdlFilter');
     const items = document.querySelectorAll('#vdlVentureList li[data-name]');
+    const panels = document.querySelectorAll('#vdlAccList details[data-name]');
+    const noMatch = document.getElementById('vdlAccNoMatch');
     input?.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
         items.forEach(li => { li.hidden = q !== '' && !li.dataset.name.includes(q); });
+        let shown = 0;
+        panels.forEach(d => {
+            const hide = q !== '' && !d.dataset.name.includes(q);
+            d.hidden = hide;
+            if (!hide) shown++;
+        });
+        if (noMatch) noMatch.hidden = shown > 0 || panels.length === 0;
+    });
+    document.querySelectorAll('[data-acc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const open = btn.dataset.acc === 'expand';
+            panels.forEach(d => { if (!d.hidden) d.open = open; });
+        });
     });
     if (location.hash === '#comments') {
         document.getElementById('comments')?.focus({preventScroll: false});

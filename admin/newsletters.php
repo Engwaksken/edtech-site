@@ -604,6 +604,7 @@ $palette_blocks = [
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=Figtree:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
@@ -807,82 +808,106 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
   white-space:nowrap
 }
 
+/* Newsletters page shell on the global admin styles */
+.nlp-stat-sub{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+.nlp-count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 8px;margin-left:8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.74rem;font-weight:700}
+.nl-page .card-header{gap:12px;flex-wrap:wrap}
+.nl-page .tabs .tab-btn i{margin-right:6px}
+.nlp-table{width:100%;border-collapse:collapse}
+.nlp-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:700;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fff}
+.nlp-table td{padding:12px 14px;border-bottom:1px solid #eef1f4;vertical-align:middle;font-size:.86rem;color:var(--text)}
+.nlp-table tbody tr:hover td{background:#f8fafc}
+.nlp-table tbody tr:last-child td{border-bottom:none}
+.nlp-subject{display:flex;align-items:center;gap:12px;min-width:220px}
+.nlp-subject-icon{width:36px;height:36px;border-radius:9px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;background:var(--primary-light);color:var(--primary)}
+.nlp-subject-icon.is-pdf{background:#fee2e2;color:var(--danger)}
+.nlp-subject-main{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.nlp-sub{font-size:.75rem;color:var(--text-muted)}
+.nlp-nowrap{white-space:nowrap}
+.nlp-actions{justify-content:flex-end;flex-wrap:nowrap}
+.nlp-empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.nlp-full{width:100%;justify-content:center}
+@media (max-width:900px){.nlp-col-hide{display:none}}
 </style>
 </head>
-<body class="admin-system-page">
+<body class="admin-system-page newsletters-page">
 <?php include 'includes/sidebar.php'; ?>
 
 <div class="admin-main" id="adminMain">
 <?php $global_topbar_title = 'Newsletters'; require __DIR__ . '/includes/topbar.php'; ?>
-  <div class="nl-topbar">
-    <div class="nl-topbar-inner">
-      <div>
-        <div class="nl-crumb">
-          <a href="./"><i class="fa fa-home"></i> Dashboard</a>
-          <span>/</span><span>Newsletters</span>
-        </div>
-        <h1 class="nl-page-title">Newsletters</h1>
-        <p class="nl-page-sub">Design, preview, duplicate and send newsletters or upload ready PDF newsletters.</p>
-      </div>
-      <div class="nl-topbar-actions">
-        <button class="nl-btn nl-btn-ghost nl-btn-sm" type="button" onclick="NL.openSubsModal()"><i class="fa fa-users"></i> Subscribers</button>
-        <button class="nl-btn nl-btn-ghost nl-btn-sm" type="button" onclick="NL.openPdfModal()"><i class="fa fa-file-pdf"></i> Upload PDF</button>
-        <button class="nl-btn nl-btn-primary nl-btn-sm" type="button" onclick="NL.openBuilder()"><i class="fa fa-magic"></i> Design Newsletter</button>
-      </div>
-    </div>
-
-    <div class="nl-tabs nl-tabs-on-dark">
-      <button class="nl-tab <?= $active_tab==='newsletters'?'active':'' ?>" type="button" onclick="NL.switchTab('newsletters',this)"><i class="fa fa-envelope"></i> Newsletters</button>
-      <button class="nl-tab <?= $active_tab==='hero'?'active':'' ?>" type="button" onclick="NL.switchTab('hero',this)"><i class="fa fa-image"></i> Hero Banner</button>
-    </div>
-  </div>
-
-  <div class="nl-page-pad">
+  <div class="admin-content nl-page">
     <?php if (function_exists('show_flash')) show_flash('newsletters'); ?>
 
-    <div class="nl-stats-grid">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Newsletters</h1>
+        <p class="page-subtitle">Design, preview, duplicate and send newsletters, or upload ready-made PDF newsletters.</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" type="button" onclick="NL.openSubsModal()"><i class="fa fa-users" aria-hidden="true"></i> Subscribers</button>
+        <button class="btn btn-secondary" type="button" onclick="NL.openPdfModal()"><i class="fa fa-file-pdf" aria-hidden="true"></i> Upload PDF</button>
+        <button class="btn btn-primary" type="button" onclick="NL.openBuilder()"><i class="fa fa-magic" aria-hidden="true"></i> Design Newsletter</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
       <?php foreach ([
-          ['primary','fa-envelope','Total Newsletters',$total_nl,'Newsletters created'],
-          ['success','fa-paper-plane','Sent',$sent_nl,'Campaigns delivered'],
-          ['info','fa-database','Storage',nl_format_bytes($newsletter_storage_bytes),'Newsletter content size'],
-          ['info','fa-users','Subscribers',$sub_count,'Active subscribers'],
-          ['warning','fa-rocket','Startups',$startup_count,'With email on file'],
-          ['purple','fa-address-book','Saved Recipients',$saved_count,'Remembered recipients'],
-      ] as [$c,$i,$label,$value,$desc]): ?>
-        <article class="nl-stat-card nl-stat-card-<?= h($c) ?>">
-          <div class="nl-stat-icon"><i class="fa <?= h($i) ?>"></i></div>
-          <div class="nl-stat-content">
-            <div class="nl-stat-label"><?= h($label) ?></div>
-            <div class="nl-stat-value"><?= number_format((int)$value) ?></div>
-            <div class="nl-stat-description"><?= h($desc) ?></div>
+          ['orange', 'fa-envelope',     'Total newsletters', number_format((int)$total_nl),   'Newsletters created'],
+          ['green',  'fa-paper-plane',  'Sent',              number_format((int)$sent_nl),    'Campaigns delivered'],
+          ['blue',   'fa-users',        'Subscribers',       number_format((int)$sub_count),  'Active subscribers'],
+          ['teal',   'fa-rocket',       'Startups',          number_format((int)$startup_count), 'With email on file'],
+          ['purple', 'fa-address-book', 'Saved recipients',  number_format((int)$saved_count),   'Remembered recipients'],
+          ['gray',   'fa-database',     'Storage',           nl_format_bytes($newsletter_storage_bytes), 'Newsletter content size'],
+      ] as [$c, $i, $label, $value, $desc]): ?>
+        <div class="stat-card">
+          <div class="stat-icon <?= h($c) ?>"><i class="fa <?= h($i) ?>" aria-hidden="true"></i></div>
+          <div>
+            <div class="stat-val"><?= h($value) ?></div>
+            <div class="stat-label"><?= h($label) ?></div>
+            <div class="nlp-stat-sub"><?= h($desc) ?></div>
           </div>
-        </article>
+        </div>
       <?php endforeach; ?>
     </div>
 
-    <div class="nl-tab-content <?= $active_tab==='newsletters'?'active':'' ?>" id="tc_newsletters">
-      <div class="nl-card">
-        <div class="nl-card-header">
-          <div class="nl-card-title"><i class="fa fa-envelope"></i> All Newsletters</div>
-          <div class="nl-card-actions">
-            <button class="nl-btn nl-btn-secondary nl-btn-sm" type="button" onclick="NL.openPdfModal()"><i class="fa fa-file-pdf"></i> Upload PDF</button>
-            <button class="nl-btn nl-btn-primary nl-btn-sm" type="button" onclick="NL.openBuilder()"><i class="fa fa-magic"></i> Design New</button>
+    <div class="tabs" id="nlTabs" role="tablist">
+      <button class="tab-btn <?= $active_tab==='newsletters'?'active':'' ?>" type="button" role="tab" aria-selected="<?= $active_tab==='newsletters'?'true':'false' ?>" onclick="NL.switchTab('newsletters',this)"><i class="fa fa-envelope" aria-hidden="true"></i> Newsletters</button>
+      <button class="tab-btn <?= $active_tab==='hero'?'active':'' ?>" type="button" role="tab" aria-selected="<?= $active_tab==='hero'?'true':'false' ?>" onclick="NL.switchTab('hero',this)"><i class="fa fa-image" aria-hidden="true"></i> Hero Banner</button>
+    </div>
+
+    <div class="tab-content nl-tab-content <?= $active_tab==='newsletters'?'active':'' ?>" id="tc_newsletters" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">All newsletters<span class="nlp-count"><?= number_format((int)$total_nl) ?></span></h2>
+          <div class="tbl-actions">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="NL.openPdfModal()"><i class="fa fa-file-pdf" aria-hidden="true"></i> Upload PDF</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="NL.openBuilder()"><i class="fa fa-magic" aria-hidden="true"></i> Design New</button>
           </div>
         </div>
 
         <?php if (!$nls || $nls->num_rows===0): ?>
-          <div class="nl-empty">
-            <i class="fa fa-envelope-open-text"></i>
+          <div class="empty-state">
+            <i class="fa fa-envelope-open-text" aria-hidden="true"></i>
             <h3>No newsletters yet</h3>
-            <p>Create a designed newsletter or upload a PDF newsletter.</p>
+            <p>Design a newsletter in the builder or upload a ready-made PDF.</p>
+            <div class="nlp-empty-actions">
+              <button class="btn btn-secondary" type="button" onclick="NL.openPdfModal()"><i class="fa fa-file-pdf" aria-hidden="true"></i> Upload PDF</button>
+              <button class="btn btn-primary" type="button" onclick="NL.openBuilder()"><i class="fa fa-magic" aria-hidden="true"></i> Design Newsletter</button>
+            </div>
           </div>
         <?php else: ?>
-          <div class="nl-table-wrap">
-            <table class="nl-table">
+          <div class="table-wrap">
+            <table class="nlp-table">
               <thead>
                 <tr>
-                  <th>Subject</th><th>Format</th><th>Size</th><th>Recipients</th>
-                  <th>Status</th><th>Sent</th><th>Created</th><th>Actions</th>
+                  <th scope="col">Newsletter</th>
+                  <th scope="col">Format</th>
+                  <th scope="col" class="nlp-col-hide">Size</th>
+                  <th scope="col">Recipients</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="nlp-col-hide">Sent</th>
+                  <th scope="col" class="nlp-col-hide">Created</th>
+                  <th scope="col" aria-label="Actions"></th>
                 </tr>
               </thead>
               <tbody>
@@ -891,109 +916,64 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
                 $pdfPath = nl_pdf_path($nl);
                 $isPdf = $pdfPath !== '';
                 $status = (string)($nl['status'] ?? 'draft');
-                $bc = ['draft'=>'badge-draft','sent'=>'badge-sent','scheduled'=>'badge-sched'][$status] ?? 'badge-gray';
+                $bc = ['draft'=>'badge-gray','sent'=>'badge-success','scheduled'=>'badge-warning'][$status] ?? 'badge-gray';
                 $rtype = (string)($nl['recipient_type'] ?? 'manual');
-                $labels = ['startups'=>'Startups','upload'=>'Uploaded CSV','subscribers'=>'Subscribers','manual'=>'Manual','saved'=>'Saved List'];
-
-
-                $contentSizeBytes =
-                    max(
-                        0,
-                        (int)(
-                            $nl['content_size_bytes']
-                            ?? 0
-                        )
-                    );
-
-                $attachmentSizeBytes =
-                    nl_newsletter_attachment_bytes(
-                        $nl
-                    );
-
-                $newsletterSizeBytes =
-                    $contentSizeBytes
-                    + $attachmentSizeBytes;
+                $labels = ['startups'=>'Startups','upload'=>'Uploaded CSV','subscribers'=>'Subscribers','manual'=>'Manual','saved'=>'Saved list'];
+                $contentSizeBytes    = max(0, (int)($nl['content_size_bytes'] ?? 0));
+                $attachmentSizeBytes = nl_newsletter_attachment_bytes($nl);
+                $newsletterSizeBytes = $contentSizeBytes + $attachmentSizeBytes;
+                $subjectJson = json_encode((string)($nl['subject'] ?? ''), JSON_HEX_TAG|JSON_HEX_QUOT|JSON_HEX_APOS|JSON_HEX_AMP);
                 ?>
                 <tr data-newsletter-id="<?= (int)$nl['id'] ?>">
                   <td>
-                    <div class="nl-subject-main"><?= h($nl['subject'] ?? 'Untitled Newsletter') ?></div>
-                    <?php if (!empty($nl['preheader'])): ?>
-                      <div class="nl-subject-pre"><?= h(mb_strimwidth((string)$nl['preheader'],0,75,'...')) ?></div>
-                    <?php endif; ?>
-                    <?php if (!empty($nl['duplicated_from'])): ?>
-                      <div class="nl-muted-xs"><i class="fa fa-copy"></i> Copy of #<?= (int)$nl['duplicated_from'] ?></div>
-                    <?php endif; ?>
-                  </td>
-                  <td>
-                    <span class="nl-badge <?= $isPdf?'badge-pdf':'badge-info' ?>">
-                      <i class="fa <?= $isPdf?'fa-file-pdf':'fa-paint-brush' ?>"></i>
-                      <?= $isPdf?'PDF':'Designed' ?>
-                    </span>
-                  </td>
-
-                  <td>
-                    <div class="nl-size-cell">
-                      <strong><?= h(nl_format_bytes($newsletterSizeBytes)) ?></strong>
-
-                      <?php if ($attachmentSizeBytes > 0): ?>
-                        <small>
-                          Content <?= h(nl_format_bytes($contentSizeBytes)) ?>
-                          - File <?= h(nl_format_bytes($attachmentSizeBytes)) ?>
-                        </small>
-                      <?php else: ?>
-                        <small>Stored content</small>
-                      <?php endif; ?>
+                    <div class="nlp-subject">
+                      <div class="nlp-subject-icon <?= $isPdf ? 'is-pdf' : '' ?>" aria-hidden="true"><i class="fa <?= $isPdf?'fa-file-pdf':'fa-envelope-open-text' ?>"></i></div>
+                      <div>
+                        <div class="nlp-subject-main"><?= h($nl['subject'] ?? 'Untitled Newsletter') ?></div>
+                        <?php if (!empty($nl['preheader'])): ?>
+                          <div class="nlp-sub"><?= h(mb_strimwidth((string)$nl['preheader'],0,75,'...')) ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($nl['duplicated_from'])): ?>
+                          <div class="nlp-sub"><i class="fa fa-copy" aria-hidden="true"></i> Copy of #<?= (int)$nl['duplicated_from'] ?></div>
+                        <?php endif; ?>
+                      </div>
                     </div>
                   </td>
-
-                  <td>
-                    <span class="nl-badge badge-info"><?= h($labels[$rtype] ?? '-') ?></span>
-                    <?php if (!empty($nl['total_sent'])): ?><small class="nl-muted">(<?= (int)$nl['total_sent'] ?> sent)</small><?php endif; ?>
+                  <td><span class="badge <?= $isPdf?'badge-danger':'badge-info' ?>"><?= $isPdf?'PDF':'Designed' ?></span></td>
+                  <td class="nlp-col-hide">
+                    <div class="nlp-nowrap"><?= h(nl_format_bytes($newsletterSizeBytes)) ?></div>
+                    <div class="nlp-sub nlp-nowrap"><?= $attachmentSizeBytes > 0 ? 'Content ' . h(nl_format_bytes($contentSizeBytes)) . ' · File ' . h(nl_format_bytes($attachmentSizeBytes)) : 'Stored content' ?></div>
                   </td>
-                  <td><span class="nl-badge <?= h($bc) ?>"><?= h(ucfirst($status)) ?></span></td>
-                  <td class="nl-muted-sm"><?= !empty($nl['sent_at']) ? h(date('M j, Y - g:i A',strtotime((string)$nl['sent_at']))) : '-' ?></td>
-                  <td class="nl-muted-sm"><?= !empty($nl['created_at']) ? h(date('M j, Y',strtotime((string)$nl['created_at']))) : '-' ?></td>
                   <td>
-                    <div class="nl-tbl-actions">
+                    <div class="nlp-nowrap"><?= h($labels[$rtype] ?? '—') ?></div>
+                    <?php if (!empty($nl['total_sent'])): ?><div class="nlp-sub"><?= number_format((int)$nl['total_sent']) ?> sent</div><?php endif; ?>
+                  </td>
+                  <td><span class="badge <?= h($bc) ?>"><?= h(ucfirst($status)) ?></span></td>
+                  <td class="nlp-col-hide nlp-nowrap">
+                    <?php if (!empty($nl['sent_at'])): $ts = strtotime((string)$nl['sent_at']); ?>
+                      <?= h(date('j M Y', $ts)) ?><div class="nlp-sub"><?= h(date('g:i A', $ts)) ?></div>
+                    <?php else: ?><span class="nlp-sub">—</span><?php endif; ?>
+                  </td>
+                  <td class="nlp-col-hide nlp-nowrap"><?= !empty($nl['created_at']) ? h(date('j M Y',strtotime((string)$nl['created_at']))) : '<span class="nlp-sub">—</span>' ?></td>
+                  <td>
+                    <div class="tbl-actions nlp-actions">
                       <?php if ($isPdf): ?>
-                        <a href="<?= h(nl_asset_url($pdfPath)) ?>" target="_blank" rel="noopener" class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon" title="View PDF"><i class="fa fa-eye"></i></a>
-                        <a href="<?= h(nl_asset_url($pdfPath)) ?>" download class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon" title="Download PDF"><i class="fa fa-download"></i></a>
+                        <a href="<?= h(nl_asset_url($pdfPath)) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" title="View PDF" aria-label="View PDF"><i class="fa fa-eye" aria-hidden="true"></i></a>
+                        <a href="<?= h(nl_asset_url($pdfPath)) ?>" download class="btn btn-sm btn-secondary" title="Download PDF" aria-label="Download PDF"><i class="fa fa-download" aria-hidden="true"></i></a>
                       <?php else: ?>
-                        <button
-                          class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon"
-                          type="button"
-                          onclick="NLRemote.edit(<?= (int)$nl['id'] ?>)"
-                          title="Edit"
-                        ><i class="fa fa-pen"></i></button>
-                        <button
-                          class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon"
-                          type="button"
-                          onclick="NLRemote.preview(<?= (int)$nl['id'] ?>)"
-                          title="View"
-                        ><i class="fa fa-eye"></i></button>
+                        <button class="btn btn-sm btn-secondary" type="button" onclick="NLRemote.edit(<?= (int)$nl['id'] ?>)" title="Edit" aria-label="Edit"><i class="fa fa-pen" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-secondary" type="button" onclick="NLRemote.preview(<?= (int)$nl['id'] ?>)" title="Preview" aria-label="Preview"><i class="fa fa-eye" aria-hidden="true"></i></button>
                       <?php endif; ?>
-
-                      <button
-                        class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon"
-                        type="button"
-                        onclick="NLRemote.duplicate(<?= (int)$nl['id'] ?>)"
-                        title="Duplicate as new draft"
-                      ><i class="fa fa-copy"></i></button>
-
+                      <button class="btn btn-sm btn-secondary" type="button" onclick="NLRemote.duplicate(<?= (int)$nl['id'] ?>)" title="Duplicate as new draft" aria-label="Duplicate as new draft"><i class="fa fa-copy" aria-hidden="true"></i></button>
                       <?php if ($status !== 'sent'): ?>
-                        <button class="nl-btn nl-btn-sm nl-btn-primary nl-btn-icon" type="button"
-                          onclick='NL.confirmSend(<?= (int)$nl['id'] ?>,<?= json_encode((string)($nl['subject'] ?? ''),JSON_HEX_TAG|JSON_HEX_QUOT|JSON_HEX_APOS|JSON_HEX_AMP) ?>)'
-                          title="Send"><i class="fa fa-paper-plane"></i></button>
+                        <button class="btn btn-sm btn-primary" type="button" onclick='NL.confirmSend(<?= (int)$nl['id'] ?>,<?= $subjectJson ?>)' title="Send" aria-label="Send"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
+                      <?php else: ?>
+                        <button class="btn btn-sm btn-secondary" type="button" onclick='NL.openEmbed(<?= (int)$nl['id'] ?>,<?= json_encode((string)($nl['subject'] ?? 'Newsletter'), JSON_HEX_TAG|JSON_HEX_QUOT|JSON_HEX_APOS|JSON_HEX_AMP) ?>)' title="Embed code" aria-label="Embed code"><i class="fa fa-code" aria-hidden="true"></i></button>
                       <?php endif; ?>
-
-                      <?php if ($status === 'sent'): ?>
-                        <button class="nl-btn nl-btn-sm nl-btn-secondary nl-btn-icon" type="button" onclick='NL.openEmbed(<?= (int)$nl['id'] ?>,<?= json_encode((string)($nl['subject'] ?? 'Newsletter'), JSON_HEX_TAG|JSON_HEX_QUOT|JSON_HEX_APOS|JSON_HEX_AMP) ?>)' title="Preview embed"><i class="fa fa-code"></i></button>
-                      <?php endif; ?>
-
-                      <form method="POST" action="newsletters" class="nl-inline-form" onsubmit="return NL.confirmDeleteNewsletter(this)">
+                      <form method="POST" action="newsletters" class="inline-action-form" onsubmit="return NL.confirmDeleteNewsletter(this)">
                         <input type="hidden" name="newsletter_action" value="delete">
                         <input type="hidden" name="id" value="<?= (int)$nl['id'] ?>">
-                        <button class="nl-btn nl-btn-sm nl-btn-danger nl-btn-icon" type="submit" title="Delete"><i class="fa fa-trash"></i></button>
+                        <button class="btn btn-sm btn-danger" type="submit" title="Delete" aria-label="Delete"><i class="fa fa-trash" aria-hidden="true"></i></button>
                       </form>
                     </div>
                   </td>
@@ -1003,45 +983,27 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
             </table>
           </div>
 
-          <?php if ($nl_pages > 1): ?>
-            <div class="nl-pagination" aria-label="Newsletter pages">
-              <?php
-                $prevPage = max(1, $nl_page - 1);
-                $nextPage = min($nl_pages, $nl_page + 1);
-              ?>
-
-              <a
-                class="nl-btn nl-btn-secondary nl-btn-sm <?= $nl_page <= 1 ? 'disabled' : '' ?>"
-                href="?tab=newsletters&amp;page=<?= $prevPage ?>"
-              >
-                <i class="fa fa-chevron-left"></i>
-                Previous
-              </a>
-
-              <span class="nl-muted-sm">
-                Page <?= number_format($nl_page) ?>
-                of <?= number_format($nl_pages) ?>
-              </span>
-
-              <a
-                class="nl-btn nl-btn-secondary nl-btn-sm <?= $nl_page >= $nl_pages ? 'disabled' : '' ?>"
-                href="?tab=newsletters&amp;page=<?= $nextPage ?>"
-              >
-                Next
-                <i class="fa fa-chevron-right"></i>
-              </a>
-            </div>
-          <?php endif; ?>
-
+          <div class="pagination-wrap">
+            <div class="pagination-info">Showing <?= number_format($nl_offset + 1) ?>–<?= number_format(min($nl_offset + $nl_per_page, (int)$total_nl)) ?> of <?= number_format((int)$total_nl) ?> newsletters</div>
+            <?php if ($nl_pages > 1): ?>
+            <nav class="pagination" aria-label="Newsletter pages">
+              <?php if ($nl_page > 1): ?><a href="?tab=newsletters&amp;page=<?= $nl_page - 1 ?>" aria-label="Previous page"><i class="fa fa-chevron-left"></i></a><?php endif; ?>
+              <?php for ($pn = max(1, $nl_page - 2); $pn <= min($nl_pages, $nl_page + 2); $pn++): ?>
+                <?php if ($pn === $nl_page): ?><span class="current" aria-current="page"><?= $pn ?></span><?php else: ?><a href="?tab=newsletters&amp;page=<?= $pn ?>"><?= $pn ?></a><?php endif; ?>
+              <?php endfor; ?>
+              <?php if ($nl_page < $nl_pages): ?><a href="?tab=newsletters&amp;page=<?= $nl_page + 1 ?>" aria-label="Next page"><i class="fa fa-chevron-right"></i></a><?php endif; ?>
+            </nav>
+            <?php endif; ?>
+          </div>
         <?php endif; ?>
       </div>
     </div>
 
-    <div class="nl-tab-content <?= $active_tab==='hero'?'active':'' ?>" id="tc_hero">
-      <div class="nl-card">
-        <div class="nl-card-header">
-          <div class="nl-card-title"><i class="fa fa-image"></i> Newsletter Hero Banner</div>
-          <span class="nl-muted-sm">Shown on the public newsletter page</span>
+    <div class="tab-content nl-tab-content <?= $active_tab==='hero'?'active':'' ?>" id="tc_hero" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Newsletter hero banner</h2>
+          <span class="nlp-sub">Shown at the top of the public newsletter page</span>
         </div>
 
         <form method="POST" action="newsletters" enctype="multipart/form-data">
@@ -1116,7 +1078,7 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
                 <div class="nl-form-group"><label>Subtitle</label><textarea name="newsletter_hero_subtitle" class="nl-form-control" rows="3" oninput="$('prevSubtitle').textContent=this.value"><?= h($hero_subtitle) ?></textarea></div>
               </div>
 
-              <button type="submit" class="nl-btn nl-btn-primary nl-full"><i class="fa fa-save"></i> Save Hero Banner</button>
+              <button type="submit" class="btn btn-primary nlp-full"><i class="fa fa-save" aria-hidden="true"></i> Save hero banner</button>
             </div>
           </div>
         </form>
@@ -1717,5 +1679,11 @@ window.NLGoToAdmin = function (tab) {
 };
 </script>
 
+<script>
+document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+    document.getElementById('adminSidebar')?.classList.toggle('collapsed');
+    document.getElementById('adminMain')?.classList.toggle('collapsed');
+});
+</script>
 </body>
 </html>

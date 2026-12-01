@@ -20,9 +20,9 @@
   --nl-shadow: 0 10px 28px rgba(15, 23, 42, .07);
 }
 
-body.admin-system-page { margin: 0; background: var(--nl-bg); color: var(--nl-text); font-family: Inter, Figtree, Arial, sans-serif; }
+body.admin-system-page { margin: 0; }
 body.admin-system-page *, body.admin-system-page *::before, body.admin-system-page *::after { box-sizing: border-box; }
-body.admin-system-page .admin-main { min-height: calc(100vh / var(--screen-zoom, 1)); width: auto; max-width: none; background: var(--nl-bg); }
+body.admin-system-page .admin-main { min-height: calc(100vh / var(--screen-zoom, 1)); width: auto; max-width: none; }
 
 /* Keep newsletter content readable even when legacy admin theme rules load. */
 body.admin-system-page #adminMain { color: #1f2937; }
