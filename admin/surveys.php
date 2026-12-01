@@ -52,7 +52,68 @@ if (isset($period_sql[$period_filter])) {
 } else {
     $period_filter = '';
 }
+
+$responses_filter = trim((string)($_GET['responses'] ?? ''));
+if ($responses_filter === 'with') {
+    $where[] = 'EXISTS (SELECT 1 FROM survey_responses sr WHERE sr.survey_id = s.id)';
+} elseif ($responses_filter === 'none') {
+    $where[] = 'NOT EXISTS (SELECT 1 FROM survey_responses sr WHERE sr.survey_id = s.id)';
+} else {
+    $responses_filter = '';
+}
+
+$access_filter = trim((string)($_GET['access'] ?? ''));
+if ($access_filter === 'login') {
+    $where[] = 's.require_venture_login = 1';
+} elseif ($access_filter === 'public') {
+    $where[] = '(s.require_venture_login = 0 OR s.require_venture_login IS NULL)';
+} else {
+    $access_filter = '';
+}
+
+$sort_options = [
+    'newest'    => ['Newest first', 's.created_at DESC, s.id DESC'],
+    'oldest'    => ['Oldest first', 's.created_at ASC, s.id ASC'],
+    'responses' => ['Most responses', 'responses_count DESC, s.created_at DESC'],
+    'title'     => ['Title A–Z', 's.title ASC'],
+];
+$sort = (string)($_GET['sort'] ?? '');
+if (!isset($sort_options[$sort])) {
+    $sort = 'newest';
+}
+
+$has_filters = $search !== '' || $status_filter !== '' || $period_filter !== ''
+    || $responses_filter !== '' || $access_filter !== '' || $sort !== 'newest';
 $where_sql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+/* Headline statistics (all surveys, ignoring filters) */
+$survey_stats = ['total' => 0, 'published' => 0, 'draft' => 0, 'closed' => 0, 'open_now' => 0];
+$stats_res = $conn->query("
+    SELECT COUNT(*) AS total,
+           SUM(status = 'published') AS published,
+           SUM(status = 'draft') AS draft,
+           SUM(status = 'closed') AS closed,
+           SUM(status = 'published'
+               AND (starts_at IS NULL OR starts_at <= NOW())
+               AND (ends_at IS NULL OR ends_at >= NOW())) AS open_now
+    FROM surveys
+");
+if ($stats_res) {
+    foreach ((array)$stats_res->fetch_assoc() as $k => $v) {
+        $survey_stats[$k] = (int)$v;
+    }
+}
+$response_stats = ['total' => 0, 'last30' => 0];
+$stats_res = $conn->query("
+    SELECT COUNT(*) AS total,
+           SUM(submitted_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS last30
+    FROM survey_responses
+");
+if ($stats_res) {
+    foreach ((array)$stats_res->fetch_assoc() as $k => $v) {
+        $response_stats[$k] = (int)$v;
+    }
+}
 
 $count_stmt = $conn->prepare('SELECT COUNT(*) AS total FROM surveys s' . $where_sql);
 if ($count_stmt) {
@@ -86,7 +147,7 @@ $surveys = $conn->prepare("
         FROM survey_responses GROUP BY survey_id
     ) r ON r.survey_id = s.id
     $where_sql
-    ORDER BY s.created_at DESC
+    ORDER BY {$sort_options[$sort][1]}
     LIMIT ? OFFSET ?
 ");
 if ($surveys) {
@@ -95,15 +156,21 @@ if ($surveys) {
     $surveys = $surveys->get_result();
 }
 
-function survey_page_url(int $page, string $search, string $status, string $period): string
+function survey_page_url(int $page, string $search, string $status, string $period, array $extra = []): string
 {
-    return '?' . http_build_query(array_filter([
+    return '?' . http_build_query(array_filter(array_merge([
         'q' => $search,
         'status' => $status,
         'period' => $period,
-        'page' => $page,
-    ], static fn($value) => $value !== '' && $value !== null));
+    ], $extra, [
+        'page' => $page > 1 ? $page : '',
+    ]), static fn($value) => $value !== '' && $value !== null));
 }
+$survey_extra_params = [
+    'responses' => $responses_filter,
+    'access'    => $access_filter,
+    'sort'      => $sort !== 'newest' ? $sort : '',
+];
 
 $site_name = function_exists('get_setting')
     ? get_setting($conn, 'site_name', 'EdTech Fellowship')
@@ -137,6 +204,13 @@ $site_name = function_exists('get_setting')
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .survey-stats { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .survey-stat-link { text-decoration: none; color: inherit; cursor: pointer; }
+  .survey-stat-link.is-active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(252,127,16,.15); }
+  .survey-stat-sub { font-size: .72rem; color: var(--text-muted); margin-top: 2px; }
+  .survey-filter-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%; }
+  .survey-filter-form .filter-search { flex: 1 1 240px; min-width: 0; }
+  .survey-filter-form select.form-control { width: auto; flex: 0 1 auto; }
 </style>
 </head>
 <body class="surveys-page">
@@ -176,8 +250,31 @@ $site_name = function_exists('get_setting')
       </button>
     </div>
 
+    <div class="stats-grid survey-stats">
+      <?php foreach ([
+          ['',          'orange', 'fa-poll',           $survey_stats['total'],     'Total surveys',   $survey_stats['open_now'] . ' open for responses now'],
+          ['published', 'green',  'fa-globe-africa',   $survey_stats['published'], 'Published',       'Live on the public site'],
+          ['draft',     'gray',   'fa-pencil-alt',     $survey_stats['draft'],     'Drafts',          'Not yet published'],
+          ['closed',    'red',    'fa-lock',           $survey_stats['closed'],    'Closed',          'No longer accepting answers'],
+          [null,        'blue',   'fa-inbox',          $response_stats['total'],   'Total responses', number_format($response_stats['last30']) . ' in the last 30 days'],
+      ] as [$filter_value, $color, $icon, $value, $label, $sub]):
+          $is_link = $filter_value !== null;
+          $is_active = $is_link && $filter_value !== '' && $status_filter === $filter_value;
+          $tag = $is_link ? 'a' : 'div';
+      ?>
+        <<?= $tag ?> class="stat-card<?= $is_link ? ' survey-stat-link' : '' ?><?= $is_active ? ' is-active' : '' ?>"<?= $is_link ? ' href="' . survey_h($filter_value === '' ? 'surveys' : 'surveys?status=' . $filter_value) . '" title="Show ' . survey_h(strtolower($label)) . '"' : '' ?>>
+          <div class="stat-icon <?= $color ?>"><i class="fa <?= $icon ?>" aria-hidden="true"></i></div>
+          <div>
+            <div class="stat-val"><?= number_format((int)$value) ?></div>
+            <div class="stat-label"><?= survey_h($label) ?></div>
+            <div class="survey-stat-sub"><?= survey_h($sub) ?></div>
+          </div>
+        </<?= $tag ?>>
+      <?php endforeach; ?>
+    </div>
+
     <div class="filter-bar">
-      <form method="get" action="surveys">
+      <form method="get" action="surveys" class="survey-filter-form">
         <input class="form-control filter-search" type="search" name="q" value="<?= survey_h($search) ?>" placeholder="Search survey title or description" aria-label="Search surveys">
         <select class="form-control" name="status" aria-label="Filter by status">
           <option value="">All statuses</option>
@@ -185,15 +282,30 @@ $site_name = function_exists('get_setting')
             <option value="<?= survey_h($value) ?>" <?= $status_filter === $value ? 'selected' : '' ?>><?= survey_h($label) ?></option>
           <?php endforeach; ?>
         </select>
-        <select class="form-control" name="period" aria-label="Filter by period">
-          <option value="">All time</option>
+        <select class="form-control" name="responses" aria-label="Filter by responses">
+          <option value="">Any responses</option>
+          <option value="with" <?= $responses_filter === 'with' ? 'selected' : '' ?>>Has responses</option>
+          <option value="none" <?= $responses_filter === 'none' ? 'selected' : '' ?>>No responses yet</option>
+        </select>
+        <select class="form-control" name="access" aria-label="Filter by access">
+          <option value="">Any access</option>
+          <option value="public" <?= $access_filter === 'public' ? 'selected' : '' ?>>Public link</option>
+          <option value="login" <?= $access_filter === 'login' ? 'selected' : '' ?>>Venture login required</option>
+        </select>
+        <select class="form-control" name="period" aria-label="Filter by created date">
+          <option value="">Created any time</option>
           <option value="7days" <?= $period_filter === '7days' ? 'selected' : '' ?>>Last 7 days</option>
           <option value="30days" <?= $period_filter === '30days' ? 'selected' : '' ?>>Last 30 days</option>
           <option value="90days" <?= $period_filter === '90days' ? 'selected' : '' ?>>Last 90 days</option>
           <option value="year" <?= $period_filter === 'year' ? 'selected' : '' ?>>This year</option>
         </select>
-        <button class="btn btn-secondary" type="submit"><i class="fa fa-search"></i> Apply</button>
-        <?php if ($search !== '' || $status_filter !== '' || $period_filter !== ''): ?>
+        <select class="form-control" name="sort" aria-label="Sort surveys">
+          <?php foreach ($sort_options as $value => [$label]): ?>
+            <option value="<?= survey_h($value) ?>" <?= $sort === $value ? 'selected' : '' ?>><?= survey_h($label) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <button class="btn btn-secondary" type="submit"><i class="fa fa-filter"></i> Apply</button>
+        <?php if ($has_filters): ?>
           <a class="btn btn-secondary" href="surveys"><i class="fa fa-times"></i> Clear</a>
         <?php endif; ?>
       </form>
@@ -304,9 +416,9 @@ $site_name = function_exists('get_setting')
               <td colspan="6">
                 <div class="survey-empty">
                   <div class="empty-icon"><i class="fa fa-poll"></i></div>
-                  <h3><?= $total_surveys > 0 ? 'No surveys match these filters' : 'No surveys yet' ?></h3>
-                  <p><?= $total_surveys > 0 ? 'Try adjusting your search or filters.' : 'Create your first baseline, needs assessment, follow-up, or exit survey.' ?></p>
-                  <?php if ($total_surveys === 0): ?>
+                  <h3><?= $survey_stats['total'] > 0 ? 'No surveys match these filters' : 'No surveys yet' ?></h3>
+                  <p><?= $survey_stats['total'] > 0 ? 'Try adjusting your search or filters.' : 'Create your first baseline, needs assessment, follow-up, or exit survey.' ?></p>
+                  <?php if ($survey_stats['total'] === 0): ?>
                     <button class="btn btn-primary" onclick="openSurveyModal()" type="button"><i class="fa fa-plus"></i> Create Survey</button>
                   <?php endif; ?>
                 </div>
@@ -323,11 +435,11 @@ $site_name = function_exists('get_setting')
       <div class="pagination-wrap">
         <div class="pagination-info">Showing <?= number_format(min($total_surveys, $offset + 1)) ?>–<?= number_format(min($total_surveys, $offset + ($surveys ? $surveys->num_rows : 0))) ?> of <?= number_format($total_surveys) ?> surveys</div>
         <nav class="pagination" aria-label="Survey pages">
-          <?php if ($page > 1): ?><a href="<?= survey_h(survey_page_url($page - 1, $search, $status_filter, $period_filter)) ?>" aria-label="Previous page"><i class="fa fa-chevron-left"></i></a><?php endif; ?>
+          <?php if ($page > 1): ?><a href="<?= survey_h(survey_page_url($page - 1, $search, $status_filter, $period_filter, $survey_extra_params)) ?>" aria-label="Previous page"><i class="fa fa-chevron-left"></i></a><?php endif; ?>
           <?php for ($page_number = max(1, $page - 2); $page_number <= min($total_pages, $page + 2); $page_number++): ?>
-            <?php if ($page_number === $page): ?><span class="current" aria-current="page"><?= $page_number ?></span><?php else: ?><a href="<?= survey_h(survey_page_url($page_number, $search, $status_filter, $period_filter)) ?>"><?= $page_number ?></a><?php endif; ?>
+            <?php if ($page_number === $page): ?><span class="current" aria-current="page"><?= $page_number ?></span><?php else: ?><a href="<?= survey_h(survey_page_url($page_number, $search, $status_filter, $period_filter, $survey_extra_params)) ?>"><?= $page_number ?></a><?php endif; ?>
           <?php endfor; ?>
-          <?php if ($page < $total_pages): ?><a href="<?= survey_h(survey_page_url($page + 1, $search, $status_filter, $period_filter)) ?>" aria-label="Next page"><i class="fa fa-chevron-right"></i></a><?php endif; ?>
+          <?php if ($page < $total_pages): ?><a href="<?= survey_h(survey_page_url($page + 1, $search, $status_filter, $period_filter, $survey_extra_params)) ?>" aria-label="Next page"><i class="fa fa-chevron-right"></i></a><?php endif; ?>
         </nav>
       </div>
     <?php endif; ?>

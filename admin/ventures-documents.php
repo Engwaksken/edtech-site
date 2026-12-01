@@ -345,7 +345,6 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-acc-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .vdl-acc-heading{font-size:.85rem;font-weight:600;color:var(--text-muted);margin:0}
 .vdl-acc-tools{display:flex;gap:6px}
-.vdl-acc-list{display:flex;flex-direction:column;gap:8px}
 .vdl-acc{border:1px solid var(--border);border-radius:10px;background:var(--white);transition:border-color .15s,box-shadow .15s}
 .vdl-acc:hover{border-color:#cbd5e1}
 .vdl-acc[open]{border-color:var(--teal);box-shadow:var(--shadow)}
@@ -366,8 +365,34 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-acc-body{padding:4px 14px 12px}
 .vdl-acc-empty{margin:12px 0 4px;font-size:.85rem;color:var(--text-muted)}
 .vdl-acc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
-.vdl-table-compact td{padding:8px 10px}
-.vdl-table-compact .vdl-name i{font-size:17px}
+.vdl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.vdl-card{border:1px solid var(--border);border-radius:12px;background:var(--white);box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s;min-width:0}
+.vdl-card:hover{border-color:#cbd5e1;box-shadow:var(--shadow)}
+.vdl-card[open]{border-color:var(--teal);box-shadow:var(--shadow)}
+.vdl-card-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:14px 16px;cursor:pointer;list-style:none;user-select:none;border-radius:12px}
+.vdl-card-head::-webkit-details-marker{display:none}
+.vdl-card-head:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.vdl-card[open] .vdl-card-head{border-bottom:1px solid var(--border);border-radius:12px 12px 0 0;background:#f8fafc}
+.vdl-card-icon{width:40px;height:40px;border-radius:10px;background:#fef7e0;color:#d4a017;display:flex;align-items:center;justify-content:center;font-size:18px}
+.vdl-card-title{display:flex;flex-direction:column;min-width:0}
+.vdl-card-title strong{font-size:.93rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vdl-card-chev{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--text-muted);background:#f1f5f9;transition:transform .2s ease}
+.vdl-card[open] .vdl-card-chev{transform:rotate(180deg)}
+.vdl-card-stats{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.76rem;color:var(--text-muted);padding-top:6px}
+.vdl-card-stats i{margin-right:3px;font-size:.7rem}
+.vdl-card-body{padding:6px 16px 14px}
+.vdl-files{list-style:none;margin:0;padding:0}
+.vdl-file{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f4}
+.vdl-file:last-child{border-bottom:none}
+.vdl-file-icon{font-size:18px;width:20px;text-align:center;margin-top:2px;flex:0 0 20px}
+.vdl-file-main{flex:1;min-width:0}
+.vdl-file-name{display:block;font-weight:600;font-size:.86rem;color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vdl-file-name:hover{color:var(--info);text-decoration:underline}
+.vdl-file-tags{display:flex;align-items:center;gap:6px;margin-top:5px}
+.vdl-file-actions{display:flex;flex-direction:column;gap:4px}
+.vdl-file-actions .btn{padding:4px 8px}
+@media (max-width:1400px){.vdl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.vdl-cards{grid-template-columns:1fr}}
 .vdl-acc-recent{margin-top:20px}
 .vdl-acc-recent .vdl-acc-body{padding-top:0}
 .vdl-acc-recent .vdl-recent li:last-child{border-bottom:none}
@@ -489,75 +514,64 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                     <button type="button" class="btn btn-secondary btn-sm" data-acc="collapse"><i class="fa fa-compress-alt" aria-hidden="true"></i> Collapse all</button>
                 </div>
             </div>
-            <div class="vdl-acc-list" id="vdlAccList">
+            <div class="vdl-cards" id="vdlAccList">
                 <?php foreach ($ventures as $vid => $v):
                     $v_files = $home_files[$vid] ?? [];
                     $v_total = count($v_files);
                     $v_new   = (int)($unseen[$vid] ?? 0);
                     $v_cc    = $home_comment_counts[$vid] ?? [];
                 ?>
-                <details class="vdl-acc" data-name="<?= h(mb_strtolower((string)$v['name'])) ?>">
-                    <summary>
-                        <i class="fa fa-chevron-right vdl-acc-chev" aria-hidden="true"></i>
-                        <i class="fa fa-folder vdl-acc-icon" aria-hidden="true"></i>
-                        <span class="vdl-acc-title">
-                            <strong><?= h($v['name']) ?></strong>
-                            <span class="vdl-sub"><?= !empty($v['cohort_name']) ? h($v['cohort_name']) . ' · ' : '' ?><?= !empty($v['last_upload']) ? 'Updated ' . h(vdl_date($v['last_upload'])) : 'No files yet' ?></span>
+                <details class="vdl-card" data-name="<?= h(mb_strtolower((string)$v['name'])) ?>">
+                    <summary class="vdl-card-head">
+                        <span class="vdl-card-icon" aria-hidden="true"><i class="fa fa-folder"></i></span>
+                        <span class="vdl-card-title">
+                            <strong title="<?= h($v['name']) ?>"><?= h($v['name']) ?></strong>
+                            <span class="vdl-sub"><?= !empty($v['cohort_name']) ? h($v['cohort_name']) : 'No cohort' ?></span>
                         </span>
-                        <span class="vdl-acc-meta">
-                            <?php if ($v_new > 0): ?><span class="vdl-new"><?= $v_new ?> new comment<?= $v_new === 1 ? '' : 's' ?></span><?php endif; ?>
-                            <span class="vdl-pill" title="Files"><i class="fa fa-file-alt" aria-hidden="true"></i> <?= (int)$v['doc_count'] ?><span class="vdl-skip"> files</span></span>
-                            <span class="vdl-pill vdl-col-hide" title="Comments"><i class="fa fa-comment" aria-hidden="true"></i> <?= (int)$v['comment_count'] ?><span class="vdl-skip"> comments</span></span>
+                        <i class="fa fa-chevron-down vdl-card-chev" aria-hidden="true"></i>
+                        <span class="vdl-card-stats">
+                            <span><i class="fa fa-file-alt" aria-hidden="true"></i> <?= (int)$v['doc_count'] ?> file<?= (int)$v['doc_count'] === 1 ? '' : 's' ?></span>
+                            <span><i class="fa fa-comment" aria-hidden="true"></i> <?= (int)$v['comment_count'] ?><span class="vdl-skip"> comments</span></span>
+                            <span><i class="fa fa-clock" aria-hidden="true"></i> <?= !empty($v['last_upload']) ? h(vdl_date($v['last_upload'])) : 'No files yet' ?></span>
+                            <?php if ($v_new > 0): ?><span class="vdl-new"><?= $v_new ?> new</span><?php endif; ?>
                         </span>
                     </summary>
-                    <div class="vdl-acc-body">
+                    <div class="vdl-card-body">
                         <?php if (!$v_files): ?>
-                            <p class="vdl-acc-empty"><i class="fa fa-folder-open" aria-hidden="true"></i> <?= h($v['name']) ?> has not submitted any files yet.</p>
+                            <p class="vdl-acc-empty"><i class="fa fa-folder-open" aria-hidden="true"></i> No files submitted yet.</p>
                         <?php else: ?>
-                        <div class="table-wrap">
-                        <table class="vdl-table vdl-table-compact">
-                            <caption class="vdl-skip">Files submitted by <?= h($v['name']) ?></caption>
-                            <thead><tr>
-                                <th scope="col">Name</th>
-                                <th scope="col" class="vdl-col-hide">Folder</th>
-                                <th scope="col" class="vdl-col-hide">Modified</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Comments</th>
-                                <th scope="col"><span class="vdl-skip">Actions</span></th>
-                            </tr></thead>
-                            <tbody>
+                        <ul class="vdl-files" aria-label="Files submitted by <?= h($v['name']) ?>">
                             <?php foreach (array_slice($v_files, 0, $home_file_limit) as $d):
                                 [$ic, $col, $label] = vdl_file_meta($d);
                                 $n = $v_cc[dc_doc_key($d)] ?? 0;
                                 $open_url = vdl_url(['venture' => $vid, 'folder' => (int)($d['folder_id'] ?? 0), 'doc' => (int)$d['id']]) . '#comments';
                             ?>
-                                <tr>
-                                    <td><div class="vdl-name"><i class="fa <?= h($ic) ?>" style="color:<?= h($col) ?>" aria-hidden="true"></i>
-                                        <div><a href="<?= h($open_url) ?>"><?= h($d['doc_name']) ?></a>
-                                        <div class="vdl-sub"><?= h($label) ?> · <?= h(vdl_bytes($d['file_size'] ?? 0)) ?><?= (int)($d['version_number'] ?? 1) > 1 ? ' · v' . (int)$d['version_number'] : '' ?></div></div></div></td>
-                                    <td class="vdl-col-hide"><?= !empty($d['folder_name']) ? '<i class="fa fa-folder" style="color:#d4a017" aria-hidden="true"></i> ' . h($d['folder_name']) : '<span class="vdl-sub">Top level</span>' ?></td>
-                                    <td class="vdl-col-hide"><?= h(vdl_date($d['uploaded_at'] ?? null)) ?></td>
-                                    <td><?= vdl_status($d) ?></td>
-                                    <td><a href="<?= h($open_url) ?>" class="dc-badge<?= $n > 0 ? ' has' : '' ?>" aria-label="<?= $n ?> comment<?= $n === 1 ? '' : 's' ?> on <?= h($d['doc_name']) ?>"><i class="fa fa-comment" aria-hidden="true"></i> <?= $n ?></a></td>
-                                    <td><div class="vdl-actions">
-                                        <a href="includes/process-ventures.php?action=view&amp;id=<?= (int)$d['id'] ?>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open <?= h($d['doc_name']) ?> in a new tab"><i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="vdl-skip">Open <?= h($d['doc_name']) ?></span></a>
-                                        <a href="includes/process-ventures.php?action=download&amp;id=<?= (int)$d['id'] ?>" class="btn btn-secondary btn-sm" title="Download <?= h($d['doc_name']) ?>"><i class="fa fa-download" aria-hidden="true"></i><span class="vdl-skip">Download <?= h($d['doc_name']) ?></span></a>
-                                    </div></td>
-                                </tr>
+                            <li class="vdl-file">
+                                <i class="fa <?= h($ic) ?> vdl-file-icon" style="color:<?= h($col) ?>" aria-hidden="true"></i>
+                                <div class="vdl-file-main">
+                                    <a href="<?= h($open_url) ?>" class="vdl-file-name" title="<?= h($d['doc_name']) ?>"><?= h($d['doc_name']) ?></a>
+                                    <div class="vdl-sub"><?= h($label) ?> · <?= h(vdl_bytes($d['file_size'] ?? 0)) ?> · <?= h(vdl_date($d['uploaded_at'] ?? null)) ?><?= !empty($d['folder_name']) ? ' · ' . h($d['folder_name']) : '' ?></div>
+                                    <div class="vdl-file-tags"><?= vdl_status($d) ?>
+                                        <a href="<?= h($open_url) ?>" class="dc-badge<?= $n > 0 ? ' has' : '' ?>" aria-label="<?= $n ?> comment<?= $n === 1 ? '' : 's' ?> on <?= h($d['doc_name']) ?>"><i class="fa fa-comment" aria-hidden="true"></i> <?= $n ?></a>
+                                    </div>
+                                </div>
+                                <div class="vdl-file-actions">
+                                    <a href="includes/process-ventures.php?action=view&amp;id=<?= (int)$d['id'] ?>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open in a new tab"><i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="vdl-skip">Open <?= h($d['doc_name']) ?></span></a>
+                                    <a href="includes/process-ventures.php?action=download&amp;id=<?= (int)$d['id'] ?>" class="btn btn-secondary btn-sm" title="Download"><i class="fa fa-download" aria-hidden="true"></i><span class="vdl-skip">Download <?= h($d['doc_name']) ?></span></a>
+                                </div>
+                            </li>
                             <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                        </div>
+                        </ul>
                         <?php endif; ?>
                         <div class="vdl-acc-foot">
-                            <?php if ($v_total > $home_file_limit): ?><span class="vdl-sub">Showing the <?= $home_file_limit ?> most recent of <?= $v_total ?> files</span><?php else: ?><span></span><?php endif; ?>
-                            <a href="<?= h(vdl_url(['venture' => $vid])) ?>" class="btn btn-secondary btn-sm"><i class="fa fa-folder-open" aria-hidden="true"></i> Open folder</a>
+                            <?php if ($v_total > $home_file_limit): ?><span class="vdl-sub"><?= $home_file_limit ?> of <?= $v_total ?> files</span><?php else: ?><span></span><?php endif; ?>
+                            <a href="<?= h(vdl_url(['venture' => $vid])) ?>" class="btn btn-primary btn-sm"><i class="fa fa-folder-open" aria-hidden="true"></i> Open folder</a>
                         </div>
                     </div>
                 </details>
                 <?php endforeach; ?>
-                <p class="vdl-sub" id="vdlAccNoMatch" hidden>No ventures match your filter.</p>
             </div>
+            <p class="vdl-sub" id="vdlAccNoMatch" hidden>No ventures match your filter.</p>
             <?php else: ?>
             <div class="empty-state"><i class="fa fa-folder-open" aria-hidden="true"></i><h3><?= $is_scoped ? 'No ventures are assigned to you yet' : 'No ventures yet' ?></h3><?php if ($is_scoped): ?><p>Ask the programme team to assign you to a venture or cohort.</p><?php endif; ?></div>
             <?php endif; ?>
