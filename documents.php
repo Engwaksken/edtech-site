@@ -194,6 +194,10 @@ $reports_count = count($session_reports_arr);
 require_once 'includes/doc-comments.php';
 dc_ensure_schema($conn);
 $doc_comment_counts = dc_counts($conn, $venture_id);
+// Comments from reviewers since the venture last opened this page, then mark them seen
+// (before layout.php renders the sidebar badge).
+$doc_comment_new = dc_unseen_by_doc($conn, 'venture', $venture_id, $venture_id);
+dc_mark_seen($conn, 'venture', $venture_id, $venture_id);
 $open_comments_id   = (int)($_GET['comments'] ?? 0);
 $doc_comment_author = [
     'type' => 'venture',
@@ -523,10 +527,10 @@ $has_docs    = !empty($docs_arr);
               data-doc-group="<?= h((string)$doc['doc_group']) ?>" data-category="<?= h((string)$doc['category']) ?>" data-doc-name="<?= h((string)$doc['doc_name']) ?>">
         <i class="fa fa-redo"></i>
       </button>
-      <?php $doc_comment_n = $doc_comment_counts[dc_doc_key($doc)] ?? 0; ?>
-      <button type="button" class="btn btn-outline btn-sm js-doc-comments dc-card-btn<?= $doc_comment_n > 0 ? ' has' : '' ?>"
-              title="Comments" aria-haspopup="dialog" data-doc-id="<?= (int)$doc['id'] ?>"
-              aria-label="<?= $doc_comment_n ?> comment<?= $doc_comment_n === 1 ? '' : 's' ?> on <?= h((string)$doc['doc_name']) ?>">
+      <?php $doc_comment_n = $doc_comment_counts[dc_doc_key($doc)] ?? 0; $doc_comment_new_n = $doc_comment_new[dc_doc_key($doc)] ?? 0; ?>
+      <button type="button" class="btn btn-outline btn-sm js-doc-comments dc-card-btn<?= $doc_comment_n > 0 ? ' has' : '' ?><?= $doc_comment_new_n > 0 ? ' is-new' : '' ?>"
+              title="<?= $doc_comment_new_n > 0 ? $doc_comment_new_n . ' new comment' . ($doc_comment_new_n === 1 ? '' : 's') : 'Comments' ?>" aria-haspopup="dialog" data-doc-id="<?= (int)$doc['id'] ?>"
+              aria-label="<?= $doc_comment_n ?> comment<?= $doc_comment_n === 1 ? '' : 's' ?><?= $doc_comment_new_n > 0 ? ', ' . $doc_comment_new_n . ' new,' : '' ?> on <?= h((string)$doc['doc_name']) ?>">
         <i class="fa fa-comment" aria-hidden="true"></i><?php if ($doc_comment_n > 0): ?><span class="dc-card-n"><?= $doc_comment_n ?></span><?php endif; ?>
       </button>
       <button type="button" class="btn btn-outline btn-sm js-view-file" title="View file"
@@ -731,6 +735,7 @@ $has_docs    = !empty($docs_arr);
 <style>
 .dc-card-btn{position:relative}
 .dc-card-btn.has{border-color:#1d4ed8;color:#1d4ed8}
+.dc-card-btn.is-new .dc-card-n{background:#dc2626;box-shadow:0 0 0 2px #fff}
 .dc-card-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1d4ed8;color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center}
 .dc-modal .vp-modal{max-width:640px;width:calc(100% - 24px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column}
 .dc-modal-body{padding:18px 20px;overflow:auto}

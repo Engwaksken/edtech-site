@@ -13,12 +13,13 @@ vdl_require_access($conn);
 ven_ensure_document_folders($conn);
 dc_ensure_schema($conn);
 
-$is_mentor   = ms_is_mentor();
+$is_scoped   = vdl_is_scoped();           // mentors: assigned ventures only
 $can_manage  = ms_can_manage();
 $author      = vdl_author();
-$my_ids      = $is_mentor ? vdl_my_venture_ids($conn) : [];
-$only_mine   = $is_mentor && ($_GET['mine'] ?? '') === '1';
+$admin_id    = (int)($_SESSION['admin_id'] ?? 0);
+$allowed_ids = vdl_allowed_venture_ids($conn);
 $search      = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 120));
+$unseen      = dc_unseen_by_venture($conn, $admin_id);
 
 /* ------------------------------------------------------------
    VENTURE LIBRARY (left navigation + home tiles)
@@ -35,7 +36,7 @@ $res = $conn->query("
 ");
 if ($res) {
     foreach ($res->fetch_all(MYSQLI_ASSOC) as $v) {
-        if ($only_mine && !in_array((int)$v['id'], $my_ids, true)) {
+        if (!vdl_can_view_venture($conn, (int)$v['id'])) {
             continue;
         }
         $ventures[(int)$v['id']] = $v;
@@ -47,6 +48,9 @@ if ($res) {
 ------------------------------------------------------------ */
 $venture_id = (int)($_GET['venture'] ?? 0);
 $venture = null;
+if ($venture_id > 0 && !vdl_can_view_venture($conn, $venture_id)) {
+    vdl_deny_venture();
+}
 if ($venture_id > 0) {
     $st = $conn->prepare('SELECT v.*, c.name AS cohort_name FROM ventures v LEFT JOIN cohorts c ON c.id = v.cohort_id WHERE v.id = ? LIMIT 1');
     $st->bind_param('i', $venture_id);
@@ -78,6 +82,7 @@ $breadcrumb = ($venture && $folder_id > 0) ? ven_folder_breadcrumb($conn, $ventu
 $folders = [];
 $files = [];
 $comment_counts = [];
+$new_counts = [];
 
 if ($venture) {
     $folder_sql = "
@@ -115,6 +120,10 @@ if ($venture) {
     $st->close();
 
     $comment_counts = dc_counts($conn, $venture_id);
+    // Highlight what is new since this reviewer last opened the venture, then mark it seen.
+    $new_counts = dc_unseen_by_doc($conn, 'admin', $admin_id, $venture_id);
+    dc_mark_seen($conn, 'admin', $admin_id, $venture_id);
+    unset($unseen[$venture_id]);
 }
 
 /* ------------------------------------------------------------
@@ -135,7 +144,7 @@ if ($search !== '') {
     $st->bind_param('sss', $like, $like, $like);
     $st->execute();
     foreach ($st->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
-        if ($only_mine && !in_array((int)$r['venture_id'], $my_ids, true)) {
+        if (!vdl_can_view_venture($conn, (int)$r['venture_id'])) {
             continue;
         }
         $search_results[] = $r;
@@ -165,18 +174,14 @@ if ($venture && $doc_param > 0) {
     }
 }
 
-$recent = (!$venture && $search === '') ? dc_recent($conn, 8) : [];
+$recent = (!$venture && $search === '') ? dc_recent($conn, 8, $allowed_ids) : [];
 
 /* ------------------------------------------------------------
    VIEW HELPERS
 ------------------------------------------------------------ */
 function vdl_url(array $params): string
 {
-    $base = [];
-    if (($_GET['mine'] ?? '') === '1') {
-        $base['mine'] = '1';
-    }
-    $params = array_filter(array_merge($base, $params), static fn($v) => $v !== null && $v !== '' && $v !== 0);
+    $params = array_filter($params, static fn($v) => $v !== null && $v !== '' && $v !== 0);
     return 'ventures-documents' . ($params ? '?' . http_build_query($params) : '');
 }
 
@@ -259,15 +264,15 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 .vdl-nav{position:sticky;top:calc(var(--topbar-h) + 12px);max-height:calc(100vh - var(--topbar-h) - 32px);display:flex;flex-direction:column}
 .vdl-nav-head{padding:14px 14px 10px;border-bottom:1px solid var(--border)}
 .vdl-nav-head h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:0 0 8px}
-.vdl-scope{display:flex;gap:4px;margin-top:8px}
-.vdl-scope a{flex:1;text-align:center;font-size:.78rem;font-weight:600;padding:5px 6px;border-radius:6px;border:1px solid var(--border);color:var(--text);text-decoration:none}
-.vdl-scope a[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 .vdl-nav ul{list-style:none;margin:0;padding:6px;overflow:auto}
 .vdl-nav li a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--text);text-decoration:none;font-size:.88rem}
 .vdl-nav li a:hover{background:var(--light)}
 .vdl-nav li a:focus-visible,.vdl-table a:focus-visible,.vdl-tile:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .vdl-nav li a[aria-current="page"]{background:var(--teal-light);color:#1f5a4e;font-weight:700}
 .vdl-nav .vdl-n{margin-left:auto;font-size:.75rem;color:var(--text-muted)}
+.vdl-new{display:inline-block;padding:1px 7px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:.7rem;font-weight:700;white-space:nowrap}
+.vdl-nav .vdl-new{margin-left:auto}
+.vdl-nav .vdl-new+.vdl-n{margin-left:6px}
 .vdl-nav .fa-folder{color:#d4a017}
 .vdl-commandbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .vdl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:1.05rem;font-weight:600;margin:0;padding:0;list-style:none}
@@ -343,7 +348,7 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
 <div class="page-header">
     <div>
         <h1 class="page-title">Ventures Documents</h1>
-        <p class="page-subtitle">Every venture's submitted files in one library. Open a file to read it and leave feedback. All mentors and the venture team see the same comment thread.</p>
+        <p class="page-subtitle"><?= $is_scoped ? 'Submitted files of the ventures assigned to you.' : "Every venture's submitted files in one library." ?> Open a file to read it and leave feedback. All reviewers and the venture team see the same comment thread, and everyone involved gets an email when a new comment is posted.</p>
     </div>
 </div>
 
@@ -355,11 +360,8 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
             <h2>Venture folders</h2>
             <label for="vdlFilter" class="vdl-skip">Filter ventures</label>
             <input type="search" id="vdlFilter" class="form-control vdl-nav-filter" placeholder="Filter ventures…" autocomplete="off">
-            <?php if ($is_mentor): ?>
-            <div class="vdl-scope" role="group" aria-label="Which ventures to show">
-                <a href="<?= h('ventures-documents' . ($venture_id ? '?venture=' . $venture_id : '')) ?>" aria-current="<?= $only_mine ? 'false' : 'true' ?>">All ventures</a>
-                <a href="<?= h('ventures-documents?mine=1' . ($venture_id ? '&venture=' . $venture_id : '')) ?>" aria-current="<?= $only_mine ? 'true' : 'false' ?>">My ventures</a>
-            </div>
+            <?php if ($is_scoped): ?>
+            <p class="vdl-sub" style="margin:8px 0 0">Showing the ventures assigned to you.</p>
             <?php endif; ?>
         </div>
         <ul id="vdlVentureList">
@@ -369,6 +371,7 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                 <a href="<?= h(vdl_url(['venture' => (int)$v['id']])) ?>"<?= (int)$v['id'] === $venture_id ? ' aria-current="page"' : '' ?>>
                     <i class="fa fa-folder" aria-hidden="true"></i>
                     <span><?= h($v['name']) ?></span>
+                    <?php if (!empty($unseen[(int)$v['id']])): ?><span class="vdl-new" aria-label="<?= (int)$unseen[(int)$v['id']] ?> new comments"><?= (int)$unseen[(int)$v['id']] ?> new</span><?php endif; ?>
                     <span class="vdl-n" aria-label="<?= (int)$v['doc_count'] ?> files"><?= (int)$v['doc_count'] ?></span>
                 </a>
             </li>
@@ -392,7 +395,6 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                 <?php endif; ?>
             </ol>
             <form class="vdl-search" method="GET" action="ventures-documents" role="search">
-                <?php if ($only_mine): ?><input type="hidden" name="mine" value="1"><?php endif; ?>
                 <label for="vdlSearch" class="vdl-skip">Search all files</label>
                 <input type="search" id="vdlSearch" name="q" class="form-control" value="<?= h($search) ?>" placeholder="Search all files">
                 <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-search" aria-hidden="true"></i><span class="vdl-skip">Search</span></button>
@@ -435,12 +437,12 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                     <strong><?= h($v['name']) ?></strong>
                     <span><?= (int)$v['doc_count'] ?> file<?= (int)$v['doc_count'] === 1 ? '' : 's' ?> · <?= (int)$v['comment_count'] ?> comment<?= (int)$v['comment_count'] === 1 ? '' : 's' ?></span>
                     <span><?= !empty($v['last_upload']) ? 'Updated ' . h(vdl_date($v['last_upload'])) : 'No files yet' ?><?= !empty($v['cohort_name']) ? ' · ' . h($v['cohort_name']) : '' ?></span>
-                    <?php if ($is_mentor && in_array((int)$v['id'], $my_ids, true)): ?><span class="vdl-mine">Assigned to you</span><?php endif; ?>
+                    <?php if (!empty($unseen[(int)$v['id']])): ?><span class="vdl-mine"><?= (int)$unseen[(int)$v['id']] ?> new comment<?= (int)$unseen[(int)$v['id']] === 1 ? '' : 's' ?></span><?php endif; ?>
                 </a>
                 <?php endforeach; ?>
             </div>
             <?php else: ?>
-            <div class="empty-state"><i class="fa fa-folder-open" aria-hidden="true"></i><h3><?= $only_mine ? 'No ventures are assigned to you yet' : 'No ventures yet' ?></h3></div>
+            <div class="empty-state"><i class="fa fa-folder-open" aria-hidden="true"></i><h3><?= $is_scoped ? 'No ventures are assigned to you yet' : 'No ventures yet' ?></h3><?php if ($is_scoped): ?><p>Ask the programme team to assign you to a venture or cohort.</p><?php endif; ?></div>
             <?php endif; ?>
 
             <?php if ($recent): ?>
@@ -489,6 +491,7 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                 <?php foreach ($files as $d):
                     [$ic, $col, $label] = vdl_file_meta($d);
                     $n = $comment_counts[dc_doc_key($d)] ?? 0;
+                    $n_new = $new_counts[dc_doc_key($d)] ?? 0;
                     $is_sel = $selected && (int)$selected['id'] === (int)$d['id'];
                     $open_url = vdl_url(['venture' => $venture_id, 'folder' => $folder_id, 'doc' => (int)$d['id']]) . '#comments';
                 ?>
@@ -500,7 +503,7 @@ $page_title = $venture ? $venture['name'] : 'Ventures Documents';
                         <td class="vdl-col-hide"><?= h(($d['uploaded_by_name'] ?? '') !== '' ? $d['uploaded_by_name'] : $venture['name']) ?></td>
                         <td class="vdl-col-hide"><?= h(vdl_bytes($d['file_size'] ?? 0)) ?></td>
                         <td><?= vdl_status($d) ?></td>
-                        <td><a href="<?= h($open_url) ?>" class="dc-badge<?= $n > 0 ? ' has' : '' ?>" aria-label="<?= $n ?> comment<?= $n === 1 ? '' : 's' ?> on <?= h($d['doc_name']) ?>"><i class="fa fa-comment" aria-hidden="true"></i> <?= $n ?></a></td>
+                        <td><a href="<?= h($open_url) ?>" class="dc-badge<?= $n > 0 ? ' has' : '' ?>" aria-label="<?= $n ?> comment<?= $n === 1 ? '' : 's' ?> on <?= h($d['doc_name']) ?>"><i class="fa fa-comment" aria-hidden="true"></i> <?= $n ?></a><?php if ($n_new > 0): ?> <span class="vdl-new"><?= $n_new ?> new</span><?php endif; ?></td>
                         <td><div class="vdl-actions">
                             <a href="includes/process-ventures.php?action=view&amp;id=<?= (int)$d['id'] ?>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Open <?= h($d['doc_name']) ?> in a new tab"><i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="vdl-skip">Open <?= h($d['doc_name']) ?></span></a>
                             <a href="includes/process-ventures.php?action=download&amp;id=<?= (int)$d['id'] ?>" class="btn btn-secondary btn-sm" title="Download <?= h($d['doc_name']) ?>"><i class="fa fa-download" aria-hidden="true"></i><span class="vdl-skip">Download <?= h($d['doc_name']) ?></span></a>

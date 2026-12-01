@@ -24,7 +24,7 @@ $document_id = (int)($_POST['document_id'] ?? 0);
 $folder_id = (int)($_POST['folder'] ?? 0);
 $doc = $_SERVER['REQUEST_METHOD'] === 'POST' ? dc_find_document($conn, $document_id, $venture_id) : null;
 
-$back = static function (string $msg, string $type) use ($doc, $folder_id): void {
+$back = static function (string $msg, string $type, ?callable $after = null) use ($doc, $folder_id): void {
     $_SESSION['vp_flash_msg'] = $msg;
     $_SESSION['vp_flash_type'] = $type;
     $qs = ['tab' => 'vault'];
@@ -35,6 +35,11 @@ $back = static function (string $msg, string $type) use ($doc, $folder_id): void
         $qs['comments'] = (int)$doc['id'];
     }
     header('Location: ../documents?' . http_build_query($qs));
+    if ($after) {
+        dc_finish_response();
+        ignore_user_abort(true);
+        $after();
+    }
     exit;
 };
 
@@ -50,8 +55,14 @@ $author = [
 $action = (string)($_POST['action'] ?? '');
 
 if ($action === 'add_doc_comment') {
-    $err = dc_add($conn, $doc, (int)($_POST['parent_id'] ?? 0), $author, (string)($_POST['body'] ?? ''));
-    $back($err === '' ? 'Comment posted.' : $err, $err === '' ? 'success' : 'error');
+    $parent = (int)($_POST['parent_id'] ?? 0);
+    $body = (string)($_POST['body'] ?? '');
+    $err = dc_add($conn, $doc, $parent, $author, $body);
+    if ($err !== '') {
+        $back($err, 'error');
+    }
+    $back('Comment posted.', 'success',
+        static fn() => dc_notify($conn, $doc, $author, $body, $parent > 0));
 }
 
 if ($action === 'delete_doc_comment') {

@@ -48,6 +48,279 @@ function dc_ensure_schema(mysqli $conn): void
             KEY idx_created (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+
+    // When each reader last looked at a venture's comments (drives "new" badges).
+    $conn->query("
+        CREATE TABLE IF NOT EXISTS venture_document_comment_seen (
+            viewer_type  ENUM('admin','venture') NOT NULL,
+            viewer_id    INT UNSIGNED NOT NULL,
+            venture_id   INT UNSIGNED NOT NULL,
+            seen_at      DATETIME NOT NULL,
+            PRIMARY KEY (viewer_type, viewer_id, venture_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+}
+
+/* ------------------------------------------------------------
+   "NEW COMMENT" TRACKING
+   Viewer = ('admin', admin_users.id) for mentors/staff,
+            ('venture', ventures.id) for the venture team.
+   A viewer's own comments never count as new.
+------------------------------------------------------------ */
+
+/** SQL condition (on alias c) excluding the viewer's own comments. */
+function dc_not_own_sql(string $viewer_type): string
+{
+    return $viewer_type === 'venture'
+        ? "c.author_type <> 'venture'"
+        : "NOT (c.author_type IN ('mentor','staff') AND c.author_id = ?)";
+}
+
+/** New comment counts per venture for an admin viewer: [venture_id => n]. */
+function dc_unseen_by_venture(mysqli $conn, int $admin_id): array
+{
+    $stmt = $conn->prepare("
+        SELECT c.venture_id, COUNT(*) AS n
+        FROM venture_document_comments c
+        LEFT JOIN venture_document_comment_seen s
+               ON s.viewer_type = 'admin' AND s.viewer_id = ? AND s.venture_id = c.venture_id
+        WHERE (s.seen_at IS NULL OR c.created_at > s.seen_at)
+          AND " . dc_not_own_sql('admin') . "
+        GROUP BY c.venture_id
+    ");
+    $stmt->bind_param('ii', $admin_id, $admin_id);
+    $stmt->execute();
+    $out = [];
+    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+        $out[(int)$r['venture_id']] = (int)$r['n'];
+    }
+    $stmt->close();
+    return $out;
+}
+
+/** New comment counts per doc_key within one venture for a viewer: [doc_key => n]. */
+function dc_unseen_by_doc(mysqli $conn, string $viewer_type, int $viewer_id, int $venture_id): array
+{
+    $sql = "
+        SELECT c.doc_key, COUNT(*) AS n
+        FROM venture_document_comments c
+        LEFT JOIN venture_document_comment_seen s
+               ON s.viewer_type = ? AND s.viewer_id = ? AND s.venture_id = c.venture_id
+        WHERE c.venture_id = ?
+          AND (s.seen_at IS NULL OR c.created_at > s.seen_at)
+          AND " . dc_not_own_sql($viewer_type) . "
+        GROUP BY c.doc_key
+    ";
+    $stmt = $conn->prepare($sql);
+    if ($viewer_type === 'venture') {
+        $stmt->bind_param('sii', $viewer_type, $viewer_id, $venture_id);
+    } else {
+        $stmt->bind_param('siii', $viewer_type, $viewer_id, $venture_id, $viewer_id);
+    }
+    $stmt->execute();
+    $out = [];
+    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+        $out[(string)$r['doc_key']] = (int)$r['n'];
+    }
+    $stmt->close();
+    return $out;
+}
+
+function dc_mark_seen(mysqli $conn, string $viewer_type, int $viewer_id, int $venture_id): void
+{
+    if ($viewer_id <= 0 || $venture_id <= 0) {
+        return;
+    }
+    $stmt = $conn->prepare('
+        INSERT INTO venture_document_comment_seen (viewer_type, viewer_id, venture_id, seen_at)
+        VALUES (?, ?, ?, NOW())
+        ON DUPLICATE KEY UPDATE seen_at = NOW()
+    ');
+    $stmt->bind_param('sii', $viewer_type, $viewer_id, $venture_id);
+    $stmt->execute();
+    $stmt->close();
+}
+
+/* ------------------------------------------------------------
+   MENTOR ↔ VENTURE ASSIGNMENTS
+   A mentor is assigned to a venture directly, or to the venture's
+   whole cohort (mentor_assignments.venture_id IS NULL).
+------------------------------------------------------------ */
+
+/** Venture ids assigned to a mentor record. */
+function dc_mentor_venture_ids(mysqli $conn, int $mentor_id): array
+{
+    if ($mentor_id <= 0) {
+        return [];
+    }
+    $stmt = $conn->prepare('
+        SELECT DISTINCT v.id
+        FROM mentor_assignments ma
+        JOIN ventures v ON (ma.venture_id IS NOT NULL AND v.id = ma.venture_id)
+                        OR (ma.venture_id IS NULL AND v.cohort_id = ma.cohort_id)
+        WHERE ma.mentor_id = ?
+    ');
+    if (!$stmt) {
+        return [];
+    }
+    $stmt->bind_param('i', $mentor_id);
+    $stmt->execute();
+    $ids = array_map('intval', array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'id'));
+    $stmt->close();
+    return $ids;
+}
+
+/** Active mentors assigned to a venture: [['email' => ..., 'full_name' => ...], ...] */
+function dc_venture_mentors(mysqli $conn, int $venture_id): array
+{
+    $stmt = $conn->prepare("
+        SELECT DISTINCT m.email, m.full_name
+        FROM mentor_assignments ma
+        JOIN ventures v ON v.id = ?
+        JOIN mentors m ON m.id = ma.mentor_id
+        WHERE ((ma.venture_id IS NOT NULL AND ma.venture_id = v.id)
+            OR (ma.venture_id IS NULL AND ma.cohort_id = v.cohort_id))
+          AND m.status = 'active'
+    ");
+    if (!$stmt) {
+        return [];
+    }
+    $stmt->bind_param('i', $venture_id);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+    return $rows;
+}
+
+/* ------------------------------------------------------------
+   EMAIL NOTIFICATIONS
+------------------------------------------------------------ */
+
+/**
+ * Work out who to email about a new comment:
+ *  - the venture (ventures.email), unless the venture wrote it;
+ *  - every mentor assigned to the venture;
+ *  - mentors / staff who already took part in this file's thread.
+ * The author is never emailed about their own comment.
+ * Returns [email => ['name' => ..., 'audience' => 'venture'|'reviewer']].
+ */
+function dc_notification_recipients(mysqli $conn, array $doc, array $author, string $author_email = ''): array
+{
+    $venture_id = (int)$doc['venture_id'];
+    $out = [];
+    $add = static function (string $email, string $name, string $audience) use (&$out): void {
+        $email = strtolower(trim($email));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && !isset($out[$email])) {
+            $out[$email] = ['name' => $name, 'audience' => $audience];
+        }
+    };
+
+    $st = $conn->prepare('SELECT name, email FROM ventures WHERE id = ? LIMIT 1');
+    $st->bind_param('i', $venture_id);
+    $st->execute();
+    $venture = $st->get_result()->fetch_assoc() ?: [];
+    $st->close();
+
+    if (($author['type'] ?? '') !== 'venture') {
+        $add((string)($venture['email'] ?? ''), (string)($venture['name'] ?? ''), 'venture');
+    }
+
+    foreach (dc_venture_mentors($conn, $venture_id) as $m) {
+        $add((string)$m['email'], (string)$m['full_name'], 'reviewer');
+    }
+
+    // Reviewers already in this file's thread.
+    $key = dc_doc_key($doc);
+    $st = $conn->prepare("
+        SELECT DISTINCT u.email, u.full_name
+        FROM venture_document_comments c
+        JOIN admin_users u ON u.id = c.author_id
+        WHERE c.venture_id = ? AND c.doc_key = ? AND c.author_type IN ('mentor','staff')
+    ");
+    if ($st) {
+        $st->bind_param('is', $venture_id, $key);
+        $st->execute();
+        foreach ($st->get_result()->fetch_all(MYSQLI_ASSOC) as $u) {
+            $add((string)$u['email'], (string)$u['full_name'], 'reviewer');
+        }
+        $st->close();
+    }
+
+    unset($out[strtolower(trim($author_email))]);
+    if (($author['type'] ?? '') === 'venture') {
+        unset($out[strtolower(trim((string)($venture['email'] ?? '')))]);
+    }
+    return $out;
+}
+
+/** Email everyone involved about a new comment. Failures are logged, never shown. */
+function dc_notify(mysqli $conn, array $doc, array $author, string $body, bool $is_reply, string $author_email = ''): void
+{
+    try {
+        $recipients = dc_notification_recipients($conn, $doc, $author, $author_email);
+        if (!$recipients) {
+            return;
+        }
+        if (!function_exists('sendEmail')) {
+            require_once __DIR__ . '/mail-function.php';
+        }
+        if (!function_exists('sendEmail')) {
+            return;
+        }
+
+        $st = $conn->prepare('SELECT name FROM ventures WHERE id = ? LIMIT 1');
+        $vid = (int)$doc['venture_id'];
+        $st->bind_param('i', $vid);
+        $st->execute();
+        $ventureName = (string)($st->get_result()->fetch_assoc()['name'] ?? 'the venture');
+        $st->close();
+
+        $site = defined('SITE_URL') ? rtrim((string)SITE_URL, '/') : '';
+        $docName = (string)($doc['doc_name'] ?? 'a file');
+        $who = (string)($author['name'] ?? 'Someone') . ' (' . dc_role_label((string)($author['type'] ?? '')) . ')';
+        $verb = $is_reply ? 'replied to a comment on' : 'commented on';
+        $excerpt = mb_strimwidth(trim($body), 0, 600, '…');
+
+        $links = [
+            'venture'  => $site . '/documents?tab=vault' . (!empty($doc['folder_id']) ? '&folder=' . (int)$doc['folder_id'] : '') . '&comments=' . (int)$doc['id'],
+            'reviewer' => $site . '/admin/ventures-documents?venture=' . $vid . (!empty($doc['folder_id']) ? '&folder=' . (int)$doc['folder_id'] : '') . '&doc=' . (int)$doc['id'] . '#comments',
+        ];
+
+        $subject = 'New comment on ' . $docName . ' (' . $ventureName . ')';
+
+        foreach ($recipients as $email => $info) {
+            $link = $links[$info['audience']];
+            $hello = $info['name'] !== '' ? $info['name'] : 'there';
+            $content = '<h3>New comment on ' . dc_h($docName) . '</h3>'
+                . '<p>Hello ' . dc_h($hello) . ',</p>'
+                . '<p><strong>' . dc_h($who) . '</strong> ' . $verb . ' <strong>' . dc_h($docName) . '</strong>'
+                . ($info['audience'] === 'reviewer' ? ' in ' . dc_h($ventureName) . '’s documents' : '') . ':</p>'
+                . '<div class="info-box"><p>' . nl2br(dc_h($excerpt)) . '</p></div>'
+                . '<p><a href="' . dc_h($link) . '">Open the file and reply</a></p>';
+            $html = function_exists('email_wrapper') ? email_wrapper($content) : $content;
+            $alt = "Hello {$hello},\n\n{$who} {$verb} \"{$docName}\" ({$ventureName}):\n\n{$excerpt}\n\nOpen the file and reply: {$link}\n";
+            $result = sendEmail($email, $subject, $html, $alt);
+            if ($result !== true) {
+                error_log('Document comment email to ' . $email . ' failed: ' . (is_string($result) ? $result : 'unknown error'));
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('Document comment notification failed: ' . $e->getMessage());
+    }
+}
+
+/** Finish the HTTP response (redirect) first, so sending email never slows the user down. */
+function dc_finish_response(): void
+{
+    // Release the session lock so the redirected page (and its flash message) loads immediately.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    }
 }
 
 /** Thread key for a document row: its version group, or its own id for legacy rows. */
@@ -219,15 +492,22 @@ function dc_delete(mysqli $conn, int $comment_id, int $venture_id, array $author
     return $ok ? '' : 'The comment could not be deleted.';
 }
 
-/** Recent comments across all ventures (for the library home page). */
-function dc_recent(mysqli $conn, int $limit = 8): array
+/** Recent comments across ventures (optionally limited to $venture_ids) for the library home page. */
+function dc_recent(mysqli $conn, int $limit = 8, ?array $venture_ids = null): array
 {
     $limit = max(1, min(50, $limit));
+    if ($venture_ids !== null && !$venture_ids) {
+        return [];
+    }
+    $where = $venture_ids !== null
+        ? 'WHERE c.venture_id IN (' . implode(',', array_map('intval', $venture_ids)) . ')'
+        : '';
     $res = $conn->query("
         SELECT c.*, v.name AS venture_name, d.doc_name, d.folder_id
         FROM venture_document_comments c
         JOIN ventures v ON v.id = c.venture_id
         LEFT JOIN venture_documents d ON d.id = c.document_id
+        {$where}
         ORDER BY c.created_at DESC, c.id DESC
         LIMIT {$limit}
     ");
