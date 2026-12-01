@@ -389,6 +389,10 @@ function doc_status_badge(array $doc): string
             <i class="fa fa-arrow-left"></i> Back to Ventures
         </a>
 
+        <a href="ventures-documents?venture=<?= (int)$venture_id ?><?= $current_folder_id > 0 ? '&amp;folder=' . (int)$current_folder_id : '' ?>" class="btn btn-secondary">
+            <i class="fa fa-comments"></i> Comments
+        </a>
+
         <button class="btn btn-secondary" type="button" onclick="openNewFolderModal()">
             <i class="fa fa-folder-plus"></i> New Folder
         </button>

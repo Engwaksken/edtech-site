@@ -190,6 +190,17 @@ $vc_stmt->close();
 
 $reports_count = count($session_reports_arr);
 
+// Mentor / programme-team comments on this venture's files (shared thread per file).
+require_once 'includes/doc-comments.php';
+dc_ensure_schema($conn);
+$doc_comment_counts = dc_counts($conn, $venture_id);
+$open_comments_id   = (int)($_GET['comments'] ?? 0);
+$doc_comment_author = [
+    'type' => 'venture',
+    'id'   => $venture_id,
+    'name' => trim((string)($_SESSION['venture_name'] ?? '')) ?: 'Venture team',
+];
+
 include 'layout.php';
 ?>
 
@@ -512,6 +523,12 @@ $has_docs    = !empty($docs_arr);
               data-doc-group="<?= h((string)$doc['doc_group']) ?>" data-category="<?= h((string)$doc['category']) ?>" data-doc-name="<?= h((string)$doc['doc_name']) ?>">
         <i class="fa fa-redo"></i>
       </button>
+      <?php $doc_comment_n = $doc_comment_counts[dc_doc_key($doc)] ?? 0; ?>
+      <button type="button" class="btn btn-outline btn-sm js-doc-comments dc-card-btn<?= $doc_comment_n > 0 ? ' has' : '' ?>"
+              title="Comments" aria-haspopup="dialog" data-doc-id="<?= (int)$doc['id'] ?>"
+              aria-label="<?= $doc_comment_n ?> comment<?= $doc_comment_n === 1 ? '' : 's' ?> on <?= h((string)$doc['doc_name']) ?>">
+        <i class="fa fa-comment" aria-hidden="true"></i><?php if ($doc_comment_n > 0): ?><span class="dc-card-n"><?= $doc_comment_n ?></span><?php endif; ?>
+      </button>
       <button type="button" class="btn btn-outline btn-sm js-view-file" title="View file"
               data-doc-id="<?= (int)$doc['id'] ?>" data-doc-name="<?= h((string)$doc['doc_name']) ?>" data-file-name="<?= h((string)$storedFileName) ?>">
         <i class="fa fa-eye"></i>
@@ -707,6 +724,87 @@ $has_docs    = !empty($docs_arr);
   <div class="file-viewer-body" id="fileViewerBody"></div>
 </div>
 </div>
+
+<!-- ══════════ FILE COMMENTS MODAL ══════════ -->
+<?php if (!empty($docs_arr)): ?>
+<?php dc_styles(); ?>
+<style>
+.dc-card-btn{position:relative}
+.dc-card-btn.has{border-color:#1d4ed8;color:#1d4ed8}
+.dc-card-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1d4ed8;color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center}
+.dc-modal .vp-modal{max-width:640px;width:calc(100% - 24px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column}
+.dc-modal-body{padding:18px 20px;overflow:auto}
+.dc-modal-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+</style>
+<div class="vp-modal-overlay dc-modal" id="docCommentsModal" aria-hidden="true">
+<div class="vp-modal" role="dialog" aria-modal="true" aria-labelledby="docCommentsTitle">
+  <div class="vp-modal-header">
+    <div class="vp-modal-title" id="docCommentsTitle">Comments</div>
+    <button type="button" class="vp-modal-close" id="docCommentsClose" aria-label="Close comments">&times;</button>
+  </div>
+  <div class="dc-modal-body">
+    <p class="dc-modal-sub">Feedback from your mentors and the programme team. Everyone who reviews this file sees the same comments, and you can reply to any of them.</p>
+    <?php foreach ($docs_arr as $doc): ?>
+    <div class="dc-panel" id="dcPanel<?= (int)$doc['id'] ?>" data-doc-name="<?= h((string)$doc['doc_name']) ?>" hidden>
+      <?php dc_render_thread(dc_thread($conn, $venture_id, dc_doc_key($doc)), [
+          'action'          => 'includes/process-doc-comments.php',
+          'hidden'          => $current_folder_id > 0 ? ['folder' => $current_folder_id] : [],
+          'author'          => $doc_comment_author,
+          'can_moderate'    => false,
+          'doc_id'          => (int)$doc['id'],
+          'current_version' => (int)($doc['version_number'] ?? 1),
+      ]); ?>
+    </div>
+    <?php endforeach; ?>
+  </div>
+</div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('docCommentsModal');
+  if (!modal) return;
+  var title = document.getElementById('docCommentsTitle');
+  var lastTrigger = null;
+
+  function open(docId, trigger) {
+    var panel = document.getElementById('dcPanel' + docId);
+    if (!panel) return;
+    modal.querySelectorAll('.dc-panel').forEach(function (p) { p.hidden = p !== panel; });
+    title.textContent = 'Comments — ' + (panel.dataset.docName || 'File');
+    lastTrigger = trigger || null;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    var box = panel.querySelector('textarea');
+    if (box) setTimeout(function () { box.focus(); }, 50);
+  }
+  function close() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (lastTrigger) lastTrigger.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.js-doc-comments');
+    if (btn) { e.preventDefault(); e.stopPropagation(); open(btn.dataset.docId, btn); return; }
+    if (e.target === modal) close();
+  });
+  document.getElementById('docCommentsClose').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) close();
+  });
+
+  var initial = <?= (int)$open_comments_id ?>;
+  if (initial > 0) {
+    open(initial, document.querySelector('.js-doc-comments[data-doc-id="' + initial + '"]'));
+    if (window.history && history.replaceState) {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('comments');
+      history.replaceState(null, '', url.toString());
+    }
+  }
+})();
+</script>
+<?php endif; ?>
 
 <!-- ══════════ NEW FOLDER MODAL ══════════ -->
 <div class="vp-modal-overlay" id="newFolderModal">
