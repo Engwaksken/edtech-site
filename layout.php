@@ -136,6 +136,19 @@ if ($tbl_check && $tbl_check->num_rows > 0) {
 }
 
 
+// New mentor / programme-team comments on the venture's documents.
+$doc_comments_new = 0;
+try {
+    $tbl_dc = $conn->query("SHOW TABLES LIKE 'venture_document_comments'");
+    if ($tbl_dc && $tbl_dc->num_rows > 0) {
+        require_once __DIR__ . '/includes/doc-comments.php';
+        dc_ensure_schema($conn);
+        $doc_comments_new = array_sum(dc_unseen_by_doc($conn, 'venture', $venture_id, $venture_id));
+    }
+} catch (Throwable $e) {
+    error_log('Document comment badge failed: ' . $e->getMessage());
+}
+
 $session_pending = 0;
 
 $tbl_ms = $conn->query("SHOW TABLES LIKE 'mentor_sessions'");
@@ -257,7 +270,7 @@ $nav_sections = [
         ['profile', 'fa-rocket', 'Venture Profile', 0],
         ['team', 'fa-users', 'Team', 0],
         ['meal-data', 'fa-clipboard-list', 'M&E Reports', 0],
-        ['documents', 'fa-folder-open', 'Documents', 0],
+        ['documents', 'fa-folder-open', 'Documents', $doc_comments_new],
         ['tranches', 'fa-file', 'Tranches', 0],
     ],
 

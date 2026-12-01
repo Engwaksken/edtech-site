@@ -101,26 +101,38 @@ function vdl_register_page(mysqli $conn): void
     }
 }
 
-/** Venture ids assigned to the current mentor (directly or through a cohort-wide assignment). */
-function vdl_my_venture_ids(mysqli $conn): array
+/**
+ * Mentors only see ventures assigned to them (directly or through their cohort).
+ * Programme managers and other permitted staff see every venture.
+ */
+function vdl_is_scoped(): bool
 {
-    $mentorId = ms_mentor_record_id($conn);
-    if ($mentorId <= 0) {
-        return [];
+    return ms_is_mentor() && !ms_can_manage();
+}
+
+/** Venture ids the current mentor may open, or null when not limited. */
+function vdl_allowed_venture_ids(mysqli $conn): ?array
+{
+    static $cache = null;
+    if (!vdl_is_scoped()) {
+        return null;
     }
-    $stmt = $conn->prepare('
-        SELECT DISTINCT v.id
-        FROM mentor_assignments ma
-        JOIN ventures v ON (ma.venture_id IS NOT NULL AND v.id = ma.venture_id)
-                        OR (ma.venture_id IS NULL AND v.cohort_id = ma.cohort_id)
-        WHERE ma.mentor_id = ?
-    ');
-    if (!$stmt) {
-        return [];
+    if ($cache === null) {
+        $cache = dc_mentor_venture_ids($conn, ms_mentor_record_id($conn));
     }
-    $stmt->bind_param('i', $mentorId);
-    $stmt->execute();
-    $ids = array_map('intval', array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'id'));
-    $stmt->close();
-    return $ids;
+    return $cache;
+}
+
+function vdl_can_view_venture(mysqli $conn, int $venture_id): bool
+{
+    $allowed = vdl_allowed_venture_ids($conn);
+    return $allowed === null || in_array($venture_id, $allowed, true);
+}
+
+function vdl_deny_venture(): void
+{
+    http_response_code(403);
+    echo '<h2 style="font-family:Arial;margin:40px">Access denied</h2>';
+    echo '<p style="font-family:Arial;margin:40px">You can only open documents of ventures assigned to you.</p>';
+    exit;
 }

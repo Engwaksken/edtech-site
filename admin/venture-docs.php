@@ -18,6 +18,12 @@ if ($venture_id <= 0) {
     exit;
 }
 
+// Mentors may only open document vaults of ventures assigned to them.
+require_once 'includes/ventures-documents-lib.php';
+if (!vdl_can_view_venture($conn, $venture_id)) {
+    vdl_deny_venture();
+}
+
 $ven_stmt = $conn->prepare("SELECT * FROM ventures WHERE id = ? LIMIT 1");
 $ven_stmt->bind_param('i', $venture_id);
 $ven_stmt->execute();

@@ -800,6 +800,21 @@ function s3_delete(string $s3_url): void
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
+/* Mentors may only open documents of ventures assigned to them. */
+require_once __DIR__ . '/ventures-documents-lib.php';
+if (vdl_is_scoped()) {
+    $scopeVentureId = 0;
+    if (in_array($action, ['view', 'download'], true)) {
+        $scopeDoc = dc_find_document($conn, (int)($_GET['id'] ?? 0));
+        $scopeVentureId = $scopeDoc ? (int)$scopeDoc['venture_id'] : 0;
+    } elseif ($action === 'version_history') {
+        $scopeVentureId = (int)($_GET['venture_id'] ?? 0);
+    }
+    if ($scopeVentureId > 0 && !vdl_can_view_venture($conn, $scopeVentureId)) {
+        vdl_deny_venture();
+    }
+}
+
 /* ============================================================
    VERSION HISTORY
 ============================================================ */

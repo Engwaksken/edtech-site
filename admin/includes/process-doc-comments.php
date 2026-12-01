@@ -17,7 +17,13 @@ $document_id = (int)($_POST['document_id'] ?? 0);
 $folder_id = (int)($_POST['folder'] ?? 0);
 $doc = $_SERVER['REQUEST_METHOD'] === 'POST' ? dc_find_document($conn, $document_id) : null;
 
-$back = static function (string $msg, string $type) use ($doc, $folder_id): void {
+// Mentors may only comment on ventures assigned to them.
+if ($doc && !vdl_can_view_venture($conn, (int)$doc['venture_id'])) {
+    $doc = null;
+}
+
+// Redirect back to the file; optionally run $after (e.g. emails) once the browser has its response.
+$back = static function (string $msg, string $type, ?callable $after = null) use ($doc, $folder_id): void {
     flash('ventures_documents', $msg, $type);
     $qs = [];
     if ($doc) {
@@ -28,6 +34,11 @@ $back = static function (string $msg, string $type) use ($doc, $folder_id): void
         $qs['doc'] = (int)$doc['id'];
     }
     header('Location: ../ventures-documents' . ($qs ? '?' . http_build_query($qs) : '') . ($doc ? '#comments' : ''));
+    if ($after) {
+        dc_finish_response();
+        ignore_user_abort(true);
+        $after();
+    }
     exit;
 };
 
@@ -39,8 +50,15 @@ $author = vdl_author();
 $action = (string)($_POST['action'] ?? '');
 
 if ($action === 'add_doc_comment') {
-    $err = dc_add($conn, $doc, (int)($_POST['parent_id'] ?? 0), $author, (string)($_POST['body'] ?? ''));
-    $back($err === '' ? 'Comment posted.' : $err, $err === '' ? 'success' : 'error');
+    $parent = (int)($_POST['parent_id'] ?? 0);
+    $body = (string)($_POST['body'] ?? '');
+    $err = dc_add($conn, $doc, $parent, $author, $body);
+    if ($err !== '') {
+        $back($err, 'error');
+    }
+    $email = (string)($ADMIN['email'] ?? $_SESSION['admin_email'] ?? '');
+    $back('Comment posted.', 'success',
+        static fn() => dc_notify($conn, $doc, $author, $body, $parent > 0, $email));
 }
 
 if ($action === 'delete_doc_comment') {
