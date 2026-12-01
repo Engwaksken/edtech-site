@@ -2316,9 +2316,10 @@ window.NL = (() => {
 
   function switchTab(id,btn){
     document.querySelectorAll('.nl-tab-content').forEach(t=>t.classList.remove('active'));
-    document.querySelectorAll('.nl-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('#nlTabs .tab-btn').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false');});
     $('tc_'+id)?.classList.add('active');
     btn.classList.add('active');
+    btn.setAttribute('aria-selected','true');
 
     const url=new URL(location.href);
     url.searchParams.set('tab',id);
