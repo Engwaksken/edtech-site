@@ -7,6 +7,7 @@ PHP application for the Mastercard Foundation EdTech Fellowship, including the p
 - Public programme information, cohorts, FAQs, events, blogs, and newsletters.
 - Venture profiles, teams, documents, reports, resources, mentorship, and grant tracking.
 - Ecosystem hub for ventures: Knowledge Hub with fixed categories (best practices, case studies, regulatory updates, toolkits, market intelligence) and free instant access, district data and market insights, a searchable expert/consultant directory with support requests, a community board, and a My Progress dashboard built from M&E and grant data. Schema: `admin/database/2026_11_30_ecosystem_hub.sql` (also created automatically on first use).
+- Ventures Documents library (`admin/ventures-documents`): a SharePoint-style view of every venture's submitted files and folders. Mentors and staff leave threaded comments on each file, and the venture sees and replies to them from its Documents page. Comments are stored in `venture_document_comments` (created automatically on first use) and follow a file across new versions.
 - Staff administration and role-based access controls.
 - Shared responsive styles, mobile navigation, and optimized image assets.
 - CSRF protection for forms and AJAX, authorization-controlled confidential downloads, and secure session settings.
