@@ -45,6 +45,51 @@ function site_show_default_error(int $status): void
     exit;
 }
 
+/**
+ * Log an uncaught exception and show the default 500 page. Apache's ErrorDocument
+ * does not reliably replace the blank response of a PHP script that fails.
+ */
+function site_handle_uncaught_exception(Throwable $exception): void
+{
+    error_log(sprintf(
+        'Uncaught %s: %s in %s:%d',
+        get_class($exception),
+        $exception->getMessage(),
+        $exception->getFile(),
+        $exception->getLine()
+    ));
+
+    $wantsJson = stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false
+        || strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') === 0;
+    foreach (headers_list() as $header) {
+        if (stripos($header, 'Content-Type: application/json') === 0) {
+            $wantsJson = true;
+        }
+    }
+
+    // Discard partial output so the error page is not appended to a broken one.
+    while (ob_get_level() > 0 && @ob_end_clean()) {
+    }
+
+    if (headers_sent()) {
+        exit;
+    }
+    foreach (['Content-Disposition', 'Content-Length', 'Location'] as $name) {
+        header_remove($name);
+    }
+    if ($wantsJson) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=UTF-8');
+        $message = 'Something went wrong. Please try again.';
+        echo json_encode(['success' => false, 'ok' => false, 'message' => $message, 'error' => $message]);
+        exit;
+    }
+
+    header('Content-Type: text/html; charset=UTF-8');
+    $_GET['code'] = 500; // A page's own ?code= must not pick the error shown.
+    site_show_default_error(500);
+}
+
 function site_is_unsafe_request(): bool
 {
     return !in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), ['GET', 'HEAD', 'OPTIONS'], true);

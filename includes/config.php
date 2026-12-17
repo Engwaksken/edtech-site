@@ -27,6 +27,9 @@ if (!defined('SITE_RENDERING_DEFAULT_ERROR')) {
 }
 if (!defined('SITE_RENDERING_DEFAULT_ERROR')) {
     site_enable_form_protection(SITE_URL);
+    if (PHP_SAPI !== 'cli') {
+        set_exception_handler('site_handle_uncaught_exception');
+    }
 }
 
 try {
