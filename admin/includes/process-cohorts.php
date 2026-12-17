@@ -209,7 +209,7 @@ if ($action === 'save') {
     }
 
     $slug = function_exists('unique_slug')
-        ? unique_slug($conn, 'cohorts', 'slug', $slug_base, $id > 0 ? $id : null)
+        ? unique_slug($conn, 'cohorts', 'slug', $slug_base, max(0, $id))
         : $slug_base;
 
     // -- Nullable dates ----------------------------------------
@@ -251,7 +251,7 @@ if ($action === 'save') {
         }
 
         $stmt->bind_param(
-            'sssssssssssissssiisi',
+            'sssssssssssissssisii',
             $name,
             $slug,
             $tagline,
@@ -318,7 +318,7 @@ if ($action === 'save') {
     }
 
     $stmt->bind_param(
-        'sssssssssssissssiis',
+        'sssssssssssissssisi',
         $name,
         $slug,
         $tagline,

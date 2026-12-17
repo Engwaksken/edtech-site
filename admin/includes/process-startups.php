@@ -110,7 +110,7 @@ if ($action === 'save') {
     }
 
     $slug = function_exists('unique_slug')
-        ? unique_slug($conn, 'startups', 'slug', $slugBase, $id > 0 ? $id : null)
+        ? unique_slug($conn, 'startups', 'slug', $slugBase, max(0, $id))
         : $slugBase;
 
     if ($id > 0) {
