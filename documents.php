@@ -660,7 +660,7 @@ $has_docs    = !empty($docs_arr);
 
       <div class="form-group">
         <label class="form-label">Document Name <span class="req">*</span></label>
-        <input type="text" name="doc_name" id="up_name" class="form-control" required>
+        <input placeholder="e.g. Certificate of incorporation" type="text" name="doc_name" id="up_name" class="form-control" required>
       </div>
       <div class="form-group">
         <label class="form-label">Category</label>
@@ -857,7 +857,7 @@ $has_docs    = !empty($docs_arr);
     <div class="vp-modal-body">
       <div class="form-group">
         <label class="form-label">Folder Name <span class="req">*</span></label>
-        <input type="text" name="folder_name" id="rename_folder_name" class="form-control" required>
+        <input placeholder="e.g. Financial documents" type="text" name="folder_name" id="rename_folder_name" class="form-control" required>
       </div>
     </div>
     <div class="vp-modal-footer">

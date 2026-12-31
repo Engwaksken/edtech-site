@@ -136,7 +136,7 @@ $site_name = function_exists('get_setting') ? get_setting($conn, 'site_name', 'E
 <input type="hidden" name="id" id="f_id">
 <input type="hidden" name="existing_image" id="f_existing_image">
 <input type="hidden" name="content_builder" id="content_builder">
-<textarea name="content" id="f_content" class="legacy-style-6b99de8b69"></textarea>
+<textarea placeholder="Write the article here" name="content" id="f_content" class="legacy-style-6b99de8b69"></textarea>
 
 <div class="modal-body">
 <div class="form-grid form-grid-2">
@@ -156,7 +156,7 @@ $site_name = function_exists('get_setting') ? get_setting($conn, 'site_name', 'E
   <!-- AUTHOR + CATEGORY -->
   <div class="form-group">
     <label>Author</label>
-    <input type="text" name="author" id="f_author" class="form-control" value="<?= h($ADMIN['full_name'] ?? '') ?>">
+    <input placeholder="e.g. Sarah Namusoke" type="text" name="author" id="f_author" class="form-control" value="<?= h($ADMIN['full_name'] ?? '') ?>">
   </div>
   <div class="form-group">
     <label>Category</label>
@@ -181,7 +181,7 @@ $site_name = function_exists('get_setting') ? get_setting($conn, 'site_name', 'E
   <!-- SORT + IMAGE -->
   <div class="form-group">
     <label>Sort Order</label>
-    <input type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
+    <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
   </div>
   <div class="form-group">
     <label>Featured Image</label>

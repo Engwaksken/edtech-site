@@ -301,7 +301,7 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
         <input type="hidden" name="id" id="d_id">
         <div class="modal-body">
             <div class="form-grid form-grid-3">
-                <div class="form-group"><label>District <span class="req">*</span></label><input data-form-tab="District" type="text" name="name" id="d_name" class="form-control" maxlength="120" required></div>
+                <div class="form-group"><label>District <span class="req">*</span></label><input placeholder="e.g. Gulu" data-form-tab="District" type="text" name="name" id="d_name" class="form-control" maxlength="120" required></div>
                 <div class="form-group"><label>Region <span class="req">*</span></label>
                     <select name="region" id="d_region" class="form-control" required>
                         <option value="">Select…</option>
@@ -311,10 +311,10 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
                 <div class="form-group"><label>Sub-region</label><input type="text" name="sub_region" id="d_sub_region" class="form-control" maxlength="80" placeholder="e.g. Acholi, Busoga"></div>
                 <?php foreach (ECO_DISTRICT_INDICATORS as $k => [$label, $unit]): ?>
                     <div class="form-group"><label><?= h($label) ?><?= $unit === '%' ? ' (%)' : '' ?></label>
-                        <input type="number"<?= ['primary_schools' => ' data-form-tab="Education"', 'internet_access' => ' data-form-tab="Connectivity"'][$k] ?? '' ?> name="<?= h($k) ?>" id="d_<?= h($k) ?>" class="form-control" min="0" <?= $unit === '%' ? 'max="100" step="0.1"' : 'step="1"' ?>></div>
+                        <input placeholder="<?= $unit === '%' ? '0 to 100' : 'e.g. 120' ?>" type="number"<?= ['primary_schools' => ' data-form-tab="Education"', 'internet_access' => ' data-form-tab="Connectivity"'][$k] ?? '' ?> name="<?= h($k) ?>" id="d_<?= h($k) ?>" class="form-control" min="0" <?= $unit === '%' ? 'max="100" step="0.1"' : 'step="1"' ?>></div>
                 <?php endforeach; ?>
                 <div class="form-group"><label>Data source</label><input data-form-tab="Source" type="text" name="data_source" id="d_data_source" class="form-control" maxlength="255" placeholder="e.g. UBOS Census"></div>
-                <div class="form-group"><label>Data year</label><input type="number" name="data_year" id="d_data_year" class="form-control" min="1990" max="<?= (int)date('Y') + 1 ?>"></div>
+                <div class="form-group"><label>Data year</label><input placeholder="e.g. 2024" type="number" name="data_year" id="d_data_year" class="form-control" min="1990" max="<?= (int)date('Y') + 1 ?>"></div>
             </div>
             <p class="mi-muted">Figures need a data source and a data year. Change the year to add a new year next to the older ones.</p>
             <div class="form-group"><label>Notes for ventures</label><textarea name="notes" id="d_notes" class="form-control" rows="3" placeholder="Context, market characteristics, distribution channels, key partners…"></textarea></div>
@@ -339,7 +339,7 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
         <input type="hidden" name="id" id="i_id">
         <div class="modal-body">
             <div class="form-grid">
-                <div class="form-group"><label>Title <span class="req">*</span></label><input data-form-tab="Insight" type="text" name="title" id="i_title" class="form-control" maxlength="255" required></div>
+                <div class="form-group"><label>Title <span class="req">*</span></label><input placeholder="e.g. Internet access in northern schools" data-form-tab="Insight" type="text" name="title" id="i_title" class="form-control" maxlength="255" required></div>
                 <div class="form-grid form-grid-3">
                     <div class="form-group"><label>Category</label>
                         <select name="category" id="i_category" class="form-control">
@@ -360,9 +360,9 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
                     </div>
                 </div>
                 <div class="form-group"><label>Summary</label><textarea name="summary" id="i_summary" class="form-control" rows="2" placeholder="One or two sentences shown on the card."></textarea></div>
-                <div class="form-group"><label>Full text</label><textarea data-form-tab="Full text" name="body" id="i_body" class="form-control" rows="7"></textarea></div>
+                <div class="form-group"><label>Full text</label><textarea placeholder="Full text of the insight" data-form-tab="Full text" name="body" id="i_body" class="form-control" rows="7"></textarea></div>
                 <div class="form-grid form-grid-2">
-                    <div class="form-group"><label>Source name</label><input data-form-tab="Source &amp; publishing" type="text" name="source_name" id="i_source_name" class="form-control" maxlength="255"></div>
+                    <div class="form-group"><label>Source name</label><input placeholder="e.g. UBOS" data-form-tab="Source &amp; publishing" type="text" name="source_name" id="i_source_name" class="form-control" maxlength="255"></div>
                     <div class="form-group"><label>Source link</label><input type="url" name="source_url" id="i_source_url" class="form-control" maxlength="500" placeholder="https://"></div>
                 </div>
                 <div class="form-grid form-grid-2">

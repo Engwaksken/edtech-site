@@ -1034,7 +1034,7 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
 
                 <div class="form-group">
                     <label for="deliverable_title" class="required">Deliverable Title</label>
-                    <input data-form-tab="Deliverable" type="text" id="deliverable_title" name="deliverable_title" class="form-control" required>
+                    <input placeholder="e.g. Pilot report" data-form-tab="Deliverable" type="text" id="deliverable_title" name="deliverable_title" class="form-control" required>
                 </div>
 
                 <div class="form-row legacy-style-9f693216a7">
@@ -1065,24 +1065,24 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
                     </div>
                     <div class="form-group">
                         <label for="deliverable_progress_percentage">Progress (%)</label>
-                        <input type="number" id="deliverable_progress_percentage" name="progress_percentage"
+                        <input placeholder="0 to 100" type="number" id="deliverable_progress_percentage" name="progress_percentage"
                                class="form-control" min="0" max="100" step="0.01">
                     </div>
                     <div class="form-group">
                         <label for="deliverable_responsible_person">Responsible Person</label>
-                        <input type="text" id="deliverable_responsible_person" name="responsible_person" class="form-control">
+                        <input placeholder="e.g. Sarah Namusoke" type="text" id="deliverable_responsible_person" name="responsible_person" class="form-control">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="deliverable_budget_allocation">Budget Allocation</label>
-                        <input data-form-tab="Budget &amp; notes" type="number" id="deliverable_budget_allocation" name="budget_allocation"
+                        <input placeholder="e.g. 5000000" data-form-tab="Budget &amp; notes" type="number" id="deliverable_budget_allocation" name="budget_allocation"
                                class="form-control" min="0" step="0.01">
                     </div>
                     <div class="form-group">
                         <label for="deliverable_actual_cost">Actual Cost</label>
-                        <input type="number" id="deliverable_actual_cost" name="actual_cost"
+                        <input placeholder="e.g. 4500000" type="number" id="deliverable_actual_cost" name="actual_cost"
                                class="form-control" min="0" step="0.01">
                     </div>
                 </div>
@@ -1138,7 +1138,7 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
 
                 <div class="form-group">
                     <label for="update_progress_percentage">Progress (%)</label>
-                    <input type="number" id="update_progress_percentage" name="progress_percentage"
+                    <input placeholder="0 to 100" type="number" id="update_progress_percentage" name="progress_percentage"
                            class="form-control" min="0" max="100" step="0.01"
                            value="<?= number_format((float)($milestone['progress_percentage'] ?? 0), 2, '.', '') ?>">
                     <small class="legacy-style-6d930ad79a">Leave unchanged if progress has not changed</small>
@@ -1172,7 +1172,7 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
 
                 <div class="form-group">
                     <label for="document_name" class="required">Document Name</label>
-                    <input type="text" id="document_name" name="document_name" class="form-control" required>
+                    <input placeholder="e.g. Progress report, June" type="text" id="document_name" name="document_name" class="form-control" required>
                 </div>
 
                 <div class="form-group">

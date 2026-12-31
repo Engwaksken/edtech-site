@@ -511,22 +511,22 @@ $site_name = function_exists('get_setting')
 
                     <div class="form-group">
                         <label>Full Name <span class="req">*</span></label>
-                        <input type="text" name="name" id="regName" class="form-control" required>
+                        <input placeholder="Enter the name" type="text" name="name" id="regName" class="form-control" required>
                     </div>
 
                     <div class="form-group">
                         <label>Email <span class="req">*</span></label>
-                        <input type="email" name="email" id="regEmail" class="form-control" required>
+                        <input placeholder="name@example.com" type="email" name="email" id="regEmail" class="form-control" required>
                     </div>
 
                     <div class="form-group">
                         <label>Organisation / Venture</label>
-                        <input type="text" name="organisation" id="regOrganisation" class="form-control">
+                        <input placeholder="e.g. Hive Colab" type="text" name="organisation" id="regOrganisation" class="form-control">
                     </div>
 
                     <div class="form-group">
                         <label>Role / Position</label>
-                        <input type="text" name="role" id="regRole" class="form-control">
+                        <input placeholder="e.g. Founder" type="text" name="role" id="regRole" class="form-control">
                     </div>
 
                     <div class="form-group">

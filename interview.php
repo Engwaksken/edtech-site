@@ -243,7 +243,7 @@ function render_closed_page($site_name, $title, $body, $icon, $accent) {
         <input type="hidden" name="action" value="verify_pin">
         <input type="hidden" name="t" value="<?= iv_h($token) ?>">
         <input type="text" name="pin" class="pin-input" maxlength="10"
-               placeholder="� � � � �" autocomplete="off" required>
+               placeholder="Enter PIN" autocomplete="off" required>
         <?php if (!empty($pin_error)): ?>
           <div class="pin-error"><i class="fa fa-exclamation-circle"></i> <?= iv_h($pin_error) ?></div>
         <?php endif; ?>
@@ -424,7 +424,7 @@ function render_closed_page($site_name, $title, $body, $icon, $accent) {
                   </div>
 
                 <?php elseif ($q['type'] === 'number'): ?>
-                  <input type="number" name="<?= $fname ?>" class="q-control"
+                  <input placeholder="Enter a number" type="number" name="<?= $fname ?>" class="q-control"
                          <?= $is_req ? 'required' : '' ?>
                          oninput="checkSectionDone('<?= $skey ?>')">
 
@@ -473,7 +473,7 @@ function render_closed_page($site_name, $title, $body, $icon, $accent) {
                 </div>
                 <?php $qtype = $q['type'] ?? 'text'; ?>
                 <?php if ($qtype === 'textarea'): ?>
-                  <textarea name="<?= $fname ?>" class="q-control" rows="3" <?= $is_req?'required':'' ?>></textarea>
+                  <textarea placeholder="Type your answer here" name="<?= $fname ?>" class="q-control" rows="3" <?= $is_req?'required':'' ?>></textarea>
                 <?php elseif ($qtype === 'select'): ?>
                   <select name="<?= $fname ?>" class="q-control" <?= $is_req?'required':'' ?>>
                     <option value="">- Select -</option>
@@ -498,7 +498,7 @@ function render_closed_page($site_name, $title, $body, $icon, $accent) {
                     <?php endforeach; ?>
                   </div>
                 <?php elseif ($qtype === 'number'): ?>
-                  <input type="number" name="<?= $fname ?>" class="q-control" <?= $is_req?'required':'' ?>>
+                  <input placeholder="Enter a number" type="number" name="<?= $fname ?>" class="q-control" <?= $is_req?'required':'' ?>>
                 <?php else: ?>
                   <input type="text" name="<?= $fname ?>" class="q-control" <?= $is_req?'required':'' ?> placeholder="Your answer...">
                 <?php endif; ?>

@@ -40,8 +40,8 @@ $site_name=get_setting($conn,'site_name');
 <form method="POST"><input type="hidden" name="action" value="save"><input type="hidden" name="id" id="f_id">
 <div class="modal-body"><div class="form-grid form-grid-2">
   <div class="form-group"><label>Icon class (FA)</label><input type="text" name="icon" id="f_icon" class="form-control" placeholder="fa-check-circle"></div>
-  <div class="form-group"><label>Sort Order</label><input type="number" name="sort_order" id="f_sort" class="form-control" value="0"></div>
-  <div class="form-group full"><label>Description <span class="req">*</span></label><textarea name="description" id="f_desc" class="form-control" rows="4" required></textarea></div>
+  <div class="form-group"><label>Sort Order</label><input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort" class="form-control" value="0"></div>
+  <div class="form-group full"><label>Description <span class="req">*</span></label><textarea placeholder="e.g. The venture is registered in Uganda" name="description" id="f_desc" class="form-control" rows="4" required></textarea></div>
   <div class="form-group"><label>Status</label><select name="status" id="f_status" class="form-control"><option value="1">Active</option><option value="0">Hidden</option></select></div>
 </div></div>
 <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button></div>

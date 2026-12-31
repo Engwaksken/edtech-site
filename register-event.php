@@ -343,27 +343,27 @@ input:focus,select:focus,textarea:focus{border-color:#fc7c10}
 
             <div class="form-group">
                 <label>Full Name *</label>
-                <input type="text" name="name" id="regName" required value="<?= h($old['name'] ?? '') ?>">
+                <input placeholder="e.g. Sarah Namusoke" type="text" name="name" id="regName" required value="<?= h($old['name'] ?? '') ?>">
             </div>
 
             <div class="form-group">
                 <label>Email Address *</label>
-                <input type="email" name="email" id="regEmail" required value="<?= h($old['email'] ?? '') ?>">
+                <input placeholder="name@example.com" type="email" name="email" id="regEmail" required value="<?= h($old['email'] ?? '') ?>">
             </div>
 
             <div class="form-group">
                 <label>Organisation / Venture</label>
-                <input type="text" name="organisation" id="regOrganisation" value="<?= h($old['organisation'] ?? '') ?>">
+                <input placeholder="e.g. Hive Colab" type="text" name="organisation" id="regOrganisation" value="<?= h($old['organisation'] ?? '') ?>">
             </div>
 
             <div class="form-group">
                 <label>Role / Position</label>
-                <input type="text" name="role" id="regRole" value="<?= h($old['role'] ?? '') ?>">
+                <input placeholder="e.g. Founder" type="text" name="role" id="regRole" value="<?= h($old['role'] ?? '') ?>">
             </div>
 
             <div class="form-group">
                 <label>Contact</label>
-                <input type="text" name="contact" id="regContact" value="<?= h($old['contact'] ?? '') ?>">
+                <input placeholder="Phone number, e.g. +256 700 123456" type="text" name="contact" id="regContact" value="<?= h($old['contact'] ?? '') ?>">
             </div>
 
             <div class="form-group">

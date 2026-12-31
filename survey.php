@@ -670,7 +670,7 @@ foreach ($questions as $q) {
 
               <?php else: ?>
                 <div class="field-wrap">
-                  <input class="field-input" type="text" name="<?= ps_h($field_name) ?>" <?= $required ? 'required' : '' ?>>
+                  <input placeholder="Type your answer here" class="field-input" type="text" name="<?= ps_h($field_name) ?>" <?= $required ? 'required' : '' ?>>
                   <div class="field-error" id="err-<?= ps_h($field_name) ?>">This field is required.</div>
                 </div>
               <?php endif; ?>

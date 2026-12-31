@@ -630,7 +630,7 @@ $stats = [
                 <div class="form-row">
                     <div class="form-group">
                         <label for="milestone_title" class="required">Milestone Title</label>
-                        <input type="text" name="milestone_title" id="milestone_title" class="form-control" required>
+                        <input placeholder="e.g. Pilot in five schools" type="text" name="milestone_title" id="milestone_title" class="form-control" required>
                     </div>
 
                     <div class="form-group">
@@ -645,7 +645,7 @@ $stats = [
 
                 <div class="form-group">
                     <label for="milestone_description">Description</label>
-                    <textarea name="milestone_description" id="milestone_description" class="form-control" rows="3"></textarea>
+                    <textarea placeholder="What will be done and what success looks like" name="milestone_description" id="milestone_description" class="form-control" rows="3"></textarea>
                 </div>
 
                 <div class="form-row">
@@ -677,7 +677,7 @@ $stats = [
 
                     <div class="form-group">
                         <label for="progress_percentage">Progress (%)</label>
-                        <input type="number" name="progress_percentage" id="progress_percentage" class="form-control" min="0" max="100" step="0.01" value="0">
+                        <input placeholder="0 to 100" type="number" name="progress_percentage" id="progress_percentage" class="form-control" min="0" max="100" step="0.01" value="0">
                     </div>
 
                     <div class="form-group">
@@ -711,7 +711,7 @@ $stats = [
 
                 <div class="form-group">
                     <label for="notes">Notes</label>
-                    <textarea data-form-tab="Notes" name="notes" id="notes" class="form-control" rows="3"></textarea>
+                    <textarea placeholder="Add any useful notes" data-form-tab="Notes" name="notes" id="notes" class="form-control" rows="3"></textarea>
                 </div>
 
                 <div class="modal-footer">
@@ -776,12 +776,12 @@ $stats = [
                 <div class="form-row">
                     <div class="form-group">
                         <label for="fv_contact_person">Contact Person</label>
-                        <input type="text" name="contact_person" id="fv_contact_person" class="form-control">
+                        <input placeholder="e.g. Sarah Namusoke" type="text" name="contact_person" id="fv_contact_person" class="form-control">
                     </div>
 
                     <div class="form-group">
                         <label for="fv_contact_phone">Contact Phone</label>
-                        <input type="text" name="contact_phone" id="fv_contact_phone" class="form-control">
+                        <input placeholder="e.g. +256 700 123456" type="text" name="contact_phone" id="fv_contact_phone" class="form-control">
                     </div>
                 </div>
 

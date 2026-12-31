@@ -317,7 +317,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                                oninput="syncOverlayOpacity('<?= $panel_id ?>')"
                                style="flex:1">
 
-                        <input type="number"
+                        <input placeholder="0 to 100" type="number"
                                name="vals[]"
                                class="form-control"
                                id="<?= $panel_id ?>_ov_num"
@@ -416,10 +416,10 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                             <?php
                             $general_fields = [
                                 'site_name'     => ['label' => 'Site Name', 'type' => 'text', 'placeholder' => 'Mastercard Foundation EdTech Fellowship'],
-                                'site_tagline'  => ['label' => 'Site Tagline', 'type' => 'text'],
-                                'site_email'    => ['label' => 'Contact Email', 'type' => 'email'],
-                                'site_location' => ['label' => 'Location', 'type' => 'text'],
-                                'site_phone'    => ['label' => 'Phone Number', 'type' => 'text'],
+                                'site_tagline'  => ['label' => 'Site Tagline', 'type' => 'text', 'placeholder' => 'One line about the programme'],
+                                'site_email'    => ['label' => 'Contact Email', 'type' => 'email', 'placeholder' => 'e.g. info@example.org'],
+                                'site_location' => ['label' => 'Location', 'type' => 'text', 'placeholder' => 'e.g. Kampala, Uganda'],
+                                'site_phone'    => ['label' => 'Phone Number', 'type' => 'text', 'placeholder' => 'e.g. +256 700 123456'],
                             ];
 
                             foreach ($general_fields as $key => $field):
@@ -480,7 +480,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                                     <label><?= h($f['label']) ?></label>
 
                                     <?php if ($f['type'] === 'textarea'): ?>
-                                        <textarea name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, $key)) ?></textarea>
+                                        <textarea placeholder="Enter the <?= h(strtolower($f['label'])) ?>" name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, $key)) ?></textarea>
                                     <?php elseif ($f['type'] === 'select'): ?>
                                         <select name="vals[]" class="form-control">
                                             <?php foreach ($f['options'] as $ov => $ol): ?>
@@ -490,7 +490,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                                             <?php endforeach; ?>
                                         </select>
                                     <?php else: ?>
-                                        <input type="<?= $f['type'] ?>" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
+                                        <input placeholder="<?= $f['type'] === 'url' ? 'https://example.com' : 'Enter the ' . h(strtolower($f['label'])) ?>" type="<?= $f['type'] ?>" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
@@ -557,9 +557,9 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                                     <label><?= h($f['label']) ?></label>
 
                                     <?php if ($f['type'] === 'textarea'): ?>
-                                        <textarea name="vals[]" class="form-control" rows="4"><?= h(setting($all_settings, $key)) ?></textarea>
+                                        <textarea placeholder="Enter the <?= h(strtolower($f['label'])) ?>" name="vals[]" class="form-control" rows="4"><?= h(setting($all_settings, $key)) ?></textarea>
                                     <?php else: ?>
-                                        <input type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
+                                        <input placeholder="Enter the <?= h(strtolower($f['label'])) ?>" type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
@@ -619,7 +619,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                             <div class="form-group">
                                 <label>Footer "About Hive Colab" Text</label>
                                 <input type="hidden" name="keys[]" value="footer_about">
-                                <textarea name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'footer_about')) ?></textarea>
+                                <textarea placeholder="Short text about Hive Colab" name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'footer_about')) ?></textarea>
                             </div>
                         </div>
 
@@ -662,9 +662,9 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
                                     <label><?= h($f['label']) ?></label>
 
                                     <?php if ($f['type'] === 'textarea'): ?>
-                                        <textarea name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, $key)) ?></textarea>
+                                        <textarea placeholder="Enter the <?= h(strtolower($f['label'])) ?>" name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, $key)) ?></textarea>
                                     <?php else: ?>
-                                        <input type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
+                                        <input placeholder="Enter the <?= h(strtolower($f['label'])) ?>" type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, $key)) ?>">
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
@@ -716,7 +716,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                         <div class="form-group">
                             <label>Partners Section Description</label>
-                            <textarea name="vals[]" class="form-control" rows="5"><?= h(setting($all_settings, 'partners_description')) ?></textarea>
+                            <textarea placeholder="One or two sentences about the partners" name="vals[]" class="form-control" rows="5"><?= h(setting($all_settings, 'partners_description')) ?></textarea>
                         </div>
 
                         <?php render_bg_panel('partners', $all_settings); ?>
@@ -755,7 +755,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                             <div class="form-group">
                                 <label>Section Tag</label>
-                                <input type="text" name="vals[]" class="form-control"
+                                <input placeholder="e.g. How it works" type="text" name="vals[]" class="form-control"
                                        value="<?= h(setting($all_settings, 'process_tag', 'How to Apply')) ?>">
                             </div>
 
@@ -763,7 +763,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                             <div class="form-group">
                                 <label>Section Description</label>
-                                <input type="text" name="vals[]" class="form-control"
+                                <input placeholder="One or two sentences about this section" type="text" name="vals[]" class="form-control"
                                        value="<?= h(setting($all_settings, 'process_description', 'The application process is designed to be clear and selective.')) ?>">
                             </div>
 
@@ -782,7 +782,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                                 <div class="form-group">
                                     <label>Step <?= $i ?> Title</label>
-                                    <input type="text" name="vals[]" class="form-control"
+                                    <input placeholder="e.g. Online application" type="text" name="vals[]" class="form-control"
                                            value="<?= h(setting(
                                                $all_settings,
                                                'process_step_' . $i . '_title',
@@ -794,7 +794,7 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                                 <div class="form-group">
                                     <label>Step <?= $i ?> Description</label>
-                                    <textarea name="vals[]" class="form-control" rows="3"><?= h(setting(
+                                    <textarea placeholder="What happens at this step" name="vals[]" class="form-control" rows="3"><?= h(setting(
                                         $all_settings,
                                         'process_step_' . $i . '_description',
                                         $i === 1
@@ -832,28 +832,28 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                             <div class="form-group full">
                                 <label>Contact Section Description</label>
-                                <textarea name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'contact_description')) ?></textarea>
+                                <textarea placeholder="How and when people can reach you" name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'contact_description')) ?></textarea>
                             </div>
 
                             <input type="hidden" name="keys[]" value="site_email">
 
                             <div class="form-group">
                                 <label>Contact Email</label>
-                                <input type="email" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_email')) ?>">
+                                <input placeholder="e.g. info@example.org" type="email" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_email')) ?>">
                             </div>
 
                             <input type="hidden" name="keys[]" value="site_location">
 
                             <div class="form-group">
                                 <label>Location</label>
-                                <input type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_location')) ?>">
+                                <input placeholder="e.g. Kampala, Uganda" type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_location')) ?>">
                             </div>
 
                             <input type="hidden" name="keys[]" value="site_phone">
 
                             <div class="form-group">
                                 <label>Phone</label>
-                                <input type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_phone')) ?>">
+                                <input placeholder="e.g. +256 700 123456" type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'site_phone')) ?>">
                             </div>
                         </div>
 
@@ -894,14 +894,14 @@ function render_bg_panel(string $section, array $all, bool $has_video = true): v
 
                             <div class="form-group">
                                 <label>Section Title</label>
-                                <input type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'cohorts_section_title')) ?>">
+                                <input placeholder="e.g. Frequently asked questions" type="text" name="vals[]" class="form-control" value="<?= h(setting($all_settings, 'cohorts_section_title')) ?>">
                             </div>
 
                             <input type="hidden" name="keys[]" value="cohorts_section_description">
 
                             <div class="form-group full">
                                 <label>Section Description</label>
-                                <textarea name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'cohorts_section_description')) ?></textarea>
+                                <textarea placeholder="One or two sentences about this section" name="vals[]" class="form-control" rows="3"><?= h(setting($all_settings, 'cohorts_section_description')) ?></textarea>
                             </div>
                         </div>
 

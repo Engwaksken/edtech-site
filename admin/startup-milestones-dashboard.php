@@ -1165,7 +1165,7 @@ $basePageUrl = 'startup-milestones-dashboard' . ($baseQueryString ? '?' . $baseQ
 
                     <div class="form-group">
                         <label for="ev_reviewer_score">Score /10</label>
-                        <input type="number" name="reviewer_score" id="ev_reviewer_score" class="form-control" min="0" max="10" step="0.01">
+                        <input placeholder="0 to 10" type="number" name="reviewer_score" id="ev_reviewer_score" class="form-control" min="0" max="10" step="0.01">
                     </div>
                 </div>
 

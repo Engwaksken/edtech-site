@@ -698,7 +698,7 @@ function ms_mentor_label(array $session, array $mentors_by_session): string
         </div>
 
         <div class="form-group"><label>Date &amp; time</label><input data-form-tab="Schedule" type="datetime-local" name="scheduled_at" id="sched-dt" class="form-control"></div>
-        <div class="form-group"><label>Duration (min)</label><input type="number" name="duration_minutes" class="form-control" value="60" min="15" step="15"></div>
+        <div class="form-group"><label>Duration (min)</label><input placeholder="e.g. 60" type="number" name="duration_minutes" class="form-control" value="60" min="15" step="15"></div>
         <div class="form-group"><label>Platform</label>
           <select name="meeting_platform" class="form-control">
             <option value="zoom">Zoom</option><option value="google_meet">Google Meet</option>
@@ -706,7 +706,7 @@ function ms_mentor_label(array $session, array $mentors_by_session): string
           </select>
         </div>
         <div class="form-group"><label>Meeting link</label><input type="text" name="meeting_link" class="form-control" placeholder="https://..."></div>
-        <div class="form-group full"><label>Agenda / description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+        <div class="form-group full"><label>Agenda / description</label><textarea placeholder="Topics to cover in the session" name="description" class="form-control" rows="2"></textarea></div>
         <div class="form-group"><label class="legacy-style-c92fd9467d"><input type="checkbox" name="send_reminder" value="1" checked> Send reminder emails</label></div>
       </div>
     </div>
@@ -743,7 +743,7 @@ function ms_mentor_label(array $session, array $mentors_by_session): string
           </select>
         </div>
         <div class="form-group"><label>Preferred date &amp; time</label><input type="datetime-local" name="scheduled_at" id="req-dt" class="form-control"></div>
-        <div class="form-group"><label>Duration (min)</label><input type="number" name="duration_minutes" class="form-control" value="60" min="15" step="15"></div>
+        <div class="form-group"><label>Duration (min)</label><input placeholder="e.g. 60" type="number" name="duration_minutes" class="form-control" value="60" min="15" step="15"></div>
         <div class="form-group"><label>Session type</label>
           <select name="session_type" class="form-control">
             <option value="one_on_one">1-on-1</option><option value="group">Group</option>

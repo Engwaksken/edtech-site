@@ -154,12 +154,12 @@ $activeTab = ($flash['tab'] ?? '') === 'password' ? 'password' : 'profile';
               <div class="form-grid">
                 <div class="form-group">
                   <label>Full Name</label>
-                  <input type="text" name="full_name" class="form-control" value="<?= h($adminFullName) ?>" required>
+                  <input placeholder="e.g. Sarah Namusoke" type="text" name="full_name" class="form-control" value="<?= h($adminFullName) ?>" required>
                 </div>
 
                 <div class="form-group">
                   <label>Email</label>
-                  <input type="email" name="email" class="form-control" value="<?= h($adminEmail) ?>" required>
+                  <input placeholder="name@example.com" type="email" name="email" class="form-control" value="<?= h($adminEmail) ?>" required>
                 </div>
 
                 <div class="form-group full-width">
@@ -187,7 +187,7 @@ $activeTab = ($flash['tab'] ?? '') === 'password' ? 'password' : 'profile';
                 <div class="form-group full-width">
                   <label>Current Password</label>
                   <div class="password-wrap">
-                    <input type="password" name="current_password" id="current_password" class="form-control" required autocomplete="current-password">
+                    <input placeholder="Enter your current password" type="password" name="current_password" id="current_password" class="form-control" required autocomplete="current-password">
                     <button type="button" class="password-toggle" onclick="togglePassword('current_password', this)">
                       <i class="fa-solid fa-eye"></i>
                     </button>
@@ -200,7 +200,7 @@ $activeTab = ($flash['tab'] ?? '') === 'password' ? 'password' : 'profile';
                     <span class="legacy-style-d04e38ecf5">(min 8 chars)</span>
                   </label>
                   <div class="password-wrap">
-                    <input type="password" name="new_password" id="new_password" class="form-control" required minlength="8" autocomplete="new-password">
+                    <input placeholder="At least 8 characters" type="password" name="new_password" id="new_password" class="form-control" required minlength="8" autocomplete="new-password">
                     <button type="button" class="password-toggle" onclick="togglePassword('new_password', this)">
                       <i class="fa-solid fa-eye"></i>
                     </button>
@@ -210,7 +210,7 @@ $activeTab = ($flash['tab'] ?? '') === 'password' ? 'password' : 'profile';
                 <div class="form-group">
                   <label>Confirm New Password</label>
                   <div class="password-wrap">
-                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" required minlength="8" autocomplete="new-password">
+                    <input placeholder="Type the new password again" type="password" name="confirm_password" id="confirm_password" class="form-control" required minlength="8" autocomplete="new-password">
                     <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)">
                       <i class="fa-solid fa-eye"></i>
                     </button>

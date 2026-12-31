@@ -425,7 +425,7 @@ try {
                         <div class="row g-3">
                             <div class="col-lg-8">
                                 <label class="form-label fw-semibold">Report Title</label>
-                                <input type="text" name="report_title" class="form-control" value="<?= h($riskRating['report_title'] ?? '') ?>">
+                                <input placeholder="e.g. Risk review, Bright Learners" type="text" name="report_title" class="form-control" value="<?= h($riskRating['report_title'] ?? '') ?>">
                             </div>
 
                             <div class="col-lg-4">
@@ -441,17 +441,17 @@ try {
 
                             <div class="col-12">
                                 <label class="form-label fw-semibold">Executive Summary</label>
-                                <textarea name="executive_summary" rows="5" class="form-control"><?= h($riskRating['executive_summary'] ?? '') ?></textarea>
+                                <textarea placeholder="Main findings and overall risk in a few sentences" name="executive_summary" rows="5" class="form-control"><?= h($riskRating['executive_summary'] ?? '') ?></textarea>
                             </div>
 
                             <div class="col-12">
                                 <label class="form-label fw-semibold">Introduction Notes</label>
-                                <textarea name="introduction_notes" rows="4" class="form-control"><?= h($riskRating['introduction_notes'] ?? '') ?></textarea>
+                                <textarea placeholder="Purpose and scope of this review" name="introduction_notes" rows="4" class="form-control"><?= h($riskRating['introduction_notes'] ?? '') ?></textarea>
                             </div>
 
                             <div class="col-12">
                                 <label class="form-label fw-semibold">Next Steps</label>
-                                <textarea name="next_steps" rows="4" class="form-control"><?= h($riskRating['next_steps'] ?? '') ?></textarea>
+                                <textarea placeholder="What happens next, who does it and by when" name="next_steps" rows="4" class="form-control"><?= h($riskRating['next_steps'] ?? '') ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -535,7 +535,7 @@ try {
                                                     </td>
                                                     <td>
                                                         <input type="hidden" name="criteria_review_type_id[<?= $criteriaId ?>]" value="<?= (int)$cr['review_type_id'] ?>">
-                                                        <input
+                                                        <input placeholder="e.g. 5"
                                                             type="number"
                                                             step="0.01"
                                                             min="0"
@@ -607,22 +607,22 @@ try {
 
                                     <div class="col-12">
                                         <label class="form-label fw-semibold">Key Findings</label>
-                                        <textarea name="section_key_findings[<?= $sectionId ?>]" rows="5" class="form-control"><?= h($sec['key_findings'] ?? '') ?></textarea>
+                                        <textarea placeholder="Main risks and strengths found" name="section_key_findings[<?= $sectionId ?>]" rows="5" class="form-control"><?= h($sec['key_findings'] ?? '') ?></textarea>
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label fw-semibold">Recommendations</label>
-                                        <textarea name="section_recommendations[<?= $sectionId ?>]" rows="4" class="form-control"><?= h($sec['recommendations'] ?? '') ?></textarea>
+                                        <textarea placeholder="What the venture should do" name="section_recommendations[<?= $sectionId ?>]" rows="4" class="form-control"><?= h($sec['recommendations'] ?? '') ?></textarea>
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label fw-semibold">Follow Up Actions</label>
-                                        <textarea name="section_follow_up_actions[<?= $sectionId ?>]" rows="4" class="form-control"><?= h($sec['follow_up_actions'] ?? '') ?></textarea>
+                                        <textarea placeholder="Action, person responsible and due date" name="section_follow_up_actions[<?= $sectionId ?>]" rows="4" class="form-control"><?= h($sec['follow_up_actions'] ?? '') ?></textarea>
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label fw-semibold">Notes</label>
-                                        <textarea name="section_notes[<?= $sectionId ?>]" rows="3" class="form-control"><?= h($sec['notes'] ?? '') ?></textarea>
+                                        <textarea placeholder="Any other notes on this section" name="section_notes[<?= $sectionId ?>]" rows="3" class="form-control"><?= h($sec['notes'] ?? '') ?></textarea>
                                     </div>
                                 </div>
                             </div>

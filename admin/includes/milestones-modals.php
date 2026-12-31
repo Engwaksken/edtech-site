@@ -166,7 +166,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                 <div class="form-row">
                     <div class="form-group">
                         <label for="milestone_name" class="required">Milestone Name</label>
-                        <input type="text" id="milestone_name" name="milestone_name" class="form-control" required>
+                        <input placeholder="e.g. Pilot in five schools" type="text" id="milestone_name" name="milestone_name" class="form-control" required>
                     </div>
 
                     <div class="form-group">
@@ -356,7 +356,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                     <div class="form-row">
                         <div class="form-group">
                             <label for="edit_milestone_name" class="required">Milestone Name</label>
-                            <input type="text" id="edit_milestone_name" name="milestone_name" class="form-control" value="<?php echo h($edit_milestone['milestone_name'] ?? ''); ?>" required>
+                            <input placeholder="e.g. Pilot in five schools" type="text" id="edit_milestone_name" name="milestone_name" class="form-control" value="<?php echo h($edit_milestone['milestone_name'] ?? ''); ?>" required>
                         </div>
 
                         <div class="form-group">
@@ -373,7 +373,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
 
                     <div class="form-group">
                         <label for="edit_milestone_description">Description</label>
-                        <textarea id="edit_milestone_description" name="milestone_description" class="form-control" rows="3"><?php echo h($edit_milestone['milestone_description'] ?? ''); ?></textarea>
+                        <textarea placeholder="What will be done and what success looks like" id="edit_milestone_description" name="milestone_description" class="form-control" rows="3"><?php echo h($edit_milestone['milestone_description'] ?? ''); ?></textarea>
                     </div>
 
                     <div class="form-row">
@@ -408,12 +408,12 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
 
                         <div class="form-group">
                             <label for="edit_responsible_person">Responsible Person</label>
-                            <input type="text" id="edit_responsible_person" name="responsible_person" class="form-control" value="<?php echo h($edit_milestone['responsible_person'] ?? ''); ?>">
+                            <input placeholder="e.g. Sarah Namusoke" type="text" id="edit_responsible_person" name="responsible_person" class="form-control" value="<?php echo h($edit_milestone['responsible_person'] ?? ''); ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="edit_progress_percentage">Progress (%)</label>
-                            <input type="number" id="edit_progress_percentage" name="progress_percentage" class="form-control" min="0" max="100" step="0.01" value="<?php echo h($edit_milestone['progress_percentage'] ?? '0'); ?>">
+                            <input placeholder="0 to 100" type="number" id="edit_progress_percentage" name="progress_percentage" class="form-control" min="0" max="100" step="0.01" value="<?php echo h($edit_milestone['progress_percentage'] ?? '0'); ?>">
                             <small style="color:#7f8c8d;">Auto-set to 100% when Completed</small>
                         </div>
                     </div>
@@ -421,12 +421,12 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                     <div class="form-row">
                         <div class="form-group">
                             <label for="edit_budget_allocation">Budget Allocation</label>
-                            <input data-form-tab="Budget" type="number" id="edit_budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['budget_allocation'] ?? ''); ?>">
+                            <input placeholder="e.g. 5000000" data-form-tab="Budget" type="number" id="edit_budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['budget_allocation'] ?? ''); ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="edit_actual_cost">Actual Cost</label>
-                            <input type="number" id="edit_actual_cost" name="actual_cost" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['actual_cost'] ?? ''); ?>">
+                            <input placeholder="e.g. 4500000" type="number" id="edit_actual_cost" name="actual_cost" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['actual_cost'] ?? ''); ?>">
                         </div>
                     </div>
 
@@ -499,7 +499,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
 
                     <div class="form-group">
                         <label for="edit_notes">Notes</label>
-                        <textarea id="edit_notes" name="notes" class="form-control" rows="3"><?php echo h($edit_milestone['notes'] ?? ''); ?></textarea>
+                        <textarea placeholder="Add any useful notes" id="edit_notes" name="notes" class="form-control" rows="3"><?php echo h($edit_milestone['notes'] ?? ''); ?></textarea>
                     </div>
 
                     <div class="modal-footer">

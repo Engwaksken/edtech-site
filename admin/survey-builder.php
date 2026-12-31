@@ -582,7 +582,7 @@ $header_style = $survey['header_style'] ?? 'color';
           </div>
           <div class="form-group">
             <label>Sort Order</label>
-            <input type="number" name="sort_order" id="q_sort" class="form-control" value="0">
+            <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="q_sort" class="form-control" value="0">
           </div>
           <div class="form-group full">
             <label>Question <span class="req">*</span></label>
@@ -689,11 +689,11 @@ $header_style = $survey['header_style'] ?? 'color';
           <!-- Scale config (rating / linear_scale) -->
           <div class="form-group scale-config-q legacy-style-6b99de8b69">
             <label>Scale Min</label>
-            <input type="number" name="scale_min" id="q_scale_min" class="form-control" value="1">
+            <input placeholder="e.g. 1" type="number" name="scale_min" id="q_scale_min" class="form-control" value="1">
           </div>
           <div class="form-group scale-config-q legacy-style-6b99de8b69">
             <label>Scale Max</label>
-            <input type="number" name="scale_max" id="q_scale_max" class="form-control" value="5">
+            <input placeholder="e.g. 5" type="number" name="scale_max" id="q_scale_max" class="form-control" value="5">
           </div>
           <div class="form-group scale-config-q legacy-style-6b99de8b69">
             <label>Min Label</label>
@@ -731,13 +731,13 @@ $header_style = $survey['header_style'] ?? 'color';
 
               <div class="file-config-row">
                 <label for="q_file_max_size">Max file size (MB)</label>
-                <input type="number" name="file_max_size_mb" id="q_file_max_size"
+                <input placeholder="e.g. 10" type="number" name="file_max_size_mb" id="q_file_max_size"
                        class="form-control" value="10" min="1" max="500">
               </div>
 
               <div class="file-config-row">
                 <label for="q_file_max_count">Max number of files</label>
-                <input type="number" name="file_max_count" id="q_file_max_count"
+                <input placeholder="e.g. 3" type="number" name="file_max_count" id="q_file_max_count"
                        class="form-control" value="1" min="1" max="20">
               </div>
 
@@ -1026,11 +1026,11 @@ function addQuestionBlock(defaultType = 'short_text') {
     <div class="form-grid form-grid-2">
       <div class="form-group">
         <label>Section Title <em class="legacy-style-7e3a94476f">(optional)</em></label>
-        <input type="text" name="questions[${n}][section_title]" class="form-control">
+        <input placeholder="e.g. About your venture" type="text" name="questions[${n}][section_title]" class="form-control">
       </div>
       <div class="form-group">
         <label>Sort Order</label>
-        <input type="number" name="questions[${n}][sort_order]" class="form-control" value="${n}">
+        <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="questions[${n}][sort_order]" class="form-control" value="${n}">
       </div>
       <div class="form-group full">
         <label>Question <span class="req">*</span></label>
@@ -1039,7 +1039,7 @@ function addQuestionBlock(defaultType = 'short_text') {
       </div>
       <div class="form-group full">
         <label>Help Text <em class="legacy-style-7e3a94476f">(optional)</em></label>
-        <textarea name="questions[${n}][help_text]" class="form-control" rows="1"></textarea>
+        <textarea placeholder="Extra guidance shown under the question" name="questions[${n}][help_text]" class="form-control" rows="1"></textarea>
       </div>
       <div class="form-group">
         <label>Field Type</label>
@@ -1070,11 +1070,11 @@ function addQuestionBlock(defaultType = 'short_text') {
       <!-- Scale -->
       <div class="form-group scale-config-${prefix} legacy-style-6b99de8b69">
         <label>Scale Min</label>
-        <input type="number" name="questions[${n}][scale_min]" class="form-control" value="1">
+        <input placeholder="e.g. 1" type="number" name="questions[${n}][scale_min]" class="form-control" value="1">
       </div>
       <div class="form-group scale-config-${prefix} legacy-style-6b99de8b69">
         <label>Scale Max</label>
-        <input type="number" name="questions[${n}][scale_max]" class="form-control" value="5">
+        <input placeholder="e.g. 5" type="number" name="questions[${n}][scale_max]" class="form-control" value="5">
       </div>
       <div class="form-group scale-config-${prefix} legacy-style-6b99de8b69">
         <label>Min Label</label>
@@ -1098,11 +1098,11 @@ function addQuestionBlock(defaultType = 'short_text') {
           </div>
           <div class="file-config-row">
             <label>Max file size (MB)</label>
-            <input type="number" name="questions[${n}][file_max_size_mb]" class="form-control" value="10" min="1" max="500">
+            <input placeholder="e.g. 10" type="number" name="questions[${n}][file_max_size_mb]" class="form-control" value="10" min="1" max="500">
           </div>
           <div class="file-config-row">
             <label>Max number of files</label>
-            <input type="number" name="questions[${n}][file_max_count]" class="form-control" value="1" min="1" max="20">
+            <input placeholder="e.g. 3" type="number" name="questions[${n}][file_max_count]" class="form-control" value="1" min="1" max="20">
           </div>
         </div>
       </div>

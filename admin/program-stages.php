@@ -360,20 +360,20 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
                     <div class="banner-settings-grid">
                         <div class="form-group">
                             <label>Banner Title</label>
-                            <input type="text" name="program_stages_banner_title" class="form-control" value="<?= h($banner_title) ?>">
+                            <input placeholder="e.g. Programme stages" type="text" name="program_stages_banner_title" class="form-control" value="<?= h($banner_title) ?>">
                         </div>
 
                         <div class="form-group">
                             <label>Overlay Opacity (%)</label>
                             <div class="range-row">
                                 <input type="range" min="0" max="90" step="1" value="<?= h($banner_overlay) ?>" id="bannerOverlayRange" oninput="syncBannerOverlay()">
-                                <input type="number" min="0" max="90" name="program_stages_banner_overlay" class="form-control" value="<?= h($banner_overlay) ?>" id="bannerOverlayInput" oninput="syncBannerOverlayInput()">
+                                <input placeholder="50" type="number" min="0" max="90" name="program_stages_banner_overlay" class="form-control" value="<?= h($banner_overlay) ?>" id="bannerOverlayInput" oninput="syncBannerOverlayInput()">
                             </div>
                         </div>
 
                         <div class="form-group full">
                             <label>Banner Subtitle</label>
-                            <textarea name="program_stages_banner_subtitle" class="form-control" rows="3"><?= h($banner_subtitle) ?></textarea>
+                            <textarea placeholder="One or two sentences under the title" name="program_stages_banner_subtitle" class="form-control" rows="3"><?= h($banner_subtitle) ?></textarea>
                         </div>
 
                         <div class="form-group full">
@@ -549,7 +549,7 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
                         <label>Background Color</label>
                         <div class="color-input-row">
                             <input type="color" id="f_background_color_picker" value="#f8fafc" oninput="syncStageColorPicker()">
-                            <input type="text" name="background_color" id="f_background_color" class="form-control" value="#f8fafc" oninput="syncStageColorText()">
+                            <input placeholder="#ffffff" type="text" name="background_color" id="f_background_color" class="form-control" value="#f8fafc" oninput="syncStageColorText()">
                         </div>
                     </div>
 
@@ -569,12 +569,12 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
 
                     <div class="form-group full">
                         <label>Title <span class="req">*</span></label>
-                        <input data-form-tab="Text" type="text" name="title" id="f_title" class="form-control" required>
+                        <input placeholder="e.g. Accelerate" data-form-tab="Text" type="text" name="title" id="f_title" class="form-control" required>
                     </div>
 
                     <div class="form-group full">
                         <label>Description</label>
-                        <textarea name="description" id="f_desc" class="form-control" rows="3"></textarea>
+                        <textarea placeholder="What happens at this stage" name="description" id="f_desc" class="form-control" rows="3"></textarea>
                     </div>
 
                     <div class="form-group full">
@@ -584,7 +584,7 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
 
                     <div class="form-group">
                         <label>Sort Order</label>
-                        <input type="number" name="sort_order" id="f_sort" class="form-control" value="0">
+                        <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort" class="form-control" value="0">
                     </div>
 
                     <div class="form-group">

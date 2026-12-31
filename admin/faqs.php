@@ -213,7 +213,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
     <label>Question <span class="req">*</span></label>
 
-    <textarea name="question"
+    <textarea placeholder="e.g. Who can apply?" name="question"
               id="f_question"
               class="form-control"
               rows="3"
@@ -223,7 +223,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
     <label>Answer</label>
 
-    <textarea name="answer"
+    <textarea placeholder="Write a clear, short answer" name="answer"
               id="f_answer"
               class="form-control"
               rows="6"></textarea>
@@ -235,7 +235,7 @@ $site_name = function_exists('get_setting')
     <div class="form-group">
         <label>Sort Order</label>
 
-        <input type="number"
+        <input placeholder="e.g. 1" type="number"
                name="sort_order"
                id="f_sort_order"
                class="form-control"

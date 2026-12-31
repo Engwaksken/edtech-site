@@ -269,17 +269,17 @@ $site_name = function_exists('get_setting')
       <!-- ── Core fields ── -->
       <div class="form-group full">
         <label>Cohort Name <span class="req">*</span></label>
-        <input data-form-tab="Cohort" type="text" name="name" id="f_name" class="form-control" required>
+        <input placeholder="e.g. Cohort 2" data-form-tab="Cohort" type="text" name="name" id="f_name" class="form-control" required>
       </div>
 
       <div class="form-group full">
         <label>Tagline</label>
-        <input type="text" name="tagline" id="f_tagline" class="form-control">
+        <input placeholder="One short line about the cohort" type="text" name="tagline" id="f_tagline" class="form-control">
       </div>
 
       <div class="form-group full">
         <label>Description</label>
-        <textarea name="description" id="f_description" class="form-control" rows="4"></textarea>
+        <textarea placeholder="Focus of the cohort and who it is for" name="description" id="f_description" class="form-control" rows="4"></textarea>
       </div>
 
       <div class="form-group">
@@ -317,7 +317,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Sort Order</label>
-        <input type="number" name="sort_order" id="f_sort_order" class="form-control" value="0" min="0">
+        <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0" min="0">
       </div>
 
       <div class="form-group">
@@ -446,7 +446,7 @@ $site_name = function_exists('get_setting')
               <label class="legacy-style-14290e4dac">Opacity</label>
               <input type="range" min="0" max="100" id="cbg_ov_range" value="40"
                      oninput="syncCbgOverlayRange()" class="legacy-style-97445a8d93">
-              <input type="number" class="form-control legacy-style-6d96246bd4" id="cbg_ov_num"
+              <input placeholder="0 to 100" type="number" class="form-control legacy-style-6d96246bd4" id="cbg_ov_num"
                      value="40" min="0" max="100"
                      oninput="syncCbgOverlayNum()">
               <span class="legacy-style-5e0faad207">%</span>

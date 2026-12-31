@@ -464,7 +464,7 @@ if ($requests) {
     <div class="tab-toolbar">
         <div class="search-wrap">
             <i class="fa fa-search"></i>
-            <input type="text" id="resSearch" placeholder="Search title, category, tag..." oninput="resFilter()" autocomplete="off">
+            <input type="text" id="resSearch" placeholder="Search resources..." oninput="resFilter()" autocomplete="off">
         </div>
 
         <select class="filter-select" id="resTypeFilter" onchange="resFilter()">
@@ -660,25 +660,25 @@ if ($requests) {
 
                     <div class="form-group">
                         <label>Hero Label</label>
-                        <input type="text" name="resources_hero_label" class="form-control" value="<?= h($hero_label) ?>">
+                        <input placeholder="e.g. Knowledge Hub" type="text" name="resources_hero_label" class="form-control" value="<?= h($hero_label) ?>">
                     </div>
 
                     <div class="form-group">
                         <label>Solid Background Color</label>
                         <div class="color-row">
                             <input type="color" value="<?= h($hero_bg_color) ?>" id="heroBgColorPicker" oninput="syncHeroBgColor()">
-                            <input type="text" name="resources_hero_bg_color" id="heroBgColorText" class="form-control" value="<?= h($hero_bg_color) ?>" oninput="syncHeroBgColorText()">
+                            <input placeholder="#ffffff" type="text" name="resources_hero_bg_color" id="heroBgColorText" class="form-control" value="<?= h($hero_bg_color) ?>" oninput="syncHeroBgColorText()">
                         </div>
                     </div>
 
                     <div class="form-group full">
                         <label>Hero Title</label>
-                        <input type="text" name="resources_hero_title" class="form-control" value="<?= h($hero_title) ?>">
+                        <input placeholder="e.g. Resources for EdTech ventures" type="text" name="resources_hero_title" class="form-control" value="<?= h($hero_title) ?>">
                     </div>
 
                     <div class="form-group full">
                         <label>Hero Subtitle</label>
-                        <textarea name="resources_hero_subtitle" class="form-control" rows="3"><?= h($hero_subtitle) ?></textarea>
+                        <textarea placeholder="One or two sentences under the title" name="resources_hero_subtitle" class="form-control" rows="3"><?= h($hero_subtitle) ?></textarea>
                     </div>
 
                     <div class="form-group">
@@ -714,7 +714,7 @@ if ($requests) {
                         <label>Overlay Color</label>
                         <div class="color-row">
                             <input type="color" value="<?= h($hero_overlay_color) ?>" id="heroOverlayColorPicker" oninput="syncHeroOverlayColor()">
-                            <input type="text" name="resources_hero_bg_overlay_color" id="heroOverlayColorText" class="form-control" value="<?= h($hero_overlay_color) ?>" oninput="syncHeroOverlayColorText()">
+                            <input placeholder="#000000" type="text" name="resources_hero_bg_overlay_color" id="heroOverlayColorText" class="form-control" value="<?= h($hero_overlay_color) ?>" oninput="syncHeroOverlayColorText()">
                         </div>
                     </div>
 
@@ -722,7 +722,7 @@ if ($requests) {
                         <label>Overlay Opacity (%)</label>
                         <div class="range-row">
                             <input type="range" min="0" max="100" step="1" value="<?= h((string)$hero_overlay_opacity) ?>" id="heroOverlayRange" oninput="syncHeroOverlayOpacity()">
-                            <input type="number" min="0" max="100" name="resources_hero_bg_overlay_opacity" class="form-control" value="<?= h((string)$hero_overlay_opacity) ?>" id="heroOverlayNumber" oninput="syncHeroOverlayOpacityNumber()">
+                            <input placeholder="50" type="number" min="0" max="100" name="resources_hero_bg_overlay_opacity" class="form-control" value="<?= h((string)$hero_overlay_opacity) ?>" id="heroOverlayNumber" oninput="syncHeroOverlayOpacityNumber()">
                         </div>
                     </div>
                 </div>
@@ -769,11 +769,11 @@ if ($requests) {
 <div class="form-grid form-grid-2">
     <div class="form-group full">
         <label>Title <span class="req">*</span></label>
-        <input data-form-tab="Resource" type="text" name="title" id="res_title" class="form-control" required>
+        <input placeholder="e.g. Guide to school sales" data-form-tab="Resource" type="text" name="title" id="res_title" class="form-control" required>
     </div>
     <div class="form-group full">
         <label>Description</label>
-        <textarea name="description" id="res_description" class="form-control" rows="3"></textarea>
+        <textarea placeholder="What the resource covers and who it helps" name="description" id="res_description" class="form-control" rows="3"></textarea>
     </div>
     <div class="form-group full" id="fileDropWrap">
         <label>File <span class="req" id="fileReq">*</span></label>
@@ -815,11 +815,11 @@ if ($requests) {
     </div>
     <div class="form-group">
         <label for="res_author">Author <span class="req" data-publication hidden>*</span></label>
-        <input data-form-tab="Publication" type="text" name="author" id="res_author" class="form-control" maxlength="190">
+        <input placeholder="e.g. Sarah Namusoke" data-form-tab="Publication" type="text" name="author" id="res_author" class="form-control" maxlength="190">
     </div>
     <div class="form-group">
         <label for="res_publisher">Publisher <span class="req" data-publication hidden>*</span></label>
-        <input type="text" name="publisher" id="res_publisher" class="form-control" maxlength="190">
+        <input placeholder="e.g. Hive Colab" type="text" name="publisher" id="res_publisher" class="form-control" maxlength="190">
     </div>
     <div class="form-group">
         <label for="res_published_on">Publication date <span class="req" data-publication hidden>*</span></label>
@@ -837,7 +837,7 @@ if ($requests) {
     </fieldset>
     <div class="form-group">
         <label>Tags</label>
-        <input type="text" name="tags" id="res_tags" class="form-control">
+        <input placeholder="e.g. curriculum, teachers, offline" type="text" name="tags" id="res_tags" class="form-control">
     </div>
     <div class="form-group">
         <label>Access Level</label>
@@ -855,7 +855,7 @@ if ($requests) {
     </div>
     <div class="form-group">
         <label>Sort Order</label>
-        <input type="number" name="sort_order" id="res_sort_order" class="form-control" value="0">
+        <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="res_sort_order" class="form-control" value="0">
     </div>
     <div class="form-group">
         <label>Thumbnail <em class="legacy-style-7e3a94476f">(optional)</em></label>
@@ -1473,7 +1473,7 @@ function openReviewModal(req) {
             </div>
             <div class="full">
                 <label class="legacy-style-348c650d01">Admin Note <em class="legacy-style-7e3a94476f">(optional)</em></label>
-                <textarea id="reviewNote" class="form-control" rows="2">${escHtml(req.admin_note || '')}</textarea>
+                <textarea placeholder="Reason for your decision" id="reviewNote" class="form-control" rows="2">${escHtml(req.admin_note || '')}</textarea>
             </div>
         </div>`;
 

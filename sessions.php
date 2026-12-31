@@ -810,15 +810,15 @@ foreach ($session_rows as $s):
               <div class="fb-grid-3">
                 <div class="fb-field">
                   <label>Venture Name</label>
-                  <input type="text" name="venture_name" value="<?= h($fb['venture_name'] ?? ($VENTURE['name'] ?? '')) ?>" <?= $fb_locked ? 'disabled' : '' ?>>
+                  <input placeholder="e.g. Bright Learners" type="text" name="venture_name" value="<?= h($fb['venture_name'] ?? ($VENTURE['name'] ?? '')) ?>" <?= $fb_locked ? 'disabled' : '' ?>>
                 </div>
                 <div class="fb-field">
                   <label>Founder(s) / Representative(s) Present</label>
-                  <input type="text" name="founders_present" value="<?= h($fb['founders_present'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>>
+                  <input placeholder="e.g. Sarah Namusoke, Brian Okello" type="text" name="founders_present" value="<?= h($fb['founders_present'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>>
                 </div>
                 <div class="fb-field">
                   <label>Mentor Name</label>
-                  <input type="text" name="mentor_name" value="<?= h($fb['mentor_name'] ?? $mentor_name) ?>" <?= $fb_locked ? 'disabled' : '' ?>>
+                  <input placeholder="e.g. Brian Okello" type="text" name="mentor_name" value="<?= h($fb['mentor_name'] ?? $mentor_name) ?>" <?= $fb_locked ? 'disabled' : '' ?>>
                 </div>
                 <div class="fb-field">
                   <label>Session Date</label>
@@ -839,7 +839,7 @@ foreach ($session_rows as $s):
               <div data-form-tab="Session" class="fb-section-title"><span class="fb-num">1</span> Session Objectives</div>
               <div class="fb-field">
                 <label>What were you hoping to achieve during this mentorship session?</label>
-                <textarea name="objectives" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['objectives'] ?? '') ?></textarea>
+                <textarea placeholder="What you wanted from this session" name="objectives" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['objectives'] ?? '') ?></textarea>
               </div>
             </div>
 
@@ -854,9 +854,9 @@ foreach ($session_rows as $s):
                     foreach ($disc_rows as $row):
                   ?>
                     <tr>
-                      <td><input type="text" name="discussion_area[]" value="<?= h($row['area'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Pricing" type="text" name="discussion_area[]" value="<?= h($row['area'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?= fb_select('discussion_helpful[]', $fb_helpful_options, (string)($row['helpful'] ?? ''), $fb_locked, '-') ?></td>
-                      <td><input type="text" name="discussion_comments[]" value="<?= h($row['comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="What was discussed" type="text" name="discussion_comments[]" value="<?= h($row['comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?php if (!$fb_locked): ?><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button><?php endif; ?></td>
                     </tr>
                   <?php endforeach; ?>
@@ -876,9 +876,9 @@ foreach ($session_rows as $s):
                     foreach ($assess_rows as $row):
                   ?>
                     <tr>
-                      <td><input type="text" name="assess_area[]" value="<?= h($row['area'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Sales plan" type="text" name="assess_area[]" value="<?= h($row['area'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?= fb_select('assess_rating[]', $fb_rating_options, (string)($row['rating'] ?? ''), $fb_locked, '-') ?></td>
-                      <td><input type="text" name="assess_comments[]" value="<?= h($row['comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="Reason for this rating" type="text" name="assess_comments[]" value="<?= h($row['comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?php if (!$fb_locked): ?><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button><?php endif; ?></td>
                     </tr>
                   <?php endforeach; ?>
@@ -903,11 +903,11 @@ foreach ($session_rows as $s):
               <div class="fb-grid-2">
                 <div class="fb-field">
                   <label>What was the most valuable insight you gained?</label>
-                  <textarea name="valuable_insight" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['valuable_insight'] ?? '') ?></textarea>
+                  <textarea placeholder="The most useful thing you learned" name="valuable_insight" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['valuable_insight'] ?? '') ?></textarea>
                 </div>
                 <div class="fb-field">
                   <label>Which recommendations were made?</label>
-                  <textarea name="recommendations" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['recommendations'] ?? '') ?></textarea>
+                  <textarea placeholder="What the mentor advised you to do" name="recommendations" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['recommendations'] ?? '') ?></textarea>
                 </div>
               </div>
             </div>
@@ -923,9 +923,9 @@ foreach ($session_rows as $s):
                     foreach ($action_rows as $row):
                   ?>
                     <tr>
-                      <td><input type="text" name="action_item[]" value="<?= h($row['action'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
-                      <td><input type="text" name="action_responsible[]" value="<?= h($row['responsible'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
-                      <td><input type="text" name="action_timeline[]" value="<?= h($row['timeline'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Interview ten customers" type="text" name="action_item[]" value="<?= h($row['action'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Sarah Namusoke" type="text" name="action_responsible[]" value="<?= h($row['responsible'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Within two weeks" type="text" name="action_timeline[]" value="<?= h($row['timeline'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?= fb_select('action_confidence[]', $fb_confidence_options, (string)($row['confidence'] ?? ''), $fb_locked, '-') ?></td>
                       <td><?php if (!$fb_locked): ?><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button><?php endif; ?></td>
                     </tr>
@@ -950,7 +950,7 @@ foreach ($session_rows as $s):
               </div>
               <div class="fb-field">
                 <label>Please explain</label>
-                <textarea name="progress_explain" rows="2" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['progress_explain'] ?? '') ?></textarea>
+                <textarea placeholder="What has moved forward and what has not" name="progress_explain" rows="2" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['progress_explain'] ?? '') ?></textarea>
               </div>
             </div>
 
@@ -965,9 +965,9 @@ foreach ($session_rows as $s):
                     foreach ($challenge_rows as $row):
                   ?>
                     <tr>
-                      <td><input type="text" name="challenge_text[]" value="<?= h($row['challenge'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Low teacher uptake" type="text" name="challenge_text[]" value="<?= h($row['challenge'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?= fb_select('challenge_urgency[]', $fb_urgency_options, (string)($row['urgency'] ?? ''), $fb_locked, '-') ?></td>
-                      <td><input type="text" name="challenge_support[]" value="<?= h($row['support'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
+                      <td><input placeholder="e.g. Introduction to a school network" type="text" name="challenge_support[]" value="<?= h($row['support'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>></td>
                       <td><?php if (!$fb_locked): ?><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button><?php endif; ?></td>
                     </tr>
                   <?php endforeach; ?>
@@ -980,7 +980,7 @@ foreach ($session_rows as $s):
               <div data-form-tab="Support &amp; feedback" class="fb-section-title"><span class="fb-num">8</span> Future Support Needs</div>
               <div class="fb-field">
                 <label>Which areas would you like additional mentorship on?</label>
-                <textarea name="future_support" rows="2" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['future_support'] ?? '') ?></textarea>
+                <textarea placeholder="e.g. Fundraising, hiring, product design" name="future_support" rows="2" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['future_support'] ?? '') ?></textarea>
               </div>
             </div>
 
@@ -993,7 +993,7 @@ foreach ($session_rows as $s):
                 </div>
                 <div class="fb-field">
                   <label>Comments (optional)</label>
-                  <input type="text" name="satisfaction_comments" value="<?= h($fb['satisfaction_comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>>
+                  <input placeholder="Tell us why you chose this rating" type="text" name="satisfaction_comments" value="<?= h($fb['satisfaction_comments'] ?? '') ?>" <?= $fb_locked ? 'disabled' : '' ?>>
                 </div>
               </div>
               <div class="fb-field" style="margin-top:8px">
@@ -1014,11 +1014,11 @@ foreach ($session_rows as $s):
               <div class="fb-grid-2">
                 <div class="fb-field">
                   <label>What could Hive Colab do to improve the mentorship programme?</label>
-                  <textarea name="feedback_for_admin" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['feedback_for_admin'] ?? '') ?></textarea>
+                  <textarea placeholder="Your suggestions for the programme team" name="feedback_for_admin" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['feedback_for_admin'] ?? '') ?></textarea>
                 </div>
                 <div class="fb-field">
                   <label>What could the mentor do differently in future sessions?</label>
-                  <textarea name="mentor_could_improve" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['mentor_could_improve'] ?? '') ?></textarea>
+                  <textarea placeholder="One or two practical suggestions" name="mentor_could_improve" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['mentor_could_improve'] ?? '') ?></textarea>
                 </div>
               </div>
             </div>
@@ -1300,10 +1300,10 @@ function toggleExpand(sessionId, panelId) {
 //  Session report template: dynamic repeatable rows + draft/submit modes
 // ---------------------------------------------------------------
 const fbRowTemplates = {
-  discussion: '<tr><td><input type="text" name="discussion_area[]"></td><td><select name="discussion_helpful[]" class="form-control"><option value="">&mdash;</option><option value="5">5 - Extremely Helpful</option><option value="4">4 - Very Helpful</option><option value="3">3 - Helpful</option><option value="2">2 - Slightly Helpful</option><option value="1">1 - Not Helpful</option></select></td><td><input type="text" name="discussion_comments[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
-  assess: '<tr><td><input type="text" name="assess_area[]"></td><td><select name="assess_rating[]" class="form-control"><option value="">&mdash;</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></td><td><input type="text" name="assess_comments[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
-  action: '<tr><td><input type="text" name="action_item[]"></td><td><input type="text" name="action_responsible[]"></td><td><input type="text" name="action_timeline[]"></td><td><select name="action_confidence[]" class="form-control"><option value="">&mdash;</option><option value="very_confident">Very Confident</option><option value="confident">Confident</option><option value="somewhat_confident">Somewhat Confident</option><option value="not_confident">Not Confident</option></select></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
-  challenge: '<tr><td><input type="text" name="challenge_text[]"></td><td><select name="challenge_urgency[]" class="form-control"><option value="">&mdash;</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></td><td><input type="text" name="challenge_support[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>'
+  discussion: '<tr><td><input placeholder="e.g. Pricing" type="text" name="discussion_area[]"></td><td><select name="discussion_helpful[]" class="form-control"><option value="">&mdash;</option><option value="5">5 - Extremely Helpful</option><option value="4">4 - Very Helpful</option><option value="3">3 - Helpful</option><option value="2">2 - Slightly Helpful</option><option value="1">1 - Not Helpful</option></select></td><td><input placeholder="What was discussed" type="text" name="discussion_comments[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
+  assess: '<tr><td><input placeholder="e.g. Sales plan" type="text" name="assess_area[]"></td><td><select name="assess_rating[]" class="form-control"><option value="">&mdash;</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></td><td><input placeholder="Reason for this rating" type="text" name="assess_comments[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
+  action: '<tr><td><input placeholder="e.g. Interview ten customers" type="text" name="action_item[]"></td><td><input placeholder="e.g. Sarah Namusoke" type="text" name="action_responsible[]"></td><td><input placeholder="e.g. Within two weeks" type="text" name="action_timeline[]"></td><td><select name="action_confidence[]" class="form-control"><option value="">&mdash;</option><option value="very_confident">Very Confident</option><option value="confident">Confident</option><option value="somewhat_confident">Somewhat Confident</option><option value="not_confident">Not Confident</option></select></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>',
+  challenge: '<tr><td><input placeholder="e.g. Low teacher uptake" type="text" name="challenge_text[]"></td><td><select name="challenge_urgency[]" class="form-control"><option value="">&mdash;</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></td><td><input placeholder="e.g. Introduction to a school network" type="text" name="challenge_support[]"></td><td><button type="button" class="fb-repeat-remove" onclick="fbRemoveRow(this)"><i class="fa fa-times"></i></button></td></tr>'
 };
 
 function fbAddRow(btn, type) {

@@ -508,7 +508,7 @@ $status_badge = [
                     type="text"
                     name="search"
                     class="form-control"
-                    placeholder="Name, description, deliverable, responsible person..."
+                    placeholder="Name or person..."
                     value="<?php echo h($search); ?>"
                 >
             </div>

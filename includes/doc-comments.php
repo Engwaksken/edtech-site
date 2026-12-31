@@ -624,7 +624,7 @@ function dc_render_thread(array $thread, array $opts): void
         echo '<input type="hidden" name="action" value="add_doc_comment">' . $hiddenHtml;
         echo '<input type="hidden" name="parent_id" value="' . (int)$c['id'] . '">';
         echo '<label for="' . $rid . '" class="dc-label">Reply to ' . dc_h($c['author_name']) . '</label>';
-        echo '<textarea id="' . $rid . '" name="body" rows="2" maxlength="' . DC_MAX_LENGTH . '" required></textarea>';
+        echo '<textarea placeholder="Write your reply" id="' . $rid . '" name="body" rows="2" maxlength="' . DC_MAX_LENGTH . '" required></textarea>';
         echo '<div class="dc-form-actions"><button type="submit" class="btn btn-primary btn-sm">Post reply</button></div>';
         echo '</form></details>';
 

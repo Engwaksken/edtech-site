@@ -485,7 +485,7 @@ if ($CAN_MANAGE_INTERVIEWS) {
                   </div>
                   <div class="form-group full q-options-group" style="<?= in_array($q['type']??'', ['select','radio','checkbox']) ? '' : 'display:none' ?>">
                     <label class="form-label">Options (one per line)</label>
-                    <textarea class="form-control q-options" data-qi="<?= $qi ?>" rows="3"><?= iv_h(implode("\n", $q['options'] ?? [])) ?></textarea>
+                    <textarea placeholder="Option 1&#10;Option 2&#10;Option 3" class="form-control q-options" data-qi="<?= $qi ?>" rows="3"><?= iv_h(implode("\n", $q['options'] ?? [])) ?></textarea>
                   </div>
                 </div>
               </div>

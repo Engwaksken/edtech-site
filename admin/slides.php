@@ -252,22 +252,22 @@ $site_name = function_exists('get_setting')
 
 <div class="form-group full">
   <label>Title</label>
-  <input data-form-tab="Text" type="text" name="title" id="f_title" class="form-control">
+  <input placeholder="e.g. Building EdTech for every learner" data-form-tab="Text" type="text" name="title" id="f_title" class="form-control">
 </div>
 
 <div class="form-group full">
   <label>Subtitle</label>
-  <textarea name="subtitle" id="f_subtitle" class="form-control" rows="3"></textarea>
+  <textarea placeholder="One or two sentences under the title" name="subtitle" id="f_subtitle" class="form-control" rows="3"></textarea>
 </div>
 
 <div class="form-group">
   <label>Button Text</label>
-  <input type="text" name="button_text" id="f_button_text" class="form-control">
+  <input placeholder="e.g. Apply now" type="text" name="button_text" id="f_button_text" class="form-control">
 </div>
 
 <div class="form-group">
   <label>Button Link</label>
-  <input type="text" name="button_link" id="f_button_link" class="form-control">
+  <input placeholder="https://example.com or /apply" type="text" name="button_link" id="f_button_link" class="form-control">
 </div>
 
 <div class="form-group">
@@ -340,7 +340,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
   <label>Overlay Opacity</label>
 
-  <input type="number"
+  <input placeholder="0 to 1, e.g. 0.45" type="number"
          step="0.05"
          min="0"
          max="1"
@@ -353,7 +353,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
   <label>Sort Order</label>
 
-  <input type="number"
+  <input placeholder="e.g. 1 (lower numbers show first)" type="number"
          name="sort_order"
          id="f_sort_order"
          class="form-control"
