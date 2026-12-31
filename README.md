@@ -84,6 +84,7 @@ Full database and upload-volume encryption is a separate hosting/storage configu
 ```bash
 php tests/security-check.php
 php tests/environment-check.php
+php tests/access-check.php
 php tests/audit-check.php
 composer audit --locked --no-interaction
 composer check-platform-reqs --no-interaction

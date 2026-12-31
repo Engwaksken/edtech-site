@@ -17,6 +17,9 @@ if (
     session_start();
 }
 
+// Sign-in and the Referrals page permission are both checked here.
+require_once __DIR__ . '/auth.php';
+
 
 if (!function_exists('arp_admin_referrals_url')) {
     function arp_admin_referrals_url(): string
