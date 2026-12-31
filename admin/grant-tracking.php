@@ -337,7 +337,7 @@ if (
                 <th>Status</th>
                 <th>Downloaded</th>
                 <th>Signed Copy</th>
-                <th></th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>

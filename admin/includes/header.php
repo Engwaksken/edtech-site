@@ -3,6 +3,13 @@ $admin_base_url = isset($admin_base_url) ? rtrim((string)$admin_base_url, '/') :
 $favicon_path = rtrim(defined('SITE_URL') ? SITE_URL : dirname($admin_base_url), '/') . '/assets/images/favicon.png';
 $document_title = $document_title ?? (($page_title ?? 'Admin') . ' - Admin');
 $page_title = $page_title ?? 'Admin'; $page_description = $page_description ?? ''; $page_icon = $page_icon ?? 'fa-solid fa-table-cells-large';
+// Top bar values. Pages may set any of these before including this file.
+$site_url = $site_url ?? (defined('SITE_URL') ? rtrim((string)SITE_URL, '/') : '');
+$unread_messages = (int)(is_scalar($unread_messages ?? 0) ? ($unread_messages ?? 0) : 0);
+$admin_full_name = trim((string)($ADMIN['full_name'] ?? $_SESSION['admin_name'] ?? '')) ?: 'Administrator';
+$admin_first_name = explode(' ', $admin_full_name)[0];
+$admin_initial = mb_strtoupper(mb_substr($admin_full_name, 0, 1));
+$admin_role_label = ucwords(str_replace(['-', '_'], ' ', (string)($ADMIN['role'] ?? $_SESSION['admin_role'] ?? '')));
 $extra_css = isset($extra_css) && is_array($extra_css) ? $extra_css : []; $extra_head = $extra_head ?? ''; $body_class = $body_class ?? '';
 ?>
 <!DOCTYPE html>
@@ -165,21 +172,7 @@ if (is_file($sidebarFile)) {
 
                 <div class="avatar-circle">
 
-                    <?php if (
-                        $admin_photo !== ''
-                        && admin_file_exists($admin_photo)
-                    ): ?>
-
-                        <img
-                            src="<?= h(admin_asset_url($admin_photo)) ?>"
-                            alt="<?= h($admin_full_name) ?>"
-                        >
-
-                    <?php else: ?>
-
-                        <?= h($admin_initial) ?>
-
-                    <?php endif; ?>
+                    <?= h($admin_initial) ?>
 
                 </div>
 
@@ -248,5 +241,24 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+});
+
+// Pop-ups on the milestone pages (div.modal > .modal-content). A page may
+// define its own versions; these are only used when it does not.
+window.openModal = window.openModal || function (id) {
+    var modal = document.getElementById(id);
+    if (!modal) { return; }
+    modal.classList.add('show');
+    modal.style.display = 'block';
+};
+window.closeModal = window.closeModal || function (id) {
+    var modal = document.getElementById(id);
+    if (!modal) { return; }
+    modal.classList.remove('show');
+    modal.style.display = '';
+};
+document.addEventListener('keydown', function (event) {
+    var modal = event.key === 'Escape' && document.querySelector('.modal.show[id]');
+    if (modal) { window.closeModal(modal.id); }
 });
 </script>

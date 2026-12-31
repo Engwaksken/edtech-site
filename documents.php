@@ -512,7 +512,7 @@ $has_docs    = !empty($docs_arr);
       <i class="fa <?= $doc['is_visible_to_investors']?'fa-eye':'fa-eye-slash' ?>"></i>
       <?= $doc['is_visible_to_investors'] ? 'Visible to investors' : 'Private' ?>
     </div>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:6px" data-action-menu>
       <?php if ($doc['version_count'] > 1): ?>
         <button type="button" class="btn btn-outline btn-sm js-show-versions" title="Version history"
                 data-doc-name="<?= h((string)$doc['doc_name']) ?>" data-doc-group="<?= h((string)$doc['doc_group']) ?>">
@@ -620,7 +620,7 @@ $has_docs    = !empty($docs_arr);
       <i class="fa fa-link"></i>
       <a href="sessions" style="color:var(--muted);text-decoration:none">View session</a>
     </div>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:6px" data-action-menu>
       <a href="includes/portal-process.php?action=session_report_pdf&id=<?= (int)$rep['id'] ?>" class="btn btn-outline btn-sm" title="Download as PDF" target="_blank">
         <i class="fa fa-file-pdf"></i>
       </a>

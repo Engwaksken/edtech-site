@@ -1469,7 +1469,7 @@ body.dlv-modal-open{overflow:hidden}
                     <div class="dlv-bar" role="progressbar" aria-valuenow="<?= $rowProgress ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><span style="width:<?= $rowProgress ?>%"></span></div>
                     <small><?= $rowProgress ?>%</small>
                     <?php if ($canUpdateRow): ?>
-                    <button type="button" class="btn btn-primary btn-sm dlv-icon-btn"
+                    <span data-action-menu><button type="button" class="btn btn-primary btn-sm dlv-icon-btn"
                         title="Update progress" aria-label="Update progress for <?= h((string)$r['deliverable_name']) ?>"
                         data-progress-update
                         data-id="<?= (int)$r['id'] ?>"
@@ -1479,7 +1479,7 @@ body.dlv-modal-open{overflow:hidden}
                         data-progress="<?= $rowProgress ?>"
                         data-notes="<?= h($rowNotes) ?>">
                         <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                    </button>
+                    </button></span>
                     <?php endif; ?>
                 </div>
                 <?php if ($rowNotes !== ''): ?>

@@ -833,7 +833,7 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
 
   <div class="overview-table-wrap">
   <table class="rl-table">
-    <thead><tr><th>Type</th><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+    <thead><tr><th>Type</th><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
     <tbody>
     <?php if (!$overview_list): ?>
       <tr><td colspan="7" class="legacy-style-21c9146d0b">No reports submitted yet.</td></tr>
@@ -901,7 +901,7 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
   <?php else: ?>
     <div class="mr-table-scroll">
     <table class="rl-table">
-      <thead><tr><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+      <thead><tr><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
       <tbody>
       <?php foreach ($structured_list as $r):
           $rid = (int)$r['id'];
@@ -994,7 +994,7 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
   <?php else: ?>
     <div class="table-responsive mr-table-scroll">
       <table class="rl-table">
-        <thead><tr><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Uploaded</th><th>File</th></tr></thead>
+        <thead><tr><th>Title</th><th>Mentor</th><th>Venture</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
         <tbody>
         <?php foreach ($uploaded_pdf_reports as $pdfReport): ?>
           <tr>
@@ -1301,7 +1301,7 @@ $mrDocIndex = 0;
           </div>
         </div>
 
-        <div class="mr-doc-actions">
+        <div class="mr-doc-actions" data-action-menu>
           <?php if (strtolower((string)$rep['file_ext']) === 'pdf'): ?>
             <a href="includes/process-mentor-reports.php?action=preview_report&id=<?= $rid ?>" target="_blank" rel="noopener" class="report-file-pill" title="Preview <?= h($rep['file_name']) ?>"><i class="fa fa-eye"></i> <span><?= h($rep['file_name']) ?></span></a>
             <a href="includes/process-mentor-reports.php?action=download_report&id=<?= $rid ?>" class="btn btn-sm btn-secondary" title="Download PDF"><i class="fa fa-download"></i></a>

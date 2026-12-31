@@ -14,8 +14,15 @@ $a11yw_js_src   = htmlspecialchars($a11yw_base . '/assets/js/accessibility-widge
 // Large-screen scaling rides on this include because it is loaded by every page head.
 $a11yw_ls_css = dirname(__DIR__) . '/assets/css/large-screens.css';
 $a11yw_ls_href = htmlspecialchars($a11yw_base . '/assets/css/large-screens.css?v=' . (is_file($a11yw_ls_css) ? filemtime($a11yw_ls_css) : 1), ENT_QUOTES, 'UTF-8');
+// So do the shared interface polish and the three-dot row action menus.
+$a11yw_ui_css = dirname(__DIR__) . '/assets/css/ui-polish.css';
+$a11yw_ui_js  = dirname(__DIR__) . '/assets/js/action-menu.js';
+$a11yw_ui_href = htmlspecialchars($a11yw_base . '/assets/css/ui-polish.css?v=' . (is_file($a11yw_ui_css) ? filemtime($a11yw_ui_css) : 1), ENT_QUOTES, 'UTF-8');
+$a11yw_ui_src  = htmlspecialchars($a11yw_base . '/assets/js/action-menu.js?v=' . (is_file($a11yw_ui_js) ? filemtime($a11yw_ui_js) : 1), ENT_QUOTES, 'UTF-8');
 ?>
 <link rel="stylesheet" href="<?= $a11yw_ls_href ?>">
+<link rel="stylesheet" href="<?= $a11yw_ui_href ?>">
 <link rel="stylesheet" href="<?= $a11yw_css_href ?>">
 <script src="<?= $a11yw_js_src ?>"></script>
+<script src="<?= $a11yw_ui_src ?>" defer></script>
 <?php require_once __DIR__ . '/theme-head.php'; ?>
