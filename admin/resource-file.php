@@ -15,6 +15,9 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 
 $conn->set_charset('utf8mb4');
 
+// Staff only: requires sign-in and the Resources page permission.
+require_once __DIR__ . '/includes/auth.php';
+
 $id   = (int)($_GET['id'] ?? 0);
 $mode = strtolower(trim((string)($_GET['mode'] ?? 'download')));
 

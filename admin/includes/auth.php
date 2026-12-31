@@ -54,7 +54,8 @@ if (!function_exists('auth_role_variants')) {
 if (!function_exists('require_admin_login')) {
     function require_admin_login(): void {
         if (empty($_SESSION['admin_id'])) {
-            header('Location: login');
+            $inIncludes = str_contains(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')), '/admin/includes/');
+            header('Location: ' . ($inIncludes ? '../login' : 'login'));
             exit;
         }
     }
@@ -479,3 +480,10 @@ if (!function_exists('admin_current_mentor_id')) {
         return ms_mentor_record_id($conn);
     }
 }
+
+/* --------------------------------------------------------------------------
+   Page permission gate: applies to every admin page and handler
+   -------------------------------------------------------------------------- */
+
+require_once __DIR__ . '/page-access.php';
+admin_enforce_script_access($conn);
