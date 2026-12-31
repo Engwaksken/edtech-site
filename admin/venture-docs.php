@@ -743,12 +743,12 @@ foreach ($docs_arr as $d) {
 
                         <div class="form-group full">
                             <label>Document Name <span class="req">*</span></label>
-                            <input type="text" name="doc_name" id="doc_name_input" class="form-control">
+                            <input placeholder="e.g. Certificate of incorporation" type="text" name="doc_name" id="doc_name_input" class="form-control">
                         </div>
 
                         <div class="form-group full">
                             <label>Description / Notes</label>
-                            <textarea name="description" class="form-control" rows="2"></textarea>
+                            <textarea placeholder="What this document is for" name="description" class="form-control" rows="2"></textarea>
                         </div>
 
                         <div class="form-group full">
@@ -822,7 +822,7 @@ foreach ($docs_arr as $d) {
             <div class="modal-body">
                 <div class="form-group full">
                     <label>Folder Name <span class="req">*</span></label>
-                    <input type="text" name="folder_name" class="form-control" required autofocus>
+                    <input placeholder="e.g. Financial documents" type="text" name="folder_name" class="form-control" required autofocus>
                 </div>
             </div>
 
@@ -853,7 +853,7 @@ foreach ($docs_arr as $d) {
             <div class="modal-body">
                 <div class="form-group full">
                     <label>Folder Name <span class="req">*</span></label>
-                    <input type="text" name="folder_name" id="rename_folder_name" class="form-control" required>
+                    <input placeholder="e.g. Financial documents" type="text" name="folder_name" id="rename_folder_name" class="form-control" required>
                 </div>
             </div>
 

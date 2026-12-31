@@ -113,13 +113,13 @@ $checklist_progress = static function (array $items, array $state): array {
         <?php ss_tab_open('general', $active_tab); ss_form_open('save_general', 'general', true); ?>
           <div class="form-grid form-grid-2">
             <div class="form-group"><label for="siteName">Site Name</label>
-              <input id="siteName" type="text" name="site_name" class="form-control" maxlength="190" value="<?= h($settings['site_name'] ?? '') ?>"></div>
+              <input placeholder="e.g. EdTech Fellowship Uganda" id="siteName" type="text" name="site_name" class="form-control" maxlength="190" value="<?= h($settings['site_name'] ?? '') ?>"></div>
             <div class="form-group"><label for="siteEmail">Site Email</label>
-              <input id="siteEmail" type="email" name="site_email" class="form-control" value="<?= h($settings['site_email'] ?? '') ?>"></div>
+              <input placeholder="e.g. info@example.org" id="siteEmail" type="email" name="site_email" class="form-control" value="<?= h($settings['site_email'] ?? '') ?>"></div>
             <div class="form-group"><label for="sitePhone">Site Phone</label>
-              <input id="sitePhone" type="text" name="site_phone" class="form-control" value="<?= h($settings['site_phone'] ?? '') ?>"></div>
+              <input placeholder="e.g. +256 700 123456" id="sitePhone" type="text" name="site_phone" class="form-control" value="<?= h($settings['site_phone'] ?? '') ?>"></div>
             <div class="form-group"><label for="siteAddress">Site Address</label>
-              <input id="siteAddress" type="text" name="site_address" class="form-control" value="<?= h($settings['site_address'] ?? '') ?>"></div>
+              <input placeholder="e.g. Plot 12, Kampala Road, Kampala" id="siteAddress" type="text" name="site_address" class="form-control" value="<?= h($settings['site_address'] ?? '') ?>"></div>
           </div>
 
           <div class="settings-upload-grid">
@@ -177,7 +177,7 @@ $checklist_progress = static function (array $items, array $state): array {
                   <label for="<?= h($key) ?>"><?= h($label) ?></label>
                   <div class="ss-color-input">
                     <input type="color" id="<?= h($key) ?>_picker" value="<?= h($theme[$key]) ?>" data-color-for="<?= h($key) ?>" aria-label="<?= h($label) ?> picker">
-                    <input type="text" id="<?= h($key) ?>" name="<?= h($key) ?>" class="form-control" value="<?= h($theme[$key]) ?>" pattern="#[0-9a-fA-F]{6}" maxlength="7" required data-theme-var="<?= h($key) ?>">
+                    <input placeholder="#fc7f10" type="text" id="<?= h($key) ?>" name="<?= h($key) ?>" class="form-control" value="<?= h($theme[$key]) ?>" pattern="#[0-9a-fA-F]{6}" maxlength="7" required data-theme-var="<?= h($key) ?>">
                   </div>
                   <small><?= h($hint) ?></small>
                 </div>
@@ -282,7 +282,7 @@ $checklist_progress = static function (array $items, array $state): array {
               </div>
               <div class="form-group">
                 <label for="legalHtml<?= h($legal_key) ?>">Page content (HTML)</label>
-                <textarea id="legalHtml<?= h($legal_key) ?>" name="legal_<?= h($legal_key) ?>_html" class="form-control ss-legal-editor" rows="18" spellcheck="true"><?= h($legal_value) ?></textarea>
+                <textarea placeholder="Page text. Basic HTML is allowed" id="legalHtml<?= h($legal_key) ?>" name="legal_<?= h($legal_key) ?>_html" class="form-control ss-legal-editor" rows="18" spellcheck="true"><?= h($legal_value) ?></textarea>
                 <template id="legalStarter<?= h($legal_key) ?>"><?= legal_page_starter($legal_key, $legal_site_name, $legal_site_email) ?></template>
                 <div class="ss-legal-tools">
                   <button type="button" class="btn btn-secondary btn-sm" data-legal-starter="<?= h($legal_key) ?>"><i class="fa fa-magic"></i> Insert starter text</button>
@@ -317,7 +317,7 @@ $checklist_progress = static function (array $items, array $state): array {
             </div>
             <div class="form-group">
               <label for="popupPriority">Priority</label>
-              <input id="popupPriority" type="number" name="frontend_popup_priority" class="form-control" min="0" max="1000" step="1" value="<?= h($settings['frontend_popup_priority'] ?? '0') ?>">
+              <input placeholder="e.g. 1" id="popupPriority" type="number" name="frontend_popup_priority" class="form-control" min="0" max="1000" step="1" value="<?= h($settings['frontend_popup_priority'] ?? '0') ?>">
               <small>Higher values indicate higher priority when multiple popup campaigns are added.</small>
             </div>
             <div class="form-group">
@@ -332,7 +332,7 @@ $checklist_progress = static function (array $items, array $state): array {
             </div>
             <div class="form-group">
               <label for="popupDelay">Delay (seconds)</label>
-              <input id="popupDelay" type="number" name="frontend_popup_delay" class="form-control" min="0" max="3600" step="1" value="<?= h($settings['frontend_popup_delay'] ?? '0') ?>">
+              <input placeholder="e.g. 5" id="popupDelay" type="number" name="frontend_popup_delay" class="form-control" min="0" max="3600" step="1" value="<?= h($settings['frontend_popup_delay'] ?? '0') ?>">
               <small>Choose 0 to show immediately.</small>
             </div>
             <div class="form-group">
@@ -429,7 +429,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     </div>
                     <div class="form-group">
                       <label for="backupKeep">Copies to keep (per type)</label>
-                      <input id="backupKeep" type="number" name="backup_retention_count" class="form-control" min="1" max="365" value="<?= h($settings['backup_retention_count'] ?? '7') ?>">
+                      <input placeholder="e.g. 7" id="backupKeep" type="number" name="backup_retention_count" class="form-control" min="1" max="365" value="<?= h($settings['backup_retention_count'] ?? '7') ?>">
                     </div>
                   </div>
                   <label class="ss-inline"><input type="checkbox" name="backup_include_uploads" value="1" <?= ($settings['backup_include_uploads'] ?? '0') === '1' ? 'checked' : '' ?>> Include uploaded files in scheduled backups</label>
@@ -449,7 +449,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     <div class="form-group"><label for="rbRegion">Region</label>
                       <input id="rbRegion" type="text" name="backup_remote_region" class="form-control" value="<?= h($settings['backup_remote_region'] ?? '') ?>" placeholder="Same as AWS Go-Live"></div>
                     <div class="form-group"><label for="rbPrefix">Folder prefix</label>
-                      <input id="rbPrefix" type="text" name="backup_remote_prefix" class="form-control" value="<?= h($settings['backup_remote_prefix'] ?? 'backups') ?>"></div>
+                      <input placeholder="e.g. backups/" id="rbPrefix" type="text" name="backup_remote_prefix" class="form-control" value="<?= h($settings['backup_remote_prefix'] ?? 'backups') ?>"></div>
                     <div class="form-group"><label for="rbEndpoint">Custom endpoint (optional)</label>
                       <input id="rbEndpoint" type="url" name="backup_remote_endpoint" class="form-control" value="<?= h($settings['backup_remote_endpoint'] ?? '') ?>" placeholder="For S3-compatible storage"></div>
                   </div>
@@ -459,7 +459,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     <div class="form-group"><label for="rbAccess">Access key ID</label>
                       <input id="rbAccess" type="text" name="backup_remote_access_key" class="form-control" autocomplete="off" placeholder="<?= h(ss_mask(ss_secret($settings, 'backup_remote_access_key')) ?: 'AKIA…') ?>"></div>
                     <div class="form-group"><label for="rbSecret">Secret access key</label>
-                      <input id="rbSecret" type="password" name="backup_remote_secret_key" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'backup_remote_secret_key') !== '' ? 'Saved - leave blank to keep' : '' ?>"></div>
+                      <input id="rbSecret" type="password" name="backup_remote_secret_key" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'backup_remote_secret_key') !== '' ? 'Saved - leave blank to keep' : 'Paste the secret access key' ?>"></div>
                   </div>
                 </div>
               </div>
@@ -572,9 +572,9 @@ $checklist_progress = static function (array $items, array $state): array {
                     <div class="form-group"><label for="smtpHost">SMTP host</label>
                       <input id="smtpHost" type="text" name="smtp_host" class="form-control" value="<?= h($email_row['smtp_host'] ?? '') ?>" placeholder="smtp.sendgrid.net"></div>
                     <div class="form-group"><label for="smtpPort">Port</label>
-                      <input id="smtpPort" type="number" name="smtp_port" class="form-control" min="1" max="65535" value="<?= h($email_row['smtp_port'] ?? '587') ?>"></div>
+                      <input placeholder="e.g. 587" id="smtpPort" type="number" name="smtp_port" class="form-control" min="1" max="65535" value="<?= h($email_row['smtp_port'] ?? '587') ?>"></div>
                     <div class="form-group"><label for="smtpUser">Username</label>
-                      <input id="smtpUser" type="text" name="smtp_user" class="form-control" autocomplete="off" value="<?= h($email_row['smtp_user'] ?? '') ?>"></div>
+                      <input placeholder="Username from your email provider" id="smtpUser" type="text" name="smtp_user" class="form-control" autocomplete="off" value="<?= h($email_row['smtp_user'] ?? '') ?>"></div>
                     <div class="form-group"><label for="smtpPass">Password / API key</label>
                       <input id="smtpPass" type="password" name="smtp_password" class="form-control" autocomplete="new-password" placeholder="<?= !empty($email_row['smtp_password']) ? 'Saved - leave blank to keep' : '' ?>"></div>
                     <div class="form-group"><label for="smtpSecure">Encryption</label>
@@ -585,9 +585,9 @@ $checklist_progress = static function (array $items, array $state): array {
                         <option value="" <?= $sec === '' ? 'selected' : '' ?>>None</option>
                       </select></div>
                     <div class="form-group"><label for="fromEmail">Sender email</label>
-                      <input id="fromEmail" type="email" name="from_email" class="form-control" value="<?= h($email_row['from_email'] ?? '') ?>"></div>
+                      <input placeholder="e.g. hello@example.org" id="fromEmail" type="email" name="from_email" class="form-control" value="<?= h($email_row['from_email'] ?? '') ?>"></div>
                     <div class="form-group full"><label for="fromName">Sender name</label>
-                      <input id="fromName" type="text" name="from_name" class="form-control" value="<?= h($email_row['from_name'] ?? '') ?>"></div>
+                      <input placeholder="e.g. Hive Colab" id="fromName" type="text" name="from_name" class="form-control" value="<?= h($email_row['from_name'] ?? '') ?>"></div>
                   </div>
                   <?php if (!$encryption_ok): ?><small class="ss-bad">APP_ENCRYPTION_KEY is not set; a new SMTP password cannot be saved until it is.</small><?php endif; ?>
                   <?php if (!empty($settings['smtp_last_test'])): ?><small class="ss-muted">Last successful test: <?= h(substr($settings['smtp_last_test'], 3)) ?></small><?php endif; ?>
@@ -603,7 +603,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     <input id="gaId" type="text" name="analytics_ga_id" class="form-control" value="<?= h($ga_value) ?>" placeholder="G-XXXXXXXXXX">
                     <small>Leave blank to turn analytics off on the public site.</small></div>
                   <div class="form-group"><label for="imsUrl">Application portal (IMS) URL</label>
-                    <input id="imsUrl" type="url" name="integration_ims_url" class="form-control" value="<?= h($settings['integration_ims_url'] ?? 'https://ims.hivecolab.com/opportunity-embed.php?id=1') ?>">
+                    <input placeholder="https://apply.example.org" id="imsUrl" type="url" name="integration_ims_url" class="form-control" value="<?= h($settings['integration_ims_url'] ?? 'https://ims.hivecolab.com/opportunity-embed.php?id=1') ?>">
                     <small>Reference for the external application system embedded on /apply.</small></div>
                   <div class="form-group"><label for="imsContact">IMS owner / support contact</label>
                     <input id="imsContact" type="text" name="integration_ims_contact" class="form-control" value="<?= h($settings['integration_ims_contact'] ?? '') ?>" placeholder="Name, email or phone"></div>
@@ -611,7 +611,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     <input id="gcalClientId" type="text" name="google_calendar_client_id" class="form-control" value="<?= h($settings['google_calendar_client_id'] ?? '') ?>" autocomplete="off" placeholder="000000000000-….apps.googleusercontent.com">
                     <small>Used globally by calendar connections. A value in the server environment takes precedence.</small></div>
                   <div class="form-group full"><label for="gcalClientSecret">Google Calendar OAuth client secret</label>
-                    <input id="gcalClientSecret" type="password" name="google_calendar_client_secret" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'google_calendar_client_secret') !== '' ? 'Saved - leave blank to keep' : '' ?>">
+                    <input id="gcalClientSecret" type="password" name="google_calendar_client_secret" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'google_calendar_client_secret') !== '' ? 'Saved - leave blank to keep' : 'Paste the client secret' ?>">
                     <small>Stored encrypted. Leave blank to keep the saved secret. <a href="google-calendar-connect">Manage calendar connection</a>.</small></div>
                 </div>
               </div>
@@ -640,7 +640,7 @@ $checklist_progress = static function (array $items, array $state): array {
               <div class="form-grid form-grid-2">
                 <div class="form-group">
                   <label for="idleMinutes">Admin idle timeout (minutes)</label>
-                  <input id="idleMinutes" type="number" name="security_admin_idle_minutes" class="form-control" min="0" max="1440" value="<?= h($settings['security_admin_idle_minutes'] ?? '0') ?>">
+                  <input placeholder="e.g. 30" id="idleMinutes" type="number" name="security_admin_idle_minutes" class="form-control" min="0" max="1440" value="<?= h($settings['security_admin_idle_minutes'] ?? '0') ?>">
                   <small>Signs admins out after this long without activity. 0 turns it off.</small>
                 </div>
               </div>
@@ -729,10 +729,10 @@ $checklist_progress = static function (array $items, array $state): array {
               <?php endif; ?>
               <?php ss_form_open('uat_signoff', 'security'); ?>
                 <div class="form-grid form-grid-3">
-                  <div class="form-group"><label for="soName">Signed off by</label><input id="soName" type="text" name="uat_signoff_name" class="form-control" required maxlength="150"></div>
-                  <div class="form-group"><label for="soRole">Role / organisation</label><input id="soRole" type="text" name="uat_signoff_role" class="form-control" maxlength="150"></div>
+                  <div class="form-group"><label for="soName">Signed off by</label><input placeholder="Full name of the person signing off" id="soName" type="text" name="uat_signoff_name" class="form-control" required maxlength="150"></div>
+                  <div class="form-group"><label for="soRole">Role / organisation</label><input placeholder="e.g. Programme Manager, Hive Colab" id="soRole" type="text" name="uat_signoff_role" class="form-control" maxlength="150"></div>
                   <div class="form-group"><label for="soDate">Date</label><input id="soDate" type="date" name="uat_signoff_date" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
-                  <div class="form-group full"><label for="soNotes">Notes / conditions</label><textarea id="soNotes" name="uat_signoff_notes" class="form-control" rows="2" maxlength="2000"></textarea></div>
+                  <div class="form-group full"><label for="soNotes">Notes / conditions</label><textarea placeholder="Any conditions or follow-up items" id="soNotes" name="uat_signoff_notes" class="form-control" rows="2" maxlength="2000"></textarea></div>
                 </div>
                 <div class="ss-actions"><button type="submit" class="btn btn-primary"><i class="fa fa-signature"></i> Record Sign-off</button></div>
               </form>
@@ -765,7 +765,7 @@ $checklist_progress = static function (array $items, array $state): array {
                     <input id="awsAccess" type="text" name="aws_access_key" class="form-control" autocomplete="off" placeholder="<?= h(ss_mask(ss_secret($settings, 'aws_access_key')) ?: 'AKIA…') ?>">
                     <small>Leave blank to keep the saved key.</small></div>
                   <div class="form-group"><label for="awsSecret">Secret access key</label>
-                    <input id="awsSecret" type="password" name="aws_secret_key" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'aws_secret_key') !== '' ? 'Saved - leave blank to keep' : '' ?>"></div>
+                    <input id="awsSecret" type="password" name="aws_secret_key" class="form-control" autocomplete="new-password" placeholder="<?= ss_secret($settings, 'aws_secret_key') !== '' ? 'Saved - leave blank to keep' : 'Paste the secret access key' ?>"></div>
                   <div class="form-group full">
                     <label class="ss-inline"><input type="checkbox" name="aws_s3_documents_enabled" value="1" <?= ($settings['aws_s3_documents_enabled'] ?? '0') === '1' ? 'checked' : '' ?>> Store new venture documents in S3 (up to 500 MB each)</label>
                     <small>Existing local documents stay where they are. Run the connection test before switching this on.</small>
@@ -784,7 +784,7 @@ $checklist_progress = static function (array $items, array $state): array {
                       <?php foreach (['development', 'staging', 'production'] as $e): ?><option value="<?= $e ?>" <?= ($settings['app_environment'] ?? 'development') === $e ? 'selected' : '' ?>><?= ucfirst($e) ?></option><?php endforeach; ?>
                     </select></div>
                   <div class="form-group"><label for="prodUrl">Production URL</label>
-                    <input id="prodUrl" type="url" name="golive_production_url" class="form-control" value="<?= h($settings['golive_production_url'] ?? (defined('SITE_URL') ? SITE_URL : '')) ?>"></div>
+                    <input placeholder="https://www.example.org" id="prodUrl" type="url" name="golive_production_url" class="form-control" value="<?= h($settings['golive_production_url'] ?? (defined('SITE_URL') ? SITE_URL : '')) ?>"></div>
                   <div class="form-group"><label for="plannedDate">Planned go-live</label>
                     <input id="plannedDate" type="date" name="golive_planned_date" class="form-control" value="<?= h($settings['golive_planned_date'] ?? '') ?>"></div>
                   <div class="form-group"><label for="actualDate">Actual go-live</label>
@@ -831,7 +831,7 @@ $checklist_progress = static function (array $items, array $state): array {
           </select></div>
         <div class="form-group"><label for="uatDate">Tested on</label><input id="uatDate" type="date" name="tested_at" class="form-control"></div>
         <div class="form-group full"><label for="uatTester">Tester</label><input id="uatTester" type="text" name="tester" class="form-control" maxlength="150" placeholder="<?= h($_SESSION['admin_name'] ?? '') ?>"></div>
-        <div class="form-group full"><label for="uatNotes">Notes / defects</label><textarea id="uatNotes" name="notes" class="form-control" rows="4" maxlength="2000"></textarea></div>
+        <div class="form-group full"><label for="uatNotes">Notes / defects</label><textarea placeholder="Result, or what went wrong" id="uatNotes" name="notes" class="form-control" rows="4" maxlength="2000"></textarea></div>
       </div>
       <div class="ss-actions">
         <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>

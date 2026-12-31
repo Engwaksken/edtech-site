@@ -246,7 +246,7 @@ function media_url(?string $path): string
 
 <div class="filter-bar">
     <form method="GET" class="legacy-style-ae125572d5">
-        <input type="text" name="q" placeholder="Search name, sector, founder..." value="<?= h($search) ?>">
+        <input type="text" name="q" placeholder="Search ventures..." value="<?= h($search) ?>">
 
         <select name="status" onchange="this.form.submit()">
             <option value="">All Statuses</option>
@@ -576,7 +576,7 @@ function media_url(?string $path): string
 
 <div class="form-group">
     <label>Venture Name <span class="req">*</span></label>
-    <input type="text" name="name" id="ven_name" class="form-control" required>
+    <input placeholder="e.g. Bright Learners" type="text" name="name" id="ven_name" class="form-control" required>
 </div>
 
 <div class="form-group">
@@ -611,57 +611,57 @@ function media_url(?string $path): string
 
 <div class="form-group">
     <label>Sector / Industry</label>
-    <input type="text" name="sector" id="ven_sector" class="form-control">
+    <input placeholder="e.g. Digital literacy" type="text" name="sector" id="ven_sector" class="form-control">
 </div>
 
 <div class="form-group">
     <label>Country</label>
-    <input type="text" name="country" id="ven_country" class="form-control">
+    <input placeholder="e.g. Uganda" type="text" name="country" id="ven_country" class="form-control">
 </div>
 
 <div class="form-group">
     <label>Founded Year</label>
-    <input type="number" name="founded_year" id="ven_founded_year" class="form-control" min="1900" max="<?= date('Y') ?>">
+    <input placeholder="e.g. 2022" type="number" name="founded_year" id="ven_founded_year" class="form-control" min="1900" max="<?= date('Y') ?>">
 </div>
 
 <div class="form-group">
     <label>Location</label>
-    <input type="text" name="location" id="ven_location" class="form-control">
+    <input placeholder="e.g. Kampala, Uganda" type="text" name="location" id="ven_location" class="form-control">
 </div>
 
 <div class="form-group">
     <label>Website</label>
-    <input type="url" name="website" id="ven_website" class="form-control">
+    <input placeholder="https://example.com" type="url" name="website" id="ven_website" class="form-control">
 </div>
 
 <div class="form-group">
     <label>LinkedIn</label>
-    <input type="url" name="linkedin_url" id="ven_linkedin" class="form-control">
+    <input placeholder="https://linkedin.com/company/venture-name" type="url" name="linkedin_url" id="ven_linkedin" class="form-control">
 </div>
 
 <div class="form-group full">
     <label>Tagline</label>
-    <input type="text" name="tagline" id="ven_tagline" class="form-control">
+    <input placeholder="e.g. Quality lessons for all" type="text" name="tagline" id="ven_tagline" class="form-control">
 </div>
 
 <div class="form-group full">
     <label>Description / Problem Statement</label>
-    <textarea name="description" id="ven_description" class="form-control" rows="4"></textarea>
+    <textarea placeholder="The problem the venture solves and how" name="description" id="ven_description" class="form-control" rows="4"></textarea>
 </div>
 
 <div class="form-group full">
     <label>Impact Metric</label>
-    <textarea name="impact_metric" id="ven_impact_metric" class="form-control" rows="2"></textarea>
+    <textarea placeholder="e.g. 1,200 learners reached in 2025" name="impact_metric" id="ven_impact_metric" class="form-control" rows="2"></textarea>
 </div>
 
 <div class="form-group">
     <label>Funding Raised (USD)</label>
-    <input type="number" name="funding_raised" id="ven_funding" class="form-control" min="0" step="1000">
+    <input placeholder="e.g. 25000" type="number" name="funding_raised" id="ven_funding" class="form-control" min="0" step="1000">
 </div>
 
 <div class="form-group">
     <label>Funding Sought (USD)</label>
-    <input type="number" name="funding_sought" id="ven_funding_sought" class="form-control" min="0" step="1000">
+    <input placeholder="e.g. 50000" type="number" name="funding_sought" id="ven_funding_sought" class="form-control" min="0" step="1000">
 </div>
 
 <hr class="section-divider">
@@ -670,17 +670,17 @@ function media_url(?string $path): string
 
 <div class="form-group">
     <label>Co-Founder 1 Name</label>
-    <input type="text" name="cofounder1_name" id="ven_cofounder1_name" class="form-control">
+    <input placeholder="e.g. Sarah Namusoke" type="text" name="cofounder1_name" id="ven_cofounder1_name" class="form-control">
 </div>
 
 <div class="form-group">
     <label>Co-Founder 1 Email</label>
-    <input type="email" name="cofounder1_email" id="ven_cofounder1_email" class="form-control">
+    <input placeholder="founder@venture.com" type="email" name="cofounder1_email" id="ven_cofounder1_email" class="form-control">
 </div>
 
 <div class="form-group full">
     <label>Co-Founder 1 Contact / Phone</label>
-    <input type="text" name="cofounder1_contact" id="ven_cofounder1_contact" class="form-control">
+    <input placeholder="e.g. +256 700 123456" type="text" name="cofounder1_contact" id="ven_cofounder1_contact" class="form-control">
 </div>
 
 <hr class="section-divider">
@@ -689,17 +689,17 @@ function media_url(?string $path): string
 
 <div class="form-group">
     <label>Co-Founder 2 Name</label>
-    <input type="text" name="cofounder2_name" id="ven_cofounder2_name" class="form-control">
+    <input placeholder="e.g. Brian Okello" type="text" name="cofounder2_name" id="ven_cofounder2_name" class="form-control">
 </div>
 
 <div class="form-group">
     <label>Co-Founder 2 Email</label>
-    <input type="email" name="cofounder2_email" id="ven_cofounder2_email" class="form-control">
+    <input placeholder="founder@venture.com" type="email" name="cofounder2_email" id="ven_cofounder2_email" class="form-control">
 </div>
 
 <div class="form-group full">
     <label>Co-Founder 2 Contact / Phone</label>
-    <input type="text" name="cofounder2_contact" id="ven_cofounder2_contact" class="form-control">
+    <input placeholder="e.g. +256 700 123456" type="text" name="cofounder2_contact" id="ven_cofounder2_contact" class="form-control">
 </div>
 
 <div class="form-group full">
@@ -741,7 +741,7 @@ function media_url(?string $path): string
 
 <div class="form-group">
     <label>Portal Login Email</label>
-    <input type="email" name="portal_email" id="ven_portal_email" class="form-control">
+    <input placeholder="Email the venture signs in with" type="email" name="portal_email" id="ven_portal_email" class="form-control">
 </div>
 
 <div class="form-group">
@@ -792,7 +792,7 @@ function media_url(?string $path): string
 
 <div class="form-group full">
     <label>Admin Notes</label>
-    <textarea name="admin_notes" id="ven_notes" class="form-control" rows="2"></textarea>
+    <textarea placeholder="Internal notes. Only staff can see these" name="admin_notes" id="ven_notes" class="form-control" rows="2"></textarea>
 </div>
 
 </div>

@@ -1031,7 +1031,7 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
     <input type="hidden" name="action" value="upload_pdf_report">
     <input type="hidden" name="report_type" value="<?= h($tab) ?>">
     <div class="form-grid form-grid-2">
-      <div class="form-group full"><label>Report title <span class="req">*</span></label><input type="text" name="title" class="form-control" value="<?= h($meta['label']) ?>" required></div>
+      <div class="form-group full"><label>Report title <span class="req">*</span></label><input placeholder="e.g. Mentoring report, June" type="text" name="title" class="form-control" value="<?= h($meta['label']) ?>" required></div>
       <div class="form-group"><label>Mentor <span class="req">*</span></label><select name="mentor_id" class="form-control" required><option value="">Select mentor</option><?php foreach ($all_mentors_list as $m): ?><option value="<?= (int)$m['id'] ?>"><?= h($m['full_name']) ?></option><?php endforeach; ?></select></div>
       <?php if ($meta['scope'] === 'venture' || $meta['scope'] === 'session'): ?>
       <div class="form-group">
@@ -1048,7 +1048,7 @@ if (isset($report_types[$tab]) && $mentor_reports_has_type) {
       <div class="form-group"><label>Completed session</label><select name="session_id" class="form-control"><option value="">Not linked to a session</option><?php foreach ($my_sessions as $session): ?><option value="<?= (int)$session['id'] ?>"><?= h($session['title']) ?><?= !empty($session['scheduled_at']) ? ' - ' . h(date('j M Y', strtotime($session['scheduled_at']))) : '' ?></option><?php endforeach; ?></select></div>
       <?php endif; ?>
       <div class="form-group"><label>PDF file <span class="req">*</span></label><input type="file" name="report_file" class="form-control" accept="application/pdf,.pdf" required><small class="form-help">PDF only, maximum 20 MB. Uploading creates new records and never replaces existing files.</small></div>
-      <div class="form-group full"><label>Notes</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+      <div class="form-group full"><label>Notes</label><textarea placeholder="What this report covers" name="description" class="form-control" rows="3"></textarea></div>
     </div>
     <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> Upload PDF Report</button><button type="button" class="btn btn-secondary" onclick="toggleNewReportForm('pdf-<?= h($tab) ?>')">Cancel</button></div>
   </form>
@@ -1381,7 +1381,7 @@ $mrDocIndex = 0;
       <?php endif; ?>
       <div class="form-group <?= $CAN_UPLOAD_PDF ? '' : 'full' ?>"><label>Document title</label><input type="text" name="title" class="form-control" placeholder="Optional. File name is used when left blank."></div>
       <div class="form-group full"><label>Files <span class="req">*</span></label><input type="file" name="report_files[]" class="form-control" multiple required><small class="form-help">Select one or several files. Maximum 20 MB per file.</small></div>
-      <div class="form-group full"><label>Notes</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+      <div class="form-group full"><label>Notes</label><textarea placeholder="What this report covers" name="description" class="form-control" rows="2"></textarea></div>
     </div>
     <div class="legacy-style-c12dff4d2f">
       <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit</button>

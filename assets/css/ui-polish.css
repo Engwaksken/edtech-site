@@ -197,3 +197,6 @@ html body #riskRatingForm .tab-pane.rr-pane { display: block; opacity: 1; }
   html body .modal-overlay .modal-footer { flex-flow: row wrap; }
   html body .modal-overlay .modal-footer > .btn { flex: 1 1 130px; width: auto; min-width: 0; height: auto; }
 }
+
+/* Hints inside empty fields: readable, but lighter than typed text. */
+:where(.form-control, .q-control, .dlv-control, .rs-input)::placeholder { color: #687386; opacity: 1; }

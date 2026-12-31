@@ -74,21 +74,21 @@ show_flash('opportunities');
     <form method="POST" action="includes/process-opportunities.php">
         <input type="hidden" name="action" value="save"><input type="hidden" name="id">
         <div class="modal-body">
-            <div class="form-group"><label for="p_title">Title <span class="req">*</span></label><input data-form-tab="Opportunity" id="p_title" name="title" class="form-control" maxlength="255" required></div>
+            <div class="form-group"><label for="p_title">Title <span class="req">*</span></label><input placeholder="e.g. EdTech Innovation Grant 2027" data-form-tab="Opportunity" id="p_title" name="title" class="form-control" maxlength="255" required></div>
             <div class="form-grid form-grid-2">
                 <div class="form-group"><label for="p_type">Type <span class="req">*</span></label><select id="p_type" name="type" class="form-control" required><option value="">Select…</option>
                     <?php foreach (ECO_OPPORTUNITY_TYPES as $k => [$l]): ?><option value="<?= h($k) ?>"><?= h($l) ?></option><?php endforeach; ?></select></div>
                 <div class="form-group"><label for="p_deadline">Deadline <span class="req">*</span></label><input id="p_deadline" type="date" name="deadline" class="form-control" required></div>
                 <div class="form-group"><label for="p_org">Organisation in the directory</label><select id="p_org" name="organisation_id" class="form-control"><option value="">Not listed</option>
                     <?php foreach ($orgs as $o): ?><option value="<?= (int)$o['id'] ?>"><?= h($o['name']) ?></option><?php endforeach; ?></select></div>
-                <div class="form-group"><label for="p_orgname">Or type its name</label><input id="p_orgname" name="organisation_name" class="form-control" maxlength="190"></div>
+                <div class="form-group"><label for="p_orgname">Or type its name</label><input placeholder="Type the name if it is not listed" id="p_orgname" name="organisation_name" class="form-control" maxlength="190"></div>
                 <div class="form-group"><label for="p_link">Link to apply or read more <span class="req">*</span></label><input id="p_link" type="url" name="link" class="form-control" maxlength="500" placeholder="https://" required></div>
                 <div class="form-group"><label for="p_amount">Amount or value</label><input id="p_amount" name="amount" class="form-control" maxlength="120" placeholder="e.g. Up to UGX 50 million"></div>
                 <div class="form-group"><label for="p_location">Location</label><input id="p_location" name="location" class="form-control" maxlength="190" placeholder="e.g. Kampala, Online"></div>
                 <div class="form-group"><label for="p_status">Status</label><select id="p_status" name="status" class="form-control"><option value="draft">Draft</option><option value="published">Published</option><option value="closed">Closed</option></select></div>
             </div>
-            <div class="form-group"><label for="p_summary">Summary</label><textarea data-form-tab="Description" id="p_summary" name="summary" class="form-control" rows="3"></textarea></div>
-            <div class="form-group"><label for="p_eligibility">Who can apply</label><textarea id="p_eligibility" name="eligibility" class="form-control" rows="2"></textarea></div>
+            <div class="form-group"><label for="p_summary">Summary</label><textarea placeholder="Two or three sentences on what is offered" data-form-tab="Description" id="p_summary" name="summary" class="form-control" rows="3"></textarea></div>
+            <div class="form-group"><label for="p_eligibility">Who can apply</label><textarea placeholder="e.g. Ugandan EdTech ventures with a working product" id="p_eligibility" name="eligibility" class="form-control" rows="2"></textarea></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary" data-ea-close>Cancel</button><button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button></div>
     </form>

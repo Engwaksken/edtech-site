@@ -302,62 +302,62 @@ $site_name = function_exists('get_setting')
 
           <div class="form-group full">
             <label>Startup Name <span class="req">*</span></label>
-            <input type="text" name="name" id="f_name" class="form-control" required>
+            <input placeholder="e.g. Bright Learners" type="text" name="name" id="f_name" class="form-control" required>
           </div>
 
           <div class="form-group full">
             <label>Tagline</label>
-            <input type="text" name="tagline" id="f_tagline" class="form-control">
+            <input placeholder="e.g. Quality lessons for all" type="text" name="tagline" id="f_tagline" class="form-control">
           </div>
 
           <div class="form-group full">
             <label>Description</label>
-            <textarea name="description" id="f_description" class="form-control" rows="4"></textarea>
+            <textarea placeholder="The problem you solve and how" name="description" id="f_description" class="form-control" rows="4"></textarea>
           </div>
 
           <div class="form-group">
             <label>Sector / Focus Area</label>
-            <input data-form-tab="Business &amp; contact" type="text" name="sector" id="f_sector" class="form-control">
+            <input placeholder="e.g. Digital literacy" data-form-tab="Business &amp; contact" type="text" name="sector" id="f_sector" class="form-control">
           </div>
 
           <div class="form-group">
             <label>Stage</label>
-            <input type="text" name="stage" id="f_stage" class="form-control">
+            <input placeholder="e.g. Early growth" type="text" name="stage" id="f_stage" class="form-control">
           </div>
 
           <div class="form-group">
             <label>Website</label>
-            <input type="url" name="website" id="f_website" class="form-control">
+            <input placeholder="https://example.com" type="url" name="website" id="f_website" class="form-control">
           </div>
 
           <div class="form-group">
             <label>Email</label>
-            <input type="email" name="email" id="f_email" class="form-control">
+            <input placeholder="founder@venture.com" type="email" name="email" id="f_email" class="form-control">
           </div>
 
           <div class="form-group">
             <label>Phone</label>
-            <input type="text" name="phone" id="f_phone" class="form-control">
+            <input placeholder="e.g. +256 700 123456" type="text" name="phone" id="f_phone" class="form-control">
           </div>
 
           <div class="form-group">
             <label>Location</label>
-            <input type="text" name="location" id="f_location" class="form-control" value="Uganda">
+            <input placeholder="e.g. Kampala, Uganda" type="text" name="location" id="f_location" class="form-control" value="Uganda">
           </div>
 
           <div class="form-group">
             <label>Founded Year</label>
-            <input type="number" name="founded_year" id="f_founded_year" class="form-control" min="1900" max="2100">
+            <input placeholder="e.g. 2022" type="number" name="founded_year" id="f_founded_year" class="form-control" min="1900" max="2100">
           </div>
 
           <div class="form-group">
             <label>Sort Order</label>
-            <input type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
+            <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
           </div>
 
           <div class="form-group full">
             <label>Impact Metric</label>
-            <input data-form-tab="Impact &amp; media" type="text" name="impact_metric" id="f_impact" class="form-control">
+            <input placeholder="e.g. 1,200 learners reached in 2025" data-form-tab="Impact &amp; media" type="text" name="impact_metric" id="f_impact" class="form-control">
           </div>
 
           <div class="form-group">

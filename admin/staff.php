@@ -449,17 +449,17 @@ $site_name = function_exists('get_setting')
 
         <div class="form-group">
           <label>Full Name <span class="req">*</span></label>
-          <input type="text" name="full_name" id="f_full_name" class="form-control" required>
+          <input placeholder="e.g. Sarah Namusoke" type="text" name="full_name" id="f_full_name" class="form-control" required>
         </div>
 
         <div class="form-group">
           <label>Title / Role</label>
-          <input type="text" name="title" id="f_title" class="form-control">
+          <input placeholder="e.g. Programme Manager" type="text" name="title" id="f_title" class="form-control">
         </div>
 
         <div class="form-group">
           <label>Organization</label>
-          <input type="text" name="organization" id="f_organization" class="form-control">
+          <input placeholder="e.g. Hive Colab" type="text" name="organization" id="f_organization" class="form-control">
         </div>
 
         <div class="form-group">
@@ -473,17 +473,17 @@ $site_name = function_exists('get_setting')
 
         <div class="form-group full">
           <label>Expertise / Skills</label>
-          <input type="text" name="expertise" id="f_expertise" class="form-control">
+          <input placeholder="e.g. Fundraising, product design" type="text" name="expertise" id="f_expertise" class="form-control">
         </div>
 
         <div class="form-group full">
           <label>Bio</label>
-          <textarea name="bio" id="f_bio" class="form-control" rows="4"></textarea>
+          <textarea placeholder="Short background, experience and interests" name="bio" id="f_bio" class="form-control" rows="4"></textarea>
         </div>
 
         <div class="form-group">
           <label>Email</label>
-          <input type="email" name="email" id="f_email" class="form-control" oninput="suggestUsername()">
+          <input placeholder="name@example.com" type="email" name="email" id="f_email" class="form-control" oninput="suggestUsername()">
         </div>
 
         <div class="form-group">
@@ -498,7 +498,7 @@ $site_name = function_exists('get_setting')
 
         <div class="form-group">
           <label>Sort Order</label>
-          <input type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
+          <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
         </div>
 
         <div class="form-group">

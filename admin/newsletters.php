@@ -1045,7 +1045,7 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
                 <div class="hero-section-title">Background Color</div>
                 <div class="color-pick-row">
                   <input type="color" id="heroBgColorPicker" value="<?= h($hero_bg_color) ?>" oninput="NL.applyHeroBgColor(this.value)">
-                  <input type="text" name="newsletter_hero_bg_color" id="heroBgColorText" class="nl-form-control" value="<?= h($hero_bg_color) ?>" oninput="NL.syncHeroBgText()">
+                  <input placeholder="#ffffff" type="text" name="newsletter_hero_bg_color" id="heroBgColorText" class="nl-form-control" value="<?= h($hero_bg_color) ?>" oninput="NL.syncHeroBgText()">
                 </div>
               </div>
 
@@ -1064,7 +1064,7 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
                 <label class="nl-check-row"><input type="checkbox" name="newsletter_hero_bg_overlay" value="1" id="heroOverlayCb" <?= $hero_overlay==='1'?'checked':'' ?> onchange="NL.updateOverlayPreview()"> Enable overlay</label>
                 <div class="color-pick-row nl-mt-xs">
                   <input type="color" id="heroOverlayColorPicker" value="<?= h($hero_overlay_color) ?>" oninput="NL.applyHeroOverlayColor(this.value)">
-                  <input type="text" name="newsletter_hero_bg_overlay_color" id="heroOverlayColorText" class="nl-form-control" value="<?= h($hero_overlay_color) ?>" oninput="NL.syncHeroOverlayText()">
+                  <input placeholder="#000000" type="text" name="newsletter_hero_bg_overlay_color" id="heroOverlayColorText" class="nl-form-control" value="<?= h($hero_overlay_color) ?>" oninput="NL.syncHeroOverlayText()">
                 </div>
                 <label class="nl-mt-xs">Opacity: <span id="opacityLabel"><?= $hero_overlay_opacity ?></span>%</label>
                 <input type="range" min="0" max="100" value="<?= $hero_overlay_opacity ?>" id="heroOpacityRange" oninput="NL.syncOpacity(this.value)">
@@ -1073,9 +1073,9 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
 
               <div class="hero-control-section">
                 <div class="hero-section-title">Text Content</div>
-                <div class="nl-form-group"><label>Badge Label</label><input type="text" name="newsletter_hero_label" class="nl-form-control" value="<?= h($hero_label) ?>" oninput="$('prevLabel').textContent=this.value"></div>
-                <div class="nl-form-group"><label>Title</label><input type="text" name="newsletter_hero_title" class="nl-form-control" value="<?= h($hero_title) ?>" oninput="$('prevTitle').textContent=this.value"></div>
-                <div class="nl-form-group"><label>Subtitle</label><textarea name="newsletter_hero_subtitle" class="nl-form-control" rows="3" oninput="$('prevSubtitle').textContent=this.value"><?= h($hero_subtitle) ?></textarea></div>
+                <div class="nl-form-group"><label>Badge Label</label><input placeholder="e.g. Newsletter" type="text" name="newsletter_hero_label" class="nl-form-control" value="<?= h($hero_label) ?>" oninput="$('prevLabel').textContent=this.value"></div>
+                <div class="nl-form-group"><label>Title</label><input placeholder="e.g. Stories from the fellowship" type="text" name="newsletter_hero_title" class="nl-form-control" value="<?= h($hero_title) ?>" oninput="$('prevTitle').textContent=this.value"></div>
+                <div class="nl-form-group"><label>Subtitle</label><textarea placeholder="One or two sentences under the title" name="newsletter_hero_subtitle" class="nl-form-control" rows="3" oninput="$('prevSubtitle').textContent=this.value"><?= h($hero_subtitle) ?></textarea></div>
               </div>
 
               <button type="submit" class="btn btn-primary nlp-full"><i class="fa fa-save" aria-hidden="true"></i> Save hero banner</button>
@@ -1109,10 +1109,10 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
       <input type="hidden" name="save_recipients" id="nl_save_recipients" value="0">
 
       <div class="nl-builder-top-fields">
-        <div class="nl-form-group"><label>Subject <span class="nl-required">*</span></label><input type="text" name="subject" id="nl_subject" class="nl-form-control" required></div>
-        <div class="nl-form-group"><label>Preheader</label><input type="text" name="preheader" id="nl_preheader" class="nl-form-control"></div>
-        <div class="nl-form-group"><label>From Name</label><input type="text" name="from_name" id="nl_from_name" class="nl-form-control" value="<?= h($site_name) ?>"></div>
-        <div class="nl-form-group"><label>From Email</label><input type="email" name="from_email" id="nl_from_email" class="nl-form-control" value="<?= h($from_email) ?>"></div>
+        <div class="nl-form-group"><label>Subject <span class="nl-required">*</span></label><input placeholder="e.g. Applications are now open" type="text" name="subject" id="nl_subject" class="nl-form-control" required></div>
+        <div class="nl-form-group"><label>Preheader</label><input placeholder="Short preview text shown after the subject" type="text" name="preheader" id="nl_preheader" class="nl-form-control"></div>
+        <div class="nl-form-group"><label>From Name</label><input placeholder="e.g. Hive Colab" type="text" name="from_name" id="nl_from_name" class="nl-form-control" value="<?= h($site_name) ?>"></div>
+        <div class="nl-form-group"><label>From Email</label><input placeholder="e.g. hello@example.org" type="email" name="from_email" id="nl_from_email" class="nl-form-control" value="<?= h($from_email) ?>"></div>
       </div>
 
       <div class="nl-builder-workspace">
@@ -1208,12 +1208,12 @@ $nlUrl    = nl_site_url() !== '' ? nl_site_url().'/admin/assets/css/newsletters.
       <input type="hidden" name="recipient_emails" id="pdf_recipient_emails">
       <div class="nl-modal-body">
         <div class="nl-subject-row">
-          <div class="nl-form-group"><label>Subject</label><input type="text" name="subject" class="nl-form-control" required></div>
-          <div class="nl-form-group"><label>Preheader</label><input type="text" name="preheader" class="nl-form-control"></div>
-          <div class="nl-form-group"><label>From Name</label><input type="text" name="from_name" class="nl-form-control" value="<?= h($site_name) ?>"></div>
-          <div class="nl-form-group"><label>From Email</label><input type="email" name="from_email" class="nl-form-control" value="<?= h($from_email) ?>"></div>
+          <div class="nl-form-group"><label>Subject</label><input placeholder="e.g. Applications are now open" type="text" name="subject" class="nl-form-control" required></div>
+          <div class="nl-form-group"><label>Preheader</label><input placeholder="Short preview text shown after the subject" type="text" name="preheader" class="nl-form-control"></div>
+          <div class="nl-form-group"><label>From Name</label><input placeholder="e.g. Hive Colab" type="text" name="from_name" class="nl-form-control" value="<?= h($site_name) ?>"></div>
+          <div class="nl-form-group"><label>From Email</label><input placeholder="e.g. hello@example.org" type="email" name="from_email" class="nl-form-control" value="<?= h($from_email) ?>"></div>
         </div>
-        <div class="nl-form-group"><label>Email Intro</label><textarea name="body_message" class="nl-form-control" rows="3"></textarea></div>
+        <div class="nl-form-group"><label>Email Intro</label><textarea placeholder="Short introduction shown at the top of the email" name="body_message" class="nl-form-control" rows="3"></textarea></div>
         <div class="pdf-drop-zone" id="pdfDropZone">
           <input type="file" name="newsletter_pdf" id="pdfFileInput" accept=".pdf,application/pdf" onchange="NL.handlePdfPick(this)">
           <div class="pdf-drop-icon"><i class="fa fa-file-pdf"></i></div><h3>Drop PDF here</h3><p>Or click to browse</p>

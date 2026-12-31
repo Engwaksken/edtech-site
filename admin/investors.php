@@ -286,19 +286,19 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
 
       <div class="form-group">
         <label>Full Name <span class="req">*</span></label>
-        <input data-form-tab="Profile" type="text" name="name" id="inv_name" class="form-control" required>
+        <input placeholder="e.g. Sarah Namusoke" data-form-tab="Profile" type="text" name="name" id="inv_name" class="form-control" required>
       </div>
       <div class="form-group">
         <label>Email <span class="req">*</span></label>
-        <input type="email" name="email" id="inv_email" class="form-control" required>
+        <input placeholder="name@example.com" type="email" name="email" id="inv_email" class="form-control" required>
       </div>
       <div class="form-group">
         <label>Firm / Organisation</label>
-        <input type="text" name="firm_name" id="inv_firm" class="form-control">
+        <input placeholder="e.g. Savannah Capital" type="text" name="firm_name" id="inv_firm" class="form-control">
       </div>
       <div class="form-group">
         <label>Job Title / Role</label>
-        <input type="text" name="job_title" id="inv_title" class="form-control">
+        <input placeholder="e.g. Investment Manager" type="text" name="job_title" id="inv_title" class="form-control">
       </div>
       <div class="form-group">
         <label>Investor Type</label>
@@ -332,31 +332,31 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
       </div>
       <div class="form-group">
         <label>Min Ticket (USD)</label>
-        <input type="number" name="min_ticket" id="inv_min" class="form-control" min="0" step="1000">
+        <input placeholder="e.g. 10000" type="number" name="min_ticket" id="inv_min" class="form-control" min="0" step="1000">
       </div>
       <div class="form-group">
         <label>Max Ticket (USD)</label>
-        <input type="number" name="max_ticket" id="inv_max" class="form-control" min="0" step="1000">
+        <input placeholder="e.g. 100000" type="number" name="max_ticket" id="inv_max" class="form-control" min="0" step="1000">
       </div>
       <div class="form-group full">
         <label>Bio / Description</label>
-        <textarea data-form-tab="Contact &amp; notes" name="bio" id="inv_bio" class="form-control" rows="4"></textarea>
+        <textarea placeholder="Investment focus and past investments" data-form-tab="Contact &amp; notes" name="bio" id="inv_bio" class="form-control" rows="4"></textarea>
       </div>
       <div class="form-group">
         <label>LinkedIn URL</label>
-        <input type="url" name="linkedin_url" id="inv_linkedin" class="form-control">
+        <input placeholder="https://linkedin.com/in/your-name" type="url" name="linkedin_url" id="inv_linkedin" class="form-control">
       </div>
       <div class="form-group">
         <label>Website</label>
-        <input type="url" name="website" id="inv_website" class="form-control">
+        <input placeholder="https://example.com" type="url" name="website" id="inv_website" class="form-control">
       </div>
       <div class="form-group">
         <label>Phone</label>
-        <input type="text" name="phone" id="inv_phone" class="form-control">
+        <input placeholder="e.g. +256 700 123456" type="text" name="phone" id="inv_phone" class="form-control">
       </div>
       <div class="form-group">
         <label>Location / Country</label>
-        <input type="text" name="location" id="inv_location" class="form-control">
+        <input placeholder="e.g. Kampala, Uganda" type="text" name="location" id="inv_location" class="form-control">
       </div>
       <div class="form-group full">
         <label>Profile Photo</label>
@@ -366,7 +366,7 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
       </div>
       <div class="form-group full">
         <label>Admin Notes (internal)</label>
-        <textarea name="admin_notes" id="inv_notes" class="form-control" rows="2"></textarea>
+        <textarea placeholder="Internal notes. Only staff can see these" name="admin_notes" id="inv_notes" class="form-control" rows="2"></textarea>
       </div>
 
     </div>

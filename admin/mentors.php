@@ -463,32 +463,32 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>Full Name <span class="req">*</span></label>
-                <input data-form-tab="Profile" type="text" name="full_name" id="m_name" class="form-control" required>
+                <input placeholder="e.g. Sarah Namusoke" data-form-tab="Profile" type="text" name="full_name" id="m_name" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label>Email <span class="req">*</span></label>
-                <input type="email" name="email" id="m_email" class="form-control" required>
+                <input placeholder="name@example.com" type="email" name="email" id="m_email" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label>Job Title</label>
-                <input type="text" name="job_title" id="m_title" class="form-control">
+                <input placeholder="e.g. Product Consultant" type="text" name="job_title" id="m_title" class="form-control">
             </div>
 
             <div class="form-group">
                 <label>Organisation</label>
-                <input type="text" name="organisation" id="m_org" class="form-control">
+                <input placeholder="e.g. Hive Colab" type="text" name="organisation" id="m_org" class="form-control">
             </div>
 
             <div class="form-group">
                 <label>Phone</label>
-                <input type="text" name="phone" id="m_phone" class="form-control">
+                <input placeholder="e.g. +256 700 123456" type="text" name="phone" id="m_phone" class="form-control">
             </div>
 
             <div class="form-group">
                 <label>Country / Location</label>
-                <input type="text" name="location" id="m_location" class="form-control">
+                <input placeholder="e.g. Kampala, Uganda" type="text" name="location" id="m_location" class="form-control">
             </div>
 
             <div class="form-group">
@@ -513,17 +513,17 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>LinkedIn</label>
-                <input type="url" name="linkedin_url" id="m_linkedin" class="form-control">
+                <input placeholder="https://linkedin.com/in/your-name" type="url" name="linkedin_url" id="m_linkedin" class="form-control">
             </div>
 
             <div class="form-group">
                 <label>Website / Portfolio</label>
-                <input type="url" name="website" id="m_website" class="form-control">
+                <input placeholder="https://example.com" type="url" name="website" id="m_website" class="form-control">
             </div>
 
             <div class="form-group full">
                 <label>Bio / Background</label>
-                <textarea data-form-tab="Expertise" name="bio" id="m_bio" class="form-control" rows="4"></textarea>
+                <textarea placeholder="Short background, experience and interests" data-form-tab="Expertise" name="bio" id="m_bio" class="form-control" rows="4"></textarea>
             </div>
 
             <div class="form-group full">
@@ -549,7 +549,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>Hours Available / Month</label>
-                <input type="number" name="hours_per_month" id="m_hours" class="form-control" min="0" max="80" value="4">
+                <input placeholder="e.g. 4" type="number" name="hours_per_month" id="m_hours" class="form-control" min="0" max="80" value="4">
             </div>
 
             <div class="form-group">
@@ -573,7 +573,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group full">
                 <label>Admin Notes</label>
-                <textarea data-form-tab="Notes &amp; photo" name="admin_notes" id="m_notes" class="form-control" rows="2"></textarea>
+                <textarea placeholder="Internal notes. Only staff can see these" data-form-tab="Notes &amp; photo" name="admin_notes" id="m_notes" class="form-control" rows="2"></textarea>
             </div>
 
             <div class="form-group full">

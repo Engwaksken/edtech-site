@@ -446,7 +446,7 @@ foreach ($roles as $role) {
         </div>
         <div class="rp-field">
           <label>Sort Order</label>
-          <input type="number" id="pm_sort" value="100" min="0">
+          <input placeholder="e.g. 1 (lower numbers show first)" type="number" id="pm_sort" value="100" min="0">
         </div>
       </div>
 

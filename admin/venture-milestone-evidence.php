@@ -146,7 +146,7 @@ if ($applicationId > 0) {
                 <div class="form-row">
                     <div class="form-group">
                         <label for="evidence_title" class="required">Evidence Title</label>
-                        <input type="text" name="evidence_title" id="evidence_title" class="form-control" required>
+                        <input placeholder="e.g. Photos from the school pilot" type="text" name="evidence_title" id="evidence_title" class="form-control" required>
                     </div>
                     <div class="form-group">
                         <label for="evidence_file" class="required">Evidence File</label>
@@ -157,21 +157,21 @@ if ($applicationId > 0) {
 
                 <div class="form-group">
                     <label for="evidence_description">Description / Notes</label>
-                    <textarea name="evidence_description" id="evidence_description" class="form-control" rows="4"></textarea>
+                    <textarea placeholder="What this evidence shows" name="evidence_description" id="evidence_description" class="form-control" rows="4"></textarea>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="submitted_name">Submitted By</label>
-                        <input type="text" name="submitted_name" id="submitted_name" class="form-control" value="<?php echo h($_SESSION['admin_name'] ?? ''); ?>">
+                        <input placeholder="e.g. Sarah Namusoke" type="text" name="submitted_name" id="submitted_name" class="form-control" value="<?php echo h($_SESSION['admin_name'] ?? ''); ?>">
                     </div>
                     <div class="form-group">
                         <label for="submitted_email">Email</label>
-                        <input type="email" name="submitted_email" id="submitted_email" class="form-control" value="<?php echo h($_SESSION['admin_email'] ?? ''); ?>">
+                        <input placeholder="name@example.com" type="email" name="submitted_email" id="submitted_email" class="form-control" value="<?php echo h($_SESSION['admin_email'] ?? ''); ?>">
                     </div>
                     <div class="form-group">
                         <label for="submitted_phone">Phone</label>
-                        <input type="text" name="submitted_phone" id="submitted_phone" class="form-control" value="<?php echo h($_SESSION['phone'] ?? ''); ?>">
+                        <input placeholder="e.g. +256 700 123456" type="text" name="submitted_phone" id="submitted_phone" class="form-control" value="<?php echo h($_SESSION['phone'] ?? ''); ?>">
                     </div>
                 </div>
 

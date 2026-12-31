@@ -118,7 +118,7 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
     <form method="POST" action="includes/process-community.php" style="margin-top:16px">
         <input type="hidden" name="action" value="staff_reply">
         <input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>">
-        <div class="form-group"><label>Reply as programme team</label><textarea name="body" class="form-control" rows="4" required></textarea></div>
+        <div class="form-group"><label>Reply as programme team</label><textarea placeholder="Give enough detail for others to reply" name="body" class="form-control" rows="4" required></textarea></div>
         <button class="btn btn-primary" type="submit"><i class="fa fa-reply"></i> Post reply</button>
     </form>
 </div>
@@ -173,8 +173,8 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
         <input type="hidden" name="action" value="staff_post">
         <div class="modal-body"><div class="form-grid">
             <div class="form-group"><label>Topic</label><select name="topic" class="form-control"><?php foreach (ECO_COMMUNITY_TOPICS as $t): ?><option value="<?= h($t) ?>"><?= h($t) ?></option><?php endforeach; ?></select></div>
-            <div class="form-group"><label>Title <span class="req">*</span></label><input type="text" name="title" class="form-control" maxlength="200" required></div>
-            <div class="form-group"><label>Details <span class="req">*</span></label><textarea name="body" class="form-control" rows="6" required></textarea></div>
+            <div class="form-group"><label>Title <span class="req">*</span></label><input placeholder="e.g. How do you price for schools?" type="text" name="title" class="form-control" maxlength="200" required></div>
+            <div class="form-group"><label>Details <span class="req">*</span></label><textarea placeholder="Give enough detail for others to reply" name="body" class="form-control" rows="6" required></textarea></div>
             <div class="form-group"><label><input type="checkbox" name="is_pinned" value="1" checked> Pin to the top</label></div>
         </div></div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="document.getElementById('cmModal').classList.remove('open')">Cancel</button><button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Post</button></div>

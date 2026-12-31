@@ -171,7 +171,7 @@ include 'layout.php';
 <form class="eco-toolbar" method="GET" action="community" role="search">
     <div class="form-group grow">
         <label class="form-label" for="ecoCq">Search discussions</label>
-        <input id="ecoCq" type="search" name="q" class="form-control" value="<?= eco_h($q) ?>">
+        <input placeholder="Search by title or keyword" id="ecoCq" type="search" name="q" class="form-control" value="<?= eco_h($q) ?>">
     </div>
     <div class="form-group">
         <label class="form-label" for="ecoCt">Topic</label>
@@ -228,11 +228,11 @@ include 'layout.php';
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="ecoPTitle">Title <span class="req">*</span></label>
-                    <input id="ecoPTitle" type="text" name="title" class="form-control" maxlength="200" required>
+                    <input placeholder="e.g. How do you price for schools?" id="ecoPTitle" type="text" name="title" class="form-control" maxlength="200" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="ecoPBody">Details <span class="req">*</span></label>
-                    <textarea id="ecoPBody" name="body" class="form-control" rows="6" maxlength="5000" required></textarea>
+                    <textarea placeholder="Give enough detail for others to reply" id="ecoPBody" name="body" class="form-control" rows="6" maxlength="5000" required></textarea>
                     <span class="form-hint">Do not share learner personal data or confidential financials.</span>
                 </div>
             </div>

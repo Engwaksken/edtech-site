@@ -190,11 +190,11 @@ $site_name = function_exists('get_setting') ? get_setting($conn, 'site_name', 'E
       </div>
       <div class="form-group">
         <label>Match Score (0-100)</label>
-        <input type="number" name="match_score" id="match_score" class="form-control" min="0" max="100">
+        <input placeholder="0 to 100" type="number" name="match_score" id="match_score" class="form-control" min="0" max="100">
       </div>
       <div class="form-group full">
         <label>Notes</label>
-        <textarea name="notes" id="match_notes" class="form-control" rows="3"></textarea>
+        <textarea placeholder="Why this investor suits the venture" name="notes" id="match_notes" class="form-control" rows="3"></textarea>
       </div>
     </div>
     </div>

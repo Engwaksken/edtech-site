@@ -126,7 +126,7 @@ include 'layout.php';
     <div class="form-grid-2">
       <div class="form-group">
         <label class="form-label">Venture Name <span class="req">*</span></label>
-        <input type="text" name="name" class="form-control" required value="<?= h($VENTURE['name'] ?? '') ?>">
+        <input placeholder="e.g. Bright Learners" type="text" name="name" class="form-control" required value="<?= h($VENTURE['name'] ?? '') ?>">
       </div>
 
       <div class="form-group">
@@ -137,17 +137,17 @@ include 'layout.php';
 
       <div class="form-group full">
         <label class="form-label">Tagline</label>
-        <input type="text" name="tagline" class="form-control" value="<?= h($VENTURE['tagline'] ?? '') ?>">
+        <input placeholder="e.g. Quality lessons for all" type="text" name="tagline" class="form-control" value="<?= h($VENTURE['tagline'] ?? '') ?>">
       </div>
 
       <div class="form-group full">
         <label class="form-label">Description</label>
-        <textarea name="description" class="form-control" rows="6"><?= h($VENTURE['description'] ?? '') ?></textarea>
+        <textarea placeholder="The problem you solve and how" name="description" class="form-control" rows="6"><?= h($VENTURE['description'] ?? '') ?></textarea>
       </div>
 
       <div class="form-group">
         <label class="form-label">Founded Year</label>
-        <input type="number" name="founded_year" class="form-control" min="1900" max="<?= date('Y') ?>" value="<?= h($VENTURE['founded_year'] ?? '') ?>">
+        <input placeholder="e.g. 2022" type="number" name="founded_year" class="form-control" min="1900" max="<?= date('Y') ?>" value="<?= h($VENTURE['founded_year'] ?? '') ?>">
       </div>
 
       <div class="form-group">
@@ -163,22 +163,22 @@ include 'layout.php';
 
       <div class="form-group">
         <label class="form-label">Sector</label>
-        <input type="text" name="sector" class="form-control" value="<?= h($VENTURE['sector'] ?? '') ?>">
+        <input placeholder="e.g. Digital literacy" type="text" name="sector" class="form-control" value="<?= h($VENTURE['sector'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Country</label>
-        <input type="text" name="country" class="form-control" value="<?= h($VENTURE['country'] ?? '') ?>">
+        <input placeholder="e.g. Uganda" type="text" name="country" class="form-control" value="<?= h($VENTURE['country'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Location</label>
-        <input type="text" name="location" class="form-control" value="<?= h($VENTURE['location'] ?? '') ?>">
+        <input placeholder="e.g. Kampala, Uganda" type="text" name="location" class="form-control" value="<?= h($VENTURE['location'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Impact Metric</label>
-        <input type="text" name="impact_metric" class="form-control" value="<?= h($VENTURE['impact_metric'] ?? '') ?>">
+        <input placeholder="e.g. 1,200 learners reached in 2025" type="text" name="impact_metric" class="form-control" value="<?= h($VENTURE['impact_metric'] ?? '') ?>">
       </div>
     </div>
   </div>
@@ -192,34 +192,34 @@ include 'layout.php';
     <div class="form-grid-2">
       <div class="form-group">
         <label class="form-label">Co-founder 1 Name</label>
-        <input type="text" name="cofounder1_name" class="form-control" value="<?= h($VENTURE['cofounder1_name'] ?? '') ?>">
+        <input placeholder="e.g. Sarah Namusoke" type="text" name="cofounder1_name" class="form-control" value="<?= h($VENTURE['cofounder1_name'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Co-founder 1 Email</label>
-        <input type="email" name="cofounder1_email" class="form-control" value="<?= h($VENTURE['cofounder1_email'] ?? '') ?>">
+        <input placeholder="founder@venture.com" type="email" name="cofounder1_email" class="form-control" value="<?= h($VENTURE['cofounder1_email'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Co-founder 1 Contact</label>
-        <input type="text" name="cofounder1_contact" class="form-control" value="<?= h($VENTURE['cofounder1_contact'] ?? '') ?>">
+        <input placeholder="e.g. +256 700 123456" type="text" name="cofounder1_contact" class="form-control" value="<?= h($VENTURE['cofounder1_contact'] ?? '') ?>">
       </div>
 
       <div></div>
 
       <div class="form-group">
         <label class="form-label">Co-founder 2 Name</label>
-        <input type="text" name="cofounder2_name" class="form-control" value="<?= h($VENTURE['cofounder2_name'] ?? '') ?>">
+        <input placeholder="e.g. Brian Okello" type="text" name="cofounder2_name" class="form-control" value="<?= h($VENTURE['cofounder2_name'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Co-founder 2 Email</label>
-        <input type="email" name="cofounder2_email" class="form-control" value="<?= h($VENTURE['cofounder2_email'] ?? '') ?>">
+        <input placeholder="founder@venture.com" type="email" name="cofounder2_email" class="form-control" value="<?= h($VENTURE['cofounder2_email'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Co-founder 2 Contact</label>
-        <input type="text" name="cofounder2_contact" class="form-control" value="<?= h($VENTURE['cofounder2_contact'] ?? '') ?>">
+        <input placeholder="e.g. +256 700 123456" type="text" name="cofounder2_contact" class="form-control" value="<?= h($VENTURE['cofounder2_contact'] ?? '') ?>">
       </div>
     </div>
   </div>
@@ -238,17 +238,17 @@ include 'layout.php';
 
       <div class="form-group">
         <label class="form-label">LinkedIn URL</label>
-        <input type="url" name="linkedin_url" class="form-control" value="<?= h($VENTURE['linkedin_url'] ?? '') ?>">
+        <input placeholder="https://linkedin.com/company/venture-name" type="url" name="linkedin_url" class="form-control" value="<?= h($VENTURE['linkedin_url'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Funding Raised</label>
-        <input type="number" step="0.01" min="0" name="funding_raised" class="form-control" value="<?= h($VENTURE['funding_raised'] ?? '') ?>">
+        <input placeholder="e.g. 25000" type="number" step="0.01" min="0" name="funding_raised" class="form-control" value="<?= h($VENTURE['funding_raised'] ?? '') ?>">
       </div>
 
       <div class="form-group">
         <label class="form-label">Funding Sought</label>
-        <input type="number" step="0.01" min="0" name="funding_sought" class="form-control" value="<?= h($VENTURE['funding_sought'] ?? '') ?>">
+        <input placeholder="e.g. 50000" type="number" step="0.01" min="0" name="funding_sought" class="form-control" value="<?= h($VENTURE['funding_sought'] ?? '') ?>">
       </div>
     </div>
   </div>
@@ -288,7 +288,7 @@ include 'layout.php';
       <div class="form-group">
         <label class="form-label">Current Password</label>
         <div class="password-field">
-          <input type="password" name="current_password" id="current_password" class="form-control" autocomplete="current-password">
+          <input placeholder="Enter your current password" type="password" name="current_password" id="current_password" class="form-control" autocomplete="current-password">
           <button type="button" class="password-toggle" onclick="togglePassword('current_password', this)">
             <i class="fa fa-eye"></i>
           </button>
@@ -300,7 +300,7 @@ include 'layout.php';
       <div class="form-group">
         <label class="form-label">New Password</label>
         <div class="password-field">
-          <input type="password" name="new_password" id="new_password" class="form-control" minlength="8" autocomplete="new-password">
+          <input placeholder="At least 8 characters" type="password" name="new_password" id="new_password" class="form-control" minlength="8" autocomplete="new-password">
           <button type="button" class="password-toggle" onclick="togglePassword('new_password', this)">
             <i class="fa fa-eye"></i>
           </button>
@@ -311,7 +311,7 @@ include 'layout.php';
       <div class="form-group">
         <label class="form-label">Confirm New Password</label>
         <div class="password-field">
-          <input type="password" name="confirm_password" id="confirm_password" class="form-control" minlength="8" autocomplete="new-password">
+          <input placeholder="Type the new password again" type="password" name="confirm_password" id="confirm_password" class="form-control" minlength="8" autocomplete="new-password">
           <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)">
             <i class="fa fa-eye"></i>
           </button>

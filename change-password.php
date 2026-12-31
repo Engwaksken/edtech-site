@@ -427,7 +427,7 @@ input:focus{
 
             <div class="input-wrap">
 
-                <input
+                <input placeholder="Enter your current password"
 
                 type="password"
 
@@ -462,7 +462,7 @@ input:focus{
 
             <div class="input-wrap">
 
-                <input
+                <input placeholder="At least 8 characters"
 
                 type="password"
 
@@ -499,7 +499,7 @@ input:focus{
 
             <div class="input-wrap">
 
-                <input
+                <input placeholder="Type the new password again"
 
                 type="password"
 

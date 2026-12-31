@@ -760,7 +760,7 @@ $clear_url = 'mentor-assignments';
 
         <div class="form-group full">
           <label>Internal Notes</label>
-          <textarea name="notes" id="edit_notes" class="form-control" rows="3"></textarea>
+          <textarea placeholder="Internal notes. Only staff can see these" name="notes" id="edit_notes" class="form-control" rows="3"></textarea>
         </div>
       </div>
     </div>

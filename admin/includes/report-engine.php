@@ -64,13 +64,13 @@ function rs_render_field(array $field, $value, array $context): string
             $type = $field['type'] === 'date' ? 'date' : 'text';
             return '<div class="rs-field"><label>' . rs_h($label) . '</label>'
                  . '<input type="' . $type . '" name="' . rs_h($name) . '" value="' . rs_h((string)$v) . '"'
-                 . (!empty($field['placeholder']) ? ' placeholder="' . rs_h($field['placeholder']) . '"' : '')
+                 . ($type === 'text' ? ' placeholder="' . rs_h($field['placeholder'] ?? 'Type your answer here') . '"' : '')
                  . ' class="rs-input"></div>';
 
         case 'textarea':
             $v = is_string($value) ? $value : ($field['default'] ?? '');
             return '<div class="rs-field"><label>' . rs_h($label) . '</label>'
-                 . '<textarea name="' . rs_h($name) . '" rows="3" class="rs-input">' . rs_h((string)$v) . '</textarea></div>';
+                 . '<textarea placeholder="Type your answer here" name="' . rs_h($name) . '" rows="3" class="rs-input">' . rs_h((string)$v) . '</textarea></div>';
 
         case 'choice':
             $v = is_string($value) ? $value : '';
@@ -123,7 +123,7 @@ function rs_render_scale_table(array $field, array $value): string
             $checked = ((string)$i === $score) ? 'checked' : '';
             $out .= '<td style="text-align:center"><input type="radio" name="field[' . rs_h($key) . '][' . rs_h($rowKey) . '][score]" value="' . $i . '" ' . $checked . '></td>';
         }
-        $out .= '<td><input type="text" class="rs-input" name="field[' . rs_h($key) . '][' . rs_h($rowKey) . '][comment]" value="' . rs_h($comment) . '"></td></tr>';
+        $out .= '<td><input placeholder="Reason for this score" type="text" class="rs-input" name="field[' . rs_h($key) . '][' . rs_h($rowKey) . '][comment]" value="' . rs_h($comment) . '"></td></tr>';
     }
     $out .= '</tbody></table>';
     if (!empty($field['show_total'])) {
@@ -156,7 +156,7 @@ function rs_render_fixed_rows_table(array $field, array $value): string
                 }
                 $out .= '</select></td>';
             } else {
-                $out .= '<td><input type="text" class="rs-input" name="' . rs_h($cname) . '" value="' . rs_h($cv) . '"></td>';
+                $out .= '<td><input placeholder="Add details" type="text" class="rs-input" name="' . rs_h($cname) . '" value="' . rs_h($cv) . '"></td>';
             }
         }
         $out .= '</tr>';
@@ -193,9 +193,9 @@ function rs_render_dynamic_table(array $field, array $rows, array $context): str
             } elseif ($c['type'] === 'date') {
                 $out .= '<td><input type="date" class="rs-input" name="' . rs_h($cname) . '" value="' . rs_h($cv) . '"></td>';
             } elseif ($c['type'] === 'textarea') {
-                $out .= '<td><textarea class="rs-input" rows="1" name="' . rs_h($cname) . '">' . rs_h($cv) . '</textarea></td>';
+                $out .= '<td><textarea placeholder="Add details" class="rs-input" rows="1" name="' . rs_h($cname) . '">' . rs_h($cv) . '</textarea></td>';
             } else {
-                $out .= '<td><input type="text" class="rs-input" name="' . rs_h($cname) . '" value="' . rs_h($cv) . '"></td>';
+                $out .= '<td><input placeholder="Add details" type="text" class="rs-input" name="' . rs_h($cname) . '" value="' . rs_h($cv) . '"></td>';
             }
         }
         $out .= '<td class="rs-row-actions"><button type="button" class="rs-row-remove" onclick="rsRemoveRow(this)">&times;</button></td></tr>';

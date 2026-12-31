@@ -493,22 +493,22 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Full Name <span class="req">*</span></label>
-        <input type="text" name="full_name" id="f_full_name" class="form-control" required>
+        <input placeholder="e.g. Sarah Namusoke" type="text" name="full_name" id="f_full_name" class="form-control" required>
       </div>
 
       <div class="form-group">
         <label>Role / Title</label>
-        <input type="text" name="role" id="f_role" class="form-control">
+        <input placeholder="e.g. Chief Technology Officer" type="text" name="role" id="f_role" class="form-control">
       </div>
 
       <div class="form-group full">
         <label>Bio</label>
-        <textarea name="bio" id="f_bio" class="form-control" rows="3"></textarea>
+        <textarea placeholder="Short background, experience and interests" name="bio" id="f_bio" class="form-control" rows="3"></textarea>
       </div>
 
       <div class="form-group">
         <label>Email</label>
-        <input data-form-tab="Contact" type="email" name="email" id="f_email" class="form-control">
+        <input placeholder="name@example.com" data-form-tab="Contact" type="email" name="email" id="f_email" class="form-control">
       </div>
 
       <div class="form-group">
@@ -523,7 +523,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Sort Order</label>
-        <input data-form-tab="Display" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
+        <input placeholder="e.g. 1 (lower numbers show first)" data-form-tab="Display" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
       </div>
 
       <div class="form-group">

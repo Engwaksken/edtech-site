@@ -504,7 +504,7 @@ $activeIsPdf = $active ? loa_template_is_pdf((string)($active['mime_type'] ?? ''
                             <span class="loa-required">*</span>
                         </label>
 
-                        <input
+                        <input placeholder="e.g. Cohort 2 grant letter"
                             type="text"
                             id="templateName"
                             name="name"

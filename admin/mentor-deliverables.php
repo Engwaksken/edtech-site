@@ -1705,11 +1705,11 @@ body.dlv-modal-open{overflow:hidden}
             <div class="dlv-grid dlv-grid-2">
                 <div class="dlv-field dlv-full">
                     <label class="dlv-label" for="dName">Deliverable name<span class="dlv-req" aria-hidden="true">*</span></label>
-                    <input class="dlv-control" type="text" id="dName" name="name" maxlength="180" required>
+                    <input placeholder="e.g. Business model canvas" class="dlv-control" type="text" id="dName" name="name" maxlength="180" required>
                 </div>
                 <div class="dlv-field dlv-full">
                     <label class="dlv-label" for="dTheme">Theme<span class="dlv-req" aria-hidden="true">*</span></label>
-                    <input class="dlv-control" type="text" id="dTheme" name="theme" maxlength="150" list="deliverableThemeList" required autocomplete="off">
+                    <input placeholder="e.g. Business model" class="dlv-control" type="text" id="dTheme" name="theme" maxlength="150" list="deliverableThemeList" required autocomplete="off">
                     <datalist id="deliverableThemeList">
                         <?php foreach ($themes as $t): ?><option value="<?= h($t['theme']) ?>"><?php endforeach; ?>
                     </datalist>
@@ -1778,7 +1778,7 @@ body.dlv-modal-open{overflow:hidden}
                     <label class="dlv-label" for="progressPercent">Progress</label>
                     <div class="dlv-range">
                         <input type="range" id="progressRange" min="0" max="100" step="5" value="0" aria-label="Progress slider" aria-controls="progressPercent">
-                        <input class="dlv-control" type="number" name="progress_percent" id="progressPercent" min="0" max="100" value="0" inputmode="numeric" aria-describedby="progressPercentHint">
+                        <input placeholder="0 to 100" class="dlv-control" type="number" name="progress_percent" id="progressPercent" min="0" max="100" value="0" inputmode="numeric" aria-describedby="progressPercentHint">
                     </div>
                     <p class="dlv-hint" id="progressPercentHint">Percent complete (0–100). Choosing “Completed” sets it to 100.</p>
                 </div>

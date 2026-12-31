@@ -2387,7 +2387,7 @@ body > .meal-modal.open,
         <div class="learner-search-field">
           <i class="fa fa-search" aria-hidden="true"></i>
           <input type="search" name="q" value="<?= h($ben_q) ?>" class="form-control"
-                 placeholder="Search learners by name, learner ID, phone, email or location"
+                 placeholder="Name, learner ID, phone or email"
                  aria-label="Search learners" maxlength="100">
         </div>
         <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
@@ -4385,7 +4385,7 @@ function render_pagination(int $page, int $total_pages, string $prefix): string 
 
                 <?php elseif ($fieldType === 'textarea'): ?>
 
-                  <textarea
+                  <textarea placeholder="Add a short explanation"
                     name="<?= h($fieldName) ?>"
                     class="form-control"
                     rows="4"
@@ -5203,7 +5203,7 @@ function mealBuildField(type, name, field, record){
     return (
       '<div class="form-group meal-field-full">'
       + label
-      + '<textarea name="' + mealEsc(name) + '" class="form-control" rows="4"'
+      + '<textarea placeholder="Add a short explanation" name="' + mealEsc(name) + '" class="form-control" rows="4"'
       + required + '>'
       + mealEsc(value)
       + '</textarea>'

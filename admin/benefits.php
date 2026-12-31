@@ -540,20 +540,20 @@ $fa_icons = [
 
                         <div class="form-group">
                             <label>Section Title</label>
-                            <input type="text" name="benefits_section_title" class="form-control" value="<?= h($benefits_section_title) ?>">
+                            <input placeholder="e.g. What fellows receive" type="text" name="benefits_section_title" class="form-control" value="<?= h($benefits_section_title) ?>">
                         </div>
 
                         <div class="form-group">
                             <label>Solid Background Color</label>
                             <div class="color-row">
                                 <input type="color" value="<?= h($benefits_bg_color) ?>" id="bgColorPicker" oninput="syncBgColor()">
-                                <input type="text" name="benefits_bg_color" id="bgColorText" class="form-control" value="<?= h($benefits_bg_color) ?>" oninput="syncBgColorText()">
+                                <input placeholder="#ffffff" type="text" name="benefits_bg_color" id="bgColorText" class="form-control" value="<?= h($benefits_bg_color) ?>" oninput="syncBgColorText()">
                             </div>
                         </div>
 
                         <div class="form-group full">
                             <label>Section Description</label>
-                            <textarea name="benefits_section_description" class="form-control" rows="3"><?= h($benefits_section_description) ?></textarea>
+                            <textarea placeholder="One or two sentences about the benefits" name="benefits_section_description" class="form-control" rows="3"><?= h($benefits_section_description) ?></textarea>
                         </div>
 
                         <div class="form-group">
@@ -594,7 +594,7 @@ $fa_icons = [
                             <label>Overlay Color</label>
                             <div class="color-row">
                                 <input type="color" value="<?= h($benefits_bg_overlay_color) ?>" id="overlayColorPicker" oninput="syncOverlayColor()">
-                                <input type="text" name="benefits_bg_overlay_color" id="overlayColorText" class="form-control" value="<?= h($benefits_bg_overlay_color) ?>" oninput="syncOverlayColorText()">
+                                <input placeholder="#000000" type="text" name="benefits_bg_overlay_color" id="overlayColorText" class="form-control" value="<?= h($benefits_bg_overlay_color) ?>" oninput="syncOverlayColorText()">
                             </div>
                         </div>
 
@@ -602,7 +602,7 @@ $fa_icons = [
                             <label>Overlay Opacity (%)</label>
                             <div class="range-row">
                                 <input type="range" min="0" max="100" step="1" value="<?= h($benefits_bg_overlay_opacity) ?>" id="overlayRange" oninput="syncOverlayOpacity()">
-                                <input type="number" min="0" max="100" name="benefits_bg_overlay_opacity" class="form-control" value="<?= h($benefits_bg_overlay_opacity) ?>" id="overlayNumber" oninput="syncOverlayOpacityNumber()">
+                                <input placeholder="50" type="number" min="0" max="100" name="benefits_bg_overlay_opacity" class="form-control" value="<?= h($benefits_bg_overlay_opacity) ?>" id="overlayNumber" oninput="syncOverlayOpacityNumber()">
                             </div>
                         </div>
                     </div>
@@ -727,12 +727,12 @@ $fa_icons = [
                 <div class="form-grid form-grid-2">
                     <div class="form-group full">
                         <label>Title <span class="req">*</span></label>
-                        <input type="text" name="title" id="f_title" class="form-control" required>
+                        <input placeholder="e.g. Mentorship" type="text" name="title" id="f_title" class="form-control" required>
                     </div>
 
                     <div class="form-group full">
                         <label>Description</label>
-                        <textarea name="description" id="f_desc" class="form-control" rows="3"></textarea>
+                        <textarea placeholder="What fellows get from this benefit" name="description" id="f_desc" class="form-control" rows="3"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -751,7 +751,7 @@ $fa_icons = [
 
                     <div class="form-group">
                         <label>Sort Order</label>
-                        <input type="number" name="sort_order" id="f_sort" class="form-control" value="0">
+                        <input placeholder="e.g. 1 (lower numbers show first)" type="number" name="sort_order" id="f_sort" class="form-control" value="0">
                     </div>
 
                     <div class="form-group">

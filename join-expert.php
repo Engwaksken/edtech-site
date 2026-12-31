@@ -78,11 +78,11 @@ include __DIR__ . '/includes/header.php';
                     <div class="je-grid">
                         <div class="je-field">
                             <label for="jeName">Full name <span aria-hidden="true">*</span></label>
-                            <input data-form-tab="Your profile" id="jeName" name="full_name" type="text" maxlength="120" required autocomplete="name" value="<?= h($v('full_name')) ?>">
+                            <input placeholder="e.g. Sarah Namusoke" data-form-tab="Your profile" id="jeName" name="full_name" type="text" maxlength="120" required autocomplete="name" value="<?= h($v('full_name')) ?>">
                         </div>
                         <div class="je-field">
                             <label for="jeEmail">Email <span aria-hidden="true">*</span></label>
-                            <input id="jeEmail" name="email" type="email" maxlength="190" required autocomplete="email" value="<?= h($v('email')) ?>">
+                            <input placeholder="name@example.com" id="jeEmail" name="email" type="email" maxlength="190" required autocomplete="email" value="<?= h($v('email')) ?>">
                         </div>
                         <div class="je-field">
                             <label for="jePhone">Phone</label>
@@ -95,11 +95,11 @@ include __DIR__ . '/includes/header.php';
                         </div>
                         <div class="je-field">
                             <label for="jeTitle">Job title</label>
-                            <input id="jeTitle" name="job_title" type="text" maxlength="150" autocomplete="organization-title" value="<?= h($v('job_title')) ?>">
+                            <input placeholder="e.g. Programme Manager" id="jeTitle" name="job_title" type="text" maxlength="150" autocomplete="organization-title" value="<?= h($v('job_title')) ?>">
                         </div>
                         <div class="je-field">
                             <label for="jeOrg">Organisation</label>
-                            <input id="jeOrg" name="organisation" type="text" maxlength="150" autocomplete="organization" value="<?= h($v('organisation')) ?>">
+                            <input placeholder="e.g. Hive Colab" id="jeOrg" name="organisation" type="text" maxlength="150" autocomplete="organization" value="<?= h($v('organisation')) ?>">
                         </div>
                     </div>
 

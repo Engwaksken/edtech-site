@@ -275,7 +275,7 @@ $scoreFields = [
                         </div>
                         <div class="form-group">
                             <label>Location Visited</label>
-                            <input type="text" name="location" class="form-control" value="<?php echo h($selectedVisit['location'] ?? ''); ?>">
+                            <input placeholder="e.g. Gulu City" type="text" name="location" class="form-control" value="<?php echo h($selectedVisit['location'] ?? ''); ?>">
                         </div>
                     </div>
 
@@ -287,7 +287,7 @@ $scoreFields = [
                         <?php foreach ($scoreFields as $field => $label): ?>
                             <div class="form-group">
                                 <label><?php echo h($label); ?></label>
-                                <input type="number" name="<?php echo h($field); ?>" class="form-control" min="0" max="10" step="0.01" value="<?php echo h($selectedVisit[$field] ?? '0'); ?>">
+                                <input placeholder="0 to 10" type="number" name="<?php echo h($field); ?>" class="form-control" min="0" max="10" step="0.01" value="<?php echo h($selectedVisit[$field] ?? '0'); ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -306,22 +306,22 @@ $scoreFields = [
                     <div class="form-row">
                         <div class="form-group">
                             <label>Observations</label>
-                            <textarea name="observations" class="form-control" rows="4"><?php echo h($selectedVisit['observations'] ?? ''); ?></textarea>
+                            <textarea placeholder="What you saw during the visit" name="observations" class="form-control" rows="4"><?php echo h($selectedVisit['observations'] ?? ''); ?></textarea>
                         </div>
                         <div class="form-group">
                             <label>Risks</label>
-                            <textarea name="risks" class="form-control" rows="4"><?php echo h($selectedVisit['risks'] ?? ''); ?></textarea>
+                            <textarea placeholder="Problems that could slow the venture down" name="risks" class="form-control" rows="4"><?php echo h($selectedVisit['risks'] ?? ''); ?></textarea>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Support Needed</label>
-                            <textarea name="support_needed" class="form-control" rows="4"><?php echo h($selectedVisit['support_needed'] ?? ''); ?></textarea>
+                            <textarea placeholder="Help the venture has asked for or needs" name="support_needed" class="form-control" rows="4"><?php echo h($selectedVisit['support_needed'] ?? ''); ?></textarea>
                         </div>
                         <div class="form-group">
                             <label>Next Steps</label>
-                            <textarea name="next_steps" class="form-control" rows="4"><?php echo h($selectedVisit['next_steps'] ?? ''); ?></textarea>
+                            <textarea placeholder="What happens next, who does it and by when" name="next_steps" class="form-control" rows="4"><?php echo h($selectedVisit['next_steps'] ?? ''); ?></textarea>
                         </div>
                     </div>
 
