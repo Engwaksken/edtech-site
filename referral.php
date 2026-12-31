@@ -219,7 +219,7 @@ include __DIR__ . '/includes/header.php';
                                         Full Name <span class="referral-required">*</span>
                                     </label>
 
-                                    <input
+                                    <input data-form-tab="Your details"
                                         type="text"
                                         id="full_name"
                                         name="full_name"
@@ -354,7 +354,7 @@ include __DIR__ . '/includes/header.php';
                                         Venture Name <span class="referral-required">*</span>
                                     </label>
 
-                                    <input
+                                    <input data-form-tab="Venture"
                                         type="text"
                                         id="venture_name"
                                         name="venture_name"
@@ -480,7 +480,7 @@ include __DIR__ . '/includes/header.php';
                                 <div class="referral-choice-grid">
 
                                     <label class="referral-choice">
-                                        <input
+                                        <input data-form-tab="Confirm"
                                             type="radio"
                                             name="venture_informed"
                                             value="yes"

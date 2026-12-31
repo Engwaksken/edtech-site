@@ -769,7 +769,7 @@ if ($requests) {
 <div class="form-grid form-grid-2">
     <div class="form-group full">
         <label>Title <span class="req">*</span></label>
-        <input type="text" name="title" id="res_title" class="form-control" required>
+        <input data-form-tab="Resource" type="text" name="title" id="res_title" class="form-control" required>
     </div>
     <div class="form-group full">
         <label>Description</label>
@@ -815,7 +815,7 @@ if ($requests) {
     </div>
     <div class="form-group">
         <label for="res_author">Author <span class="req" data-publication hidden>*</span></label>
-        <input type="text" name="author" id="res_author" class="form-control" maxlength="190">
+        <input data-form-tab="Publication" type="text" name="author" id="res_author" class="form-control" maxlength="190">
     </div>
     <div class="form-group">
         <label for="res_publisher">Publisher <span class="req" data-publication hidden>*</span></label>
@@ -830,7 +830,7 @@ if ($requests) {
         <legend style="font-weight:600;font-size:.85rem;margin-bottom:6px">Useful for ventures at these stages</legend>
         <div style="display:flex;flex-wrap:wrap;gap:12px">
             <?php foreach (ECO_LIFECYCLE_STAGES as $stageKey => $stageLabel): ?>
-                <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="lifecycle_stages[]" value="<?= h($stageKey) ?>"> <?= h($stageLabel) ?></label>
+                <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input data-form-tab="Stages &amp; tags" type="checkbox" name="lifecycle_stages[]" value="<?= h($stageKey) ?>"> <?= h($stageLabel) ?></label>
             <?php endforeach; ?>
         </div>
         <span class="form-hint">Leave all blank when it suits every stage.</span>
@@ -841,7 +841,7 @@ if ($requests) {
     </div>
     <div class="form-group">
         <label>Access Level</label>
-        <select name="access_level" id="res_access" class="form-control">
+        <select data-form-tab="Access" name="access_level" id="res_access" class="form-control">
             <option value="request_required">Request Required</option>
             <option value="public">Public - free download</option>
         </select>

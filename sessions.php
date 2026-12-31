@@ -806,7 +806,7 @@ foreach ($session_rows as $s):
             <input type="hidden" name="submit_mode" value="draft" class="fb-submit-mode">
 
             <div class="fb-section">
-              <div class="fb-section-title">Session Information</div>
+              <div data-form-tab="Session" class="fb-section-title">Session Information</div>
               <div class="fb-grid-3">
                 <div class="fb-field">
                   <label>Venture Name</label>
@@ -836,7 +836,7 @@ foreach ($session_rows as $s):
             </div>
 
             <div class="fb-section">
-              <div class="fb-section-title"><span class="fb-num">1</span> Session Objectives</div>
+              <div data-form-tab="Session" class="fb-section-title"><span class="fb-num">1</span> Session Objectives</div>
               <div class="fb-field">
                 <label>What were you hoping to achieve during this mentorship session?</label>
                 <textarea name="objectives" rows="3" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['objectives'] ?? '') ?></textarea>
@@ -844,7 +844,7 @@ foreach ($session_rows as $s):
             </div>
 
             <div class="fb-section">
-              <div class="fb-section-title"><span class="fb-num">2</span> Session Discussion Summary</div>
+              <div data-form-tab="Discussion" class="fb-section-title"><span class="fb-num">2</span> Session Discussion Summary</div>
               <div class="fb-table-wrap"><table class="fb-repeat-table" data-repeat="discussion">
                 <thead><tr><th style="width:32%">Discussion Area</th><th style="width:28%">How Helpful</th><th>Comments</th><th style="width:24px"></th></tr></thead>
                 <tbody>
@@ -888,7 +888,7 @@ foreach ($session_rows as $s):
             </div>
 
             <div class="fb-section">
-              <div class="fb-section-title"><span class="fb-num">4</span> Value of the Session</div>
+              <div data-form-tab="Value &amp; actions" class="fb-section-title"><span class="fb-num">4</span> Value of the Session</div>
               <div class="fb-field">
                 <label>Which of the following best describes today's session?</label>
                 <div class="fb-radio-group">
@@ -936,7 +936,7 @@ foreach ($session_rows as $s):
             </div>
 
             <div class="fb-section">
-              <div class="fb-section-title"><span class="fb-num">6</span> Progress Assessment</div>
+              <div data-form-tab="Progress" class="fb-section-title"><span class="fb-num">6</span> Progress Assessment</div>
               <div class="fb-field">
                 <label>Compared to your previous mentorship session, do you feel your venture has progressed?</label>
                 <div class="fb-radio-group">
@@ -977,7 +977,7 @@ foreach ($session_rows as $s):
             </div>
 
             <div class="fb-section">
-              <div class="fb-section-title"><span class="fb-num">8</span> Future Support Needs</div>
+              <div data-form-tab="Support &amp; feedback" class="fb-section-title"><span class="fb-num">8</span> Future Support Needs</div>
               <div class="fb-field">
                 <label>Which areas would you like additional mentorship on?</label>
                 <textarea name="future_support" rows="2" <?= $fb_locked ? 'disabled' : '' ?>><?= h($fb['future_support'] ?? '') ?></textarea>

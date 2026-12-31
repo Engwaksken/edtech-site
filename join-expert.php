@@ -78,7 +78,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="je-grid">
                         <div class="je-field">
                             <label for="jeName">Full name <span aria-hidden="true">*</span></label>
-                            <input id="jeName" name="full_name" type="text" maxlength="120" required autocomplete="name" value="<?= h($v('full_name')) ?>">
+                            <input data-form-tab="Your profile" id="jeName" name="full_name" type="text" maxlength="120" required autocomplete="name" value="<?= h($v('full_name')) ?>">
                         </div>
                         <div class="je-field">
                             <label for="jeEmail">Email <span aria-hidden="true">*</span></label>
@@ -116,7 +116,7 @@ include __DIR__ . '/includes/header.php';
                         <legend>Areas you can help with <span aria-hidden="true">*</span></legend>
                         <div class="je-options">
                             <?php foreach (ECO_EXPERTISE as $k => $label): ?>
-                                <label class="je-option"><input type="checkbox" name="expertise[]" value="<?= h($k) ?>" <?= $checked($k) ? 'checked' : '' ?>> <?= h($label) ?></label>
+                                <label class="je-option"><input data-form-tab="Your expertise" type="checkbox" name="expertise[]" value="<?= h($k) ?>" <?= $checked($k) ? 'checked' : '' ?>> <?= h($label) ?></label>
                             <?php endforeach; ?>
                         </div>
                     </fieldset>

@@ -1514,7 +1514,7 @@ body.dlv-modal-open{overflow:hidden}
         <input type="hidden" name="action" value="create_bulk_assignments">
         <div class="dlv-modal-body">
 
-            <fieldset class="dlv-section">
+            <fieldset class="dlv-section" data-form-tab="Deliverable">
                 <legend>Deliverable</legend>
                 <div class="dlv-grid dlv-grid-2">
                     <div class="dlv-field">
@@ -1543,7 +1543,7 @@ body.dlv-modal-open{overflow:hidden}
                 </div>
             </fieldset>
 
-            <fieldset class="dlv-section">
+            <fieldset class="dlv-section" data-form-tab="People">
                 <legend>Ventures and mentors</legend>
                 <div class="dlv-grid dlv-grid-2">
                     <div class="dlv-field">
@@ -1616,7 +1616,7 @@ body.dlv-modal-open{overflow:hidden}
                 </div>
             </fieldset>
 
-            <fieldset class="dlv-section">
+            <fieldset class="dlv-section" data-form-tab="Schedule">
                 <legend>Schedule</legend>
                 <div class="dlv-grid dlv-grid-4">
                     <div class="dlv-field">
@@ -1639,7 +1639,7 @@ body.dlv-modal-open{overflow:hidden}
                 <p class="dlv-error-text" id="aDateError" hidden></p>
             </fieldset>
 
-            <fieldset class="dlv-section">
+            <fieldset class="dlv-section" data-form-tab="Details">
                 <legend>Details</legend>
                 <div class="dlv-grid dlv-grid-3">
                     <div class="dlv-field">

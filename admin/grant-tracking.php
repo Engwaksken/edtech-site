@@ -538,7 +538,7 @@ if (
             <div class="form-grid form-grid-2">
               <div class="form-group">
                 <label>Fellow Legal Name</label>
-                <input type="text" class="form-control" name="fellow_legal_name" placeholder="e.g. EduConnect Uganda Limited" value="<?= h($selected_loa['fellow_legal_name'] ?? $selected_venture['name']) ?>" required>
+                <input data-form-tab="Fellow" type="text" class="form-control" name="fellow_legal_name" placeholder="e.g. EduConnect Uganda Limited" value="<?= h($selected_loa['fellow_legal_name'] ?? $selected_venture['name']) ?>" required>
               </div>
               <div class="form-group">
                 <label>Legal Entity Type</label>
@@ -558,7 +558,7 @@ if (
               </div>
               <div class="form-group">
                 <label>Effective Date</label>
-                <input type="date" class="form-control" name="effective_date" placeholder="dd/mm/yyyy" value="<?= h($selected_loa['effective_date'] ?? '') ?>" required>
+                <input data-form-tab="Grant" type="date" class="form-control" name="effective_date" placeholder="dd/mm/yyyy" value="<?= h($selected_loa['effective_date'] ?? '') ?>" required>
                 <span class="form-hint">The date the agreement takes effect.</span>
               </div>
               <div class="form-group">

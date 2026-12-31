@@ -478,7 +478,7 @@ $site_name = function_exists('get_setting')
       <div class="form-group full">
         <label>Venture <span class="req">*</span></label>
 
-        <select name="venture_id" id="f_venture_id" class="form-control" required>
+        <select data-form-tab="Person" name="venture_id" id="f_venture_id" class="form-control" required>
           <option value="">Select venture</option>
 
           <?php if ($ventures_list): ?>
@@ -508,7 +508,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Email</label>
-        <input type="email" name="email" id="f_email" class="form-control">
+        <input data-form-tab="Contact" type="email" name="email" id="f_email" class="form-control">
       </div>
 
       <div class="form-group">
@@ -523,7 +523,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Sort Order</label>
-        <input type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
+        <input data-form-tab="Display" type="number" name="sort_order" id="f_sort_order" class="form-control" value="0">
       </div>
 
       <div class="form-group">

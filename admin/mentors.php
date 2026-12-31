@@ -463,7 +463,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>Full Name <span class="req">*</span></label>
-                <input type="text" name="full_name" id="m_name" class="form-control" required>
+                <input data-form-tab="Profile" type="text" name="full_name" id="m_name" class="form-control" required>
             </div>
 
             <div class="form-group">
@@ -501,7 +501,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>Directory listing type</label>
-                <select name="expert_type" id="m_expert_type" class="form-control">
+                <select data-form-tab="Directory" name="expert_type" id="m_expert_type" class="form-control">
                     <?php foreach (ECO_EXPERT_TYPES as $ek => $ev): ?><option value="<?= h($ek) ?>"><?= h($ev) ?></option><?php endforeach; ?>
                 </select>
             </div>
@@ -523,7 +523,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group full">
                 <label>Bio / Background</label>
-                <textarea name="bio" id="m_bio" class="form-control" rows="4"></textarea>
+                <textarea data-form-tab="Expertise" name="bio" id="m_bio" class="form-control" rows="4"></textarea>
             </div>
 
             <div class="form-group full">
@@ -540,7 +540,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group">
                 <label>Availability</label>
-                <select name="availability" id="m_availability" class="form-control">
+                <select data-form-tab="Availability" name="availability" id="m_availability" class="form-control">
                     <option value="available">Available</option>
                     <option value="busy">Busy</option>
                     <option value="unavailable">Unavailable</option>
@@ -573,7 +573,7 @@ $site_url = defined('SITE_URL') ? rtrim(SITE_URL, '/') : '..';
 
             <div class="form-group full">
                 <label>Admin Notes</label>
-                <textarea name="admin_notes" id="m_notes" class="form-control" rows="2"></textarea>
+                <textarea data-form-tab="Notes &amp; photo" name="admin_notes" id="m_notes" class="form-control" rows="2"></textarea>
             </div>
 
             <div class="form-group full">

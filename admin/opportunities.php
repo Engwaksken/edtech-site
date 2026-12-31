@@ -74,7 +74,7 @@ show_flash('opportunities');
     <form method="POST" action="includes/process-opportunities.php">
         <input type="hidden" name="action" value="save"><input type="hidden" name="id">
         <div class="modal-body">
-            <div class="form-group"><label for="p_title">Title <span class="req">*</span></label><input id="p_title" name="title" class="form-control" maxlength="255" required></div>
+            <div class="form-group"><label for="p_title">Title <span class="req">*</span></label><input data-form-tab="Opportunity" id="p_title" name="title" class="form-control" maxlength="255" required></div>
             <div class="form-grid form-grid-2">
                 <div class="form-group"><label for="p_type">Type <span class="req">*</span></label><select id="p_type" name="type" class="form-control" required><option value="">Select…</option>
                     <?php foreach (ECO_OPPORTUNITY_TYPES as $k => [$l]): ?><option value="<?= h($k) ?>"><?= h($l) ?></option><?php endforeach; ?></select></div>
@@ -87,7 +87,7 @@ show_flash('opportunities');
                 <div class="form-group"><label for="p_location">Location</label><input id="p_location" name="location" class="form-control" maxlength="190" placeholder="e.g. Kampala, Online"></div>
                 <div class="form-group"><label for="p_status">Status</label><select id="p_status" name="status" class="form-control"><option value="draft">Draft</option><option value="published">Published</option><option value="closed">Closed</option></select></div>
             </div>
-            <div class="form-group"><label for="p_summary">Summary</label><textarea id="p_summary" name="summary" class="form-control" rows="3"></textarea></div>
+            <div class="form-group"><label for="p_summary">Summary</label><textarea data-form-tab="Description" id="p_summary" name="summary" class="form-control" rows="3"></textarea></div>
             <div class="form-group"><label for="p_eligibility">Who can apply</label><textarea id="p_eligibility" name="eligibility" class="form-control" rows="2"></textarea></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary" data-ea-close>Cancel</button><button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button></div>

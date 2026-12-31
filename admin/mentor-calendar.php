@@ -649,7 +649,7 @@ function ms_mentor_label(array $session, array $mentors_by_session): string
     <input type="hidden" name="all_ventures" id="sched-all-ventures-flag" value="0">
     <div class="modal-body">
       <div class="form-grid form-grid-2">
-        <div class="form-group full"><label>Session title <span class="req">*</span></label><input type="text" name="title" class="form-control" required placeholder="e.g. Go-to-market strategy review"></div>
+        <div class="form-group full"><label>Session title <span class="req">*</span></label><input data-form-tab="People" type="text" name="title" class="form-control" required placeholder="e.g. Go-to-market strategy review"></div>
 
         <?php if ($CAN_MANAGE): ?>
         <div class="form-group full">
@@ -697,7 +697,7 @@ function ms_mentor_label(array $session, array $mentors_by_session): string
           <div id="sched-venture-hidden-inputs"></div>
         </div>
 
-        <div class="form-group"><label>Date &amp; time</label><input type="datetime-local" name="scheduled_at" id="sched-dt" class="form-control"></div>
+        <div class="form-group"><label>Date &amp; time</label><input data-form-tab="Schedule" type="datetime-local" name="scheduled_at" id="sched-dt" class="form-control"></div>
         <div class="form-group"><label>Duration (min)</label><input type="number" name="duration_minutes" class="form-control" value="60" min="15" step="15"></div>
         <div class="form-group"><label>Platform</label>
           <select name="meeting_platform" class="form-control">

@@ -252,7 +252,7 @@ $site_name = function_exists('get_setting')
 
 <div class="form-group full">
   <label>Title</label>
-  <input type="text" name="title" id="f_title" class="form-control">
+  <input data-form-tab="Text" type="text" name="title" id="f_title" class="form-control">
 </div>
 
 <div class="form-group full">
@@ -273,7 +273,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
   <label>Page</label>
 
-  <select name="page_name" id="f_page_name" class="form-control" required>
+  <select data-form-tab="Media" name="page_name" id="f_page_name" class="form-control" required>
     <?php foreach ($pages as $k=>$v): ?>
       <option value="<?= h($k) ?>"><?= h($v) ?></option>
     <?php endforeach; ?>
@@ -330,7 +330,7 @@ $site_name = function_exists('get_setting')
 <div class="form-group">
   <label>Text Align</label>
 
-  <select name="text_align" id="f_text_align" class="form-control">
+  <select data-form-tab="Display" name="text_align" id="f_text_align" class="form-control">
     <option value="left">Left</option>
     <option value="center">Center</option>
     <option value="right">Right</option>

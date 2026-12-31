@@ -464,7 +464,7 @@ $site_name = function_exists('get_setting')
           <!-- Title -->
           <div class="form-group full">
             <label>Survey Title <span class="req">*</span></label>
-            <input type="text" name="title" id="survey_title" class="form-control"
+            <input data-form-tab="Survey" type="text" name="title" id="survey_title" class="form-control"
                    required placeholder="e.g. Q1 Needs Assessment">
           </div>
 
@@ -478,7 +478,7 @@ $site_name = function_exists('get_setting')
           <!-- Welcome text -->
           <div class="form-group full">
             <label>Welcome Text <em class="field-hint-inline">(shown on start screen)</em></label>
-            <textarea name="welcome_text" id="survey_welcome" class="form-control" rows="3"
+            <textarea data-form-tab="Messages" name="welcome_text" id="survey_welcome" class="form-control" rows="3"
                       placeholder="Introduce the survey to respondents..."></textarea>
           </div>
 
@@ -492,7 +492,7 @@ $site_name = function_exists('get_setting')
           <!-- Status -->
           <div class="form-group">
             <label>Status</label>
-            <select name="status" id="survey_status" class="form-control">
+            <select data-form-tab="Settings" name="status" id="survey_status" class="form-control">
               <option value="draft">Draft</option>
               <option value="published">Published</option>
               <option value="closed">Closed</option>
