@@ -162,6 +162,10 @@ try {
         staging_assert(staging_https_request('/'.$fixture)[0]===404,'Apache must deny another venture');
         staging_assert(staging_https_request('/uploads/ventures/docs/not-registered.txt?path='.$fixture)[0]===404,'Query string must not override rewritten file path');
         staging_assert(staging_https_request('/includes/private-files.php')[0]===403,'Apache must block internal helper');
+        foreach (['auth','header','footer','sidebar','staff-login','page-access','eco-page-top','eco-page-bottom','report-engine','report-schemas'] as $internal) {
+            staging_assert(staging_https_request("/admin/includes/{$internal}.php")[0]===403,"Apache must block admin/includes/{$internal}.php");
+        }
+        staging_assert(staging_https_request('/admin/includes/process-login.php')[0]!==403,'Apache must keep admin handlers reachable');
         [$cliStatus,$cliContent]=staging_https_request('/bin/secure-storage.php');
         staging_assert($cliStatus===403,'Apache CLI utility returned '.$cliStatus.': '.substr($cliContent,0,150));
         staging_assert(staging_https_request('/logout.php','POST')[0]===308,'Canonical PHP redirects must preserve POST');
