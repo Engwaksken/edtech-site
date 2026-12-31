@@ -327,6 +327,15 @@ if ($action === 'save') {
             $category = 'Other';
         }
     }
+    eco_ensure_schema($conn);
+    $stages      = implode(',', eco_lifecycle_keys($_POST['lifecycle_stages'] ?? []));
+    $author      = mb_substr(trim((string)($_POST['author'] ?? '')), 0, 190);
+    $publisher   = mb_substr(trim((string)($_POST['publisher'] ?? '')), 0, 190);
+    $publishedOn = trim((string)($_POST['published_on'] ?? ''));
+    $publishedOn = preg_match('~^(\d{4})-(\d{2})-(\d{2})$~', $publishedOn, $pd) && checkdate((int)$pd[2], (int)$pd[3], (int)$pd[1]) ? $publishedOn : null;
+    if (in_array($category, ECO_PUBLICATION_CATEGORIES, true) && ($author === '' || $publisher === '' || $publishedOn === null)) {
+        res_redirect($category . ' need an author, a publisher and a publication date.', 'error');
+    }
     $tags        = trim($_POST['tags'] ?? '');
     $access      = trim($_POST['access_level'] ?? 'request_required');
     $status      = trim($_POST['status'] ?? 'active');
@@ -428,11 +437,15 @@ if ($action === 'save') {
             tags=?,
             access_level=?,
             status=?,
-            sort_order=?
+            sort_order=?,
+            lifecycle_stages=?,
+            author=?,
+            publisher=?,
+            published_on=?
         ";
 
-        $types = 'sssssssi';
-        $vals = [$title, $description, $type, $category, $tags, $access, $status, $sort_order];
+        $types = 'sssssssissss';
+        $vals = [$title, $description, $type, $category, $tags, $access, $status, $sort_order, $stages, $author, $publisher, $publishedOn];
 
         if ($file_name !== '') {
             $sets .= ", file_path=?, file_name=?, file_size=?";
@@ -485,11 +498,15 @@ if ($action === 'save') {
             file_path,
             file_name,
             file_size,
-            thumbnail
+            thumbnail,
+            lifecycle_stages,
+            author,
+            publisher,
+            published_on
         ";
 
-        $placeholders = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
-        $types = 'sssssssissis';
+        $placeholders = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
+        $types = 'sssssssississsss';
         $vals = [
             $title,
             $description,
@@ -502,7 +519,11 @@ if ($action === 'save') {
             $file_path,
             $file_name,
             $file_size,
-            $thumbnail
+            $thumbnail,
+            $stages,
+            $author,
+            $publisher,
+            $publishedOn
         ];
 
         if ($hasUploadedBy) {

@@ -92,6 +92,8 @@ node --check assets/js/security.js
 node --check assets/js/script.js
 ```
 
+`tests/feature-check.php` exercises sign-in limits, the audit log, staff logins, the directory, opportunities, district data, schools and open data over HTTP. It needs the same isolated MariaDB instance as the staging check and creates and removes its own database.
+
 The optional staging and browser checks in `tests/staging-check.php` and `tests/browser-check.js` use synthetic data and workstation-specific Windows/XAMPP paths. Adjust those paths for your environment. They expect an isolated MariaDB instance at `127.0.0.1:13317`, use dedicated test ports, and must not be pointed at a production database.
 
 ## Image assets
@@ -116,6 +118,7 @@ php bin/build-icons.php /private/icon-build/node_modules/@fortawesome/fontawesom
 - `includes/`: configuration, authentication, security, storage, and other shared helpers.
 - `assets/`: shared styles, scripts, and public images.
 - `bin/`: CLI-only maintenance utilities.
+- `docs/`: [staff manual](docs/STAFF_MANUAL.md), [data governance](docs/DATA_GOVERNANCE.md), [training plan](docs/TRAINING_PLAN.md), and project reports.
 - `tests/`: syntax, security, staging, and browser verification tools.
 
 Uploaded data, `vendor/`, logs, local credentials, database dumps, and hosting validation files are excluded from Git. The protective `uploads/.htaccess` is tracked and must be deployed. Install dependencies from `composer.lock` and manage private data separately during deployment.

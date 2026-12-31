@@ -216,6 +216,10 @@ if ($resources) {
             'file_ok'          => $fileOk,
             'fsize'            => $fsize,
             'tags'             => $r['tags'] ?? '',
+            'lifecycle_stages' => $r['lifecycle_stages'] ?? '',
+            'author' => $r['author'] ?? '',
+            'publisher' => $r['publisher'] ?? '',
+            'published_on' => $r['published_on'] ?? '',
             'uploaded_by_name' => $r['uploaded_by_name'] ?? '',
             'updated_by_name'  => $r['updated_by_name'] ?? '',
             'created_at'       => $r['created_at'] ?? '',
@@ -810,6 +814,28 @@ if ($requests) {
         <span class="form-hint">Regulatory Updates appear in the "Latest regulatory updates" panel on the Knowledge Hub.</span>
     </div>
     <div class="form-group">
+        <label for="res_author">Author <span class="req" data-publication hidden>*</span></label>
+        <input type="text" name="author" id="res_author" class="form-control" maxlength="190">
+    </div>
+    <div class="form-group">
+        <label for="res_publisher">Publisher <span class="req" data-publication hidden>*</span></label>
+        <input type="text" name="publisher" id="res_publisher" class="form-control" maxlength="190">
+    </div>
+    <div class="form-group">
+        <label for="res_published_on">Publication date <span class="req" data-publication hidden>*</span></label>
+        <input type="date" name="published_on" id="res_published_on" class="form-control">
+        <span class="form-hint">Author, publisher and date are required for Research Reports and Policy Briefs.</span>
+    </div>
+    <fieldset class="form-group" style="border:0;padding:0;margin:0 0 16px">
+        <legend style="font-weight:600;font-size:.85rem;margin-bottom:6px">Useful for ventures at these stages</legend>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <?php foreach (ECO_LIFECYCLE_STAGES as $stageKey => $stageLabel): ?>
+                <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="lifecycle_stages[]" value="<?= h($stageKey) ?>"> <?= h($stageLabel) ?></label>
+            <?php endforeach; ?>
+        </div>
+        <span class="form-hint">Leave all blank when it suits every stage.</span>
+    </fieldset>
+    <div class="form-group">
         <label>Tags</label>
         <input type="text" name="tags" id="res_tags" class="form-control">
     </div>
@@ -898,6 +924,10 @@ const ALL_RESOURCES = <?= json_encode(array_map(function($r) {
         'file_ok'          => $r['file_ok'],
         'fsize'            => $r['fsize'],
         'tags'             => $r['tags'],
+        'lifecycle_stages' => $r['lifecycle_stages'] ?? '',
+        'author' => $r['author'] ?? '',
+        'publisher' => $r['publisher'] ?? '',
+        'published_on' => $r['published_on'] ?? '',
         'uploaded_by_name' => $r['uploaded_by_name'],
         'updated_by_name'  => $r['updated_by_name'],
         'created_at'       => $r['created_at'],
@@ -1340,6 +1370,7 @@ function openResourceModal() {
     document.getElementById('editingFile').style.display = 'none';
     document.getElementById('fileReq').style.display = '';
     document.getElementById('thumbPreview').style.display = 'none';
+    syncPublicationFields();
     document.getElementById('resourceModal').classList.add('open');
 }
 
@@ -1355,6 +1386,12 @@ function openEditResource(d) {
     }
     catSel.value = d.category || 'Other';
     document.getElementById('res_tags').value          = d.tags || '';
+    document.getElementById('res_author').value        = d.author || '';
+    document.getElementById('res_publisher').value     = d.publisher || '';
+    document.getElementById('res_published_on').value  = d.published_on || '';
+    const stages = String(d.lifecycle_stages || '').split(',');
+    document.querySelectorAll('[name="lifecycle_stages[]"]').forEach(box => { box.checked = stages.includes(box.value); });
+    syncPublicationFields();
     document.getElementById('res_access').value        = d.access_level || 'request_required';
     document.getElementById('res_status').value        = d.status || 'active';
     document.getElementById('res_sort_order').value    = d.sort_order || 0;
@@ -1366,6 +1403,14 @@ function openEditResource(d) {
     }
     document.getElementById('resourceModal').classList.add('open');
 }
+
+const PUBLICATION_CATEGORIES = <?= json_encode(ECO_PUBLICATION_CATEGORIES) ?>;
+function syncPublicationFields() {
+    const required = PUBLICATION_CATEGORIES.includes(document.getElementById('res_category').value);
+    ['res_author', 'res_publisher', 'res_published_on'].forEach(id => { document.getElementById(id).required = required; });
+    document.querySelectorAll('[data-publication]').forEach(mark => { mark.hidden = !required; });
+}
+document.getElementById('res_category').addEventListener('change', syncPublicationFields);
 
 function handleFileSelect(input) {
     if (input.files && input.files[0]) {

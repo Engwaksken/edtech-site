@@ -11,7 +11,9 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
     die('Database connection failed.');
 }
 
+require_once __DIR__ . '/includes/ecosystem.php';
 $conn->set_charset('utf8mb4');
+eco_ensure_schema($conn);
 date_default_timezone_set('Africa/Nairobi');
 
 if (!function_exists('h')) {
@@ -88,6 +90,7 @@ $type_colors = [
 
 $filter_type = trim((string)($_GET['type'] ?? ''));
 $filter_cat  = trim((string)($_GET['category'] ?? ''));
+$filter_stage = isset(ECO_LIFECYCLE_STAGES[$_GET['stage'] ?? '']) ? (string)$_GET['stage'] : '';
 $search      = trim((string)($_GET['q'] ?? ''));
 $page        = max(1, (int)($_GET['page'] ?? 1));
 $allowed_per_pages = [6, 12, 24, 48];
@@ -110,11 +113,17 @@ if ($filter_cat !== '') {
     $params[] = $filter_cat;
     $types .= 's';
 }
+if ($filter_stage !== '') {
+    // Untagged resources suit every stage.
+    $where[] = "(lifecycle_stages = '' OR FIND_IN_SET(?, lifecycle_stages))";
+    $params[] = $filter_stage;
+    $types .= 's';
+}
 if ($search !== '') {
-    $where[] = '(title LIKE ? OR description LIKE ? OR tags LIKE ?)';
+    $where[] = '(title LIKE ? OR description LIKE ? OR tags LIKE ? OR author LIKE ? OR publisher LIKE ?)';
     $term = '%' . $search . '%';
-    array_push($params, $term, $term, $term);
-    $types .= 'sss';
+    array_push($params, $term, $term, $term, $term, $term);
+    $types .= 'sssss';
 }
 $where_sql = implode(' AND ', $where);
 
@@ -137,7 +146,6 @@ if ($category_result) {
     }
     $category_result->free();
 }
-require_once __DIR__ . '/includes/ecosystem.php';
 $categories = array_values(array_unique(array_merge(array_values(array_diff(ECO_KH_CATEGORIES, ['Other'])), $categories)));
 $kh_regulatory = eco_regulatory_updates($conn, 4);
 
@@ -170,7 +178,7 @@ while ($count_res && ($row = $count_res->fetch_assoc())) {
     }
 }
 
-$is_filtered = $search !== '' || $filter_cat !== '' || $filter_type !== '';
+$is_filtered = $search !== '' || $filter_stage !== '' || $filter_cat !== '' || $filter_type !== '';
 $new_items = [];
 if (!$is_filtered && $page === 1 && $library_total > $per_page) {
     $new_res = $conn->query("SELECT * FROM resources WHERE status = 'active' AND created_at >= (NOW() - INTERVAL 45 DAY) ORDER BY created_at DESC, id DESC LIMIT 3");
@@ -304,6 +312,8 @@ include __DIR__ . '/includes/header.php';
 $kh_category_tones = [
     'Best Practices'      => 'amber',
     'Case Studies'        => 'violet',
+    'Research Reports'    => 'blue',
+    'Policy Briefs'       => 'green',
     'Regulatory Updates'  => 'teal',
     'Toolkits'            => 'orange',
     'Market Intelligence' => 'blue',
@@ -313,7 +323,7 @@ $kh_category_tones = [
 
 /** Build a /resources URL from the current filters with overrides ('' removes a key). */
 $kh_url = static function (array $over = []): string {
-    $q = array_intersect_key($_GET, array_flip(['q', 'category', 'type', 'sort', 'per_page']));
+    $q = array_intersect_key($_GET, array_flip(['q', 'category', 'type', 'stage', 'sort', 'per_page']));
     foreach ($over as $k => $v) {
         $q[$k] = $v;
     }
@@ -364,11 +374,13 @@ $kh_card = static function (array $r, bool $featured = false) use ($type_labels,
                 <a class="kh-card__cat kh-tone-text-<?= h($tone) ?>" href="resources?category=<?= h(urlencode($category)) ?>"><?= h($category) ?></a>
             <?php endif; ?>
             <h3 class="kh-card__title"><?= h($title) ?></h3>
+            <?php if (($published = eco_publication_line($r)) !== ''): ?><p class="kh-card__byline"><?= h($published) ?></p><?php endif; ?>
             <?php if ($desc !== ''): ?><p class="kh-card__desc"><?= h(vr_short($desc, 160)) ?></p><?php endif; ?>
             <ul class="kh-card__meta">
                 <li><i class="fas <?= h($type_icon) ?>" aria-hidden="true"></i> <?= h($type_label) ?></li>
                 <?php if ($fsize !== ''): ?><li><?= h($fsize) ?></li><?php endif; ?>
                 <?php if ($created > 0): ?><li>Added <?= h(date('j M Y', $created)) ?></li><?php endif; ?>
+                <?php if ($stages = eco_lifecycle_keys($r['lifecycle_stages'] ?? '')): ?><li><i class="fas fa-seedling" aria-hidden="true"></i> <?= h(implode(', ', array_map(static fn($k) => ECO_LIFECYCLE_STAGES[$k], $stages))) ?></li><?php endif; ?>
             </ul>
         </div>
         <div class="kh-card__footer">
@@ -449,11 +461,7 @@ $active_categories = count(array_filter($category_counts));
                 <div class="kh-flash kh-flash--<?= h($flash_type === 'error' ? 'error' : 'success') ?>" role="status"><?= h($flash_msg) ?></div>
             <?php endif; ?>
 
-            <nav class="kh-subnav" aria-label="Knowledge Hub sections">
-                <a href="resources" class="is-active" aria-current="page"><i class="fas fa-book-open" aria-hidden="true"></i> Resources</a>
-                <a href="market-insights"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Market Insights</a>
-                <a href="join-expert"><i class="fas fa-hands-helping" aria-hidden="true"></i> Experts</a>
-            </nav>
+            <?php eco_hub_nav('resources'); ?>
 
             <nav class="kh-cats" aria-label="Browse by topic">
                 <a class="kh-cat<?= $filter_cat === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['category' => '', 'page' => ''])) ?>">
@@ -502,7 +510,7 @@ $active_categories = count(array_filter($category_counts));
                 <div class="kh-block__head">
                     <h2 id="khResultsTitle"><?= h($filter_cat !== '' ? $filter_cat : ($search !== '' ? 'Search results' : 'All resources')) ?></h2>
                     <form class="kh-sort" method="GET" action="resources">
-                        <?php foreach (['q' => $search, 'category' => $filter_cat, 'type' => $filter_type] as $k => $v): ?>
+                        <?php foreach (['q' => $search, 'category' => $filter_cat, 'type' => $filter_type, 'stage' => $filter_stage] as $k => $v): ?>
                             <?php if ($v !== ''): ?><input type="hidden" name="<?= h($k) ?>" value="<?= h($v) ?>"><?php endif; ?>
                         <?php endforeach; ?>
                         <label for="khSort">Sort</label>
@@ -517,6 +525,12 @@ $active_categories = count(array_filter($category_counts));
                     </form>
                 </div>
 
+                <div class="kh-types kh-types--stages" role="list" aria-label="Filter by venture stage">
+                    <a role="listitem" class="kh-chip<?= $filter_stage === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['stage' => '', 'page' => ''])) ?>">All venture stages</a>
+                    <?php foreach (ECO_LIFECYCLE_STAGES as $sk => $sl): ?>
+                        <a role="listitem" class="kh-chip<?= $filter_stage === $sk ? ' is-active' : '' ?>" href="<?= h($kh_url(['stage' => $sk, 'page' => ''])) ?>"><?= h($sl) ?></a>
+                    <?php endforeach; ?>
+                </div>
                 <div class="kh-toolbar">
                     <div class="kh-types" role="list" aria-label="Filter by format">
                         <a role="listitem" class="kh-chip<?= $filter_type === '' ? ' is-active' : '' ?>" href="<?= h($kh_url(['type' => '', 'page' => ''])) ?>">All formats</a>
@@ -538,6 +552,7 @@ $active_categories = count(array_filter($category_counts));
                         <?php if ($search !== ''): ?><a class="kh-pill" href="<?= h($kh_url(['q' => '', 'page' => ''])) ?>">“<?= h($search) ?>” <span aria-hidden="true">×</span><span class="sr-only">Remove search</span></a><?php endif; ?>
                         <?php if ($filter_cat !== ''): ?><a class="kh-pill" href="<?= h($kh_url(['category' => '', 'page' => ''])) ?>"><?= h($filter_cat) ?> <span aria-hidden="true">×</span><span class="sr-only">Remove topic filter</span></a><?php endif; ?>
                         <?php if ($filter_type !== '' && isset($type_labels[$filter_type])): ?><a class="kh-pill" href="<?= h($kh_url(['type' => '', 'page' => ''])) ?>"><?= h($type_labels[$filter_type]['label']) ?> <span aria-hidden="true">×</span><span class="sr-only">Remove format filter</span></a><?php endif; ?>
+                        <?php if ($filter_stage !== ''): ?><a class="kh-pill" href="<?= h($kh_url(['stage' => '', 'page' => ''])) ?>"><?= h(ECO_LIFECYCLE_STAGES[$filter_stage]) ?> <span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></a><?php endif; ?>
                         <a class="kh-clear" href="resources">Clear all</a>
                     </div>
                 <?php endif; ?>

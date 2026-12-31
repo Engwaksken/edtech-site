@@ -276,6 +276,8 @@ $nav_sections = [
 
     'Knowledge & Markets' => [
         ['venture_resources', 'fa-book-open', 'Knowledge Hub', 0],
+        ['opportunities', 'fa-bullhorn', 'Opportunities', 0],
+        ['directory', 'fa-sitemap', 'Ecosystem Directory', 0],
         ['market-intelligence', 'fa-map-marked-alt', 'Market Intelligence', 0],
     ],
 

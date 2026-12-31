@@ -235,9 +235,8 @@ include 'layout.php';
                     <p class="eco-notes"><?= eco_h($detail['notes']) ?></p>
                 <?php endif; ?>
 
-                <?php if ($detail['data_source'] !== '' || $detail['data_year']): ?>
-                    <p class="eco-muted">Source: <?= eco_h(trim($detail['data_source'] . ($detail['data_year'] ? ' (' . $detail['data_year'] . ')' : ''))) ?></p>
-                <?php endif; ?>
+                <?php eco_render_district_trend($conn, (int)$detail['id'], 'eco-district-table'); ?>
+                <?php if (($source = eco_district_source_line($conn, $detail)) !== ''): ?><p class="eco-muted"><?= eco_h($source) ?></p><?php endif; ?>
 
                 <p><a class="btn btn-outline btn-sm" href="experts?district=<?= urlencode($detail['name']) ?>"><i class="fa fa-user-tie"></i> <?= $detailExperts ?> expert<?= $detailExperts === 1 ? '' : 's' ?> in <?= eco_h($detail['name']) ?></a></p>
 

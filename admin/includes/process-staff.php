@@ -1,6 +1,7 @@
 <?php
 require_once '../../includes/config.php';
 require_once '../includes/auth.php';
+require_once __DIR__ . '/staff-login.php';
 
 if (!isset($conn) || !($conn instanceof mysqli)) {
     die('Database connection not found.');
@@ -180,7 +181,7 @@ if ($action === 'save') {
             $stmt->close();
         }
 
-        if ($create_login && function_exists('staff_sync_admin_user')) {
+        if ($create_login) {
 
             $sync = staff_sync_admin_user($conn, [
                 'full_name'      => $full_name,

@@ -206,7 +206,7 @@ $current_url = $site_url . ($_SERVER['REQUEST_URI'] ?? '/');
 
                 <li>
                     <a href="<?= h($site_url) ?>/resources"
-                       class="<?= in_array($current_page, ['resources', 'market-insights', 'join-expert'], true) ? 'active' : '' ?>">
+                       class="<?= in_array($current_page, ['resources', 'market-insights', 'join-expert', 'opportunities', 'directory', 'open-data'], true) ? 'active' : '' ?>">
                         Knowledge Hub
                     </a>
                 </li>

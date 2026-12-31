@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/mail-function.php';
+require_once __DIR__ . '/../../includes/audit-log.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -66,9 +67,16 @@ $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
+$guardAccount = $user ? 'id:' . (int)$user['id'] : $login;
+$blocked = login_guard_begin($conn, 'admin', $guardAccount);
+if ($blocked !== '') {
+    back_login($blocked);
+}
+
 if (!$user || !password_verify($password, (string)$user['password'])) {
     back_login('Invalid login details.');
 }
+login_guard_passed($conn, 'admin', $guardAccount);
 
 if (!is_active_value($user['status'] ?? '')) {
     back_login('Your account is inactive.');

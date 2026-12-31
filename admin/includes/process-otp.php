@@ -233,5 +233,10 @@ try {
     error_log('process-otp: last_login update failed: ' . $e->getMessage());
 }
 
+require_once __DIR__ . '/../../includes/audit-log.php';
+if (audit_ensure_schema($conn)) {
+    audit_write($conn, $adminId, 'Signed in', 'admin sign-in');
+}
+
 session_write_close();
 otp_redirect($redirect ?? '../');

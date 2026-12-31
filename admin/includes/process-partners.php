@@ -8,6 +8,11 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 
 $conn->set_charset('utf8mb4');
 
+/* Keep the organisation directory in step with this page. */
+require_once __DIR__ . '/../../includes/ecosystem.php';
+eco_ensure_schema($conn);
+register_shutdown_function('eco_sync_organisations', $conn);
+
 function redirect_partners(string $extra = ''): void
 {
     header('Location: ../partners' . $extra);
