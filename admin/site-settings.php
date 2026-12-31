@@ -661,9 +661,19 @@ $checklist_progress = static function (array $items, array $state): array {
                 <?php endforeach; ?>
               </span></h4>
 
-            <?php if (!$uat_cases): ?>
+            <?php
+              $uat_have = array_map(static fn($c) => $c['module'] . '|' . $c['title'], $uat_cases);
+              $uat_missing = 0;
+              foreach (ss_uat_cases() as $m => $titles) {
+                  foreach ($titles as $t) {
+                      $uat_missing += in_array($m . '|' . $t, $uat_have, true) ? 0 : 1;
+                  }
+              }
+            ?>
+            <?php if ($uat_missing > 0): ?>
               <?php ss_form_open('uat_seed', 'security', false, 'class="ss-inline-form"'); ?>
-                <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-magic"></i> Add one starter case per module</button>
+                <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-tasks"></i> Load <?= $uat_missing ?> phase test cases</button>
+                <small class="ss-muted">Cases with recorded results are kept. Unused starter cases from the older list are removed.</small>
               </form>
             <?php endif; ?>
 

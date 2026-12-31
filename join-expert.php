@@ -46,11 +46,7 @@ include __DIR__ . '/includes/header.php';
 
     <section class="kh-section">
         <div class="container">
-            <nav class="kh-subnav" aria-label="Knowledge Hub sections">
-                <a href="resources"><i class="fas fa-book-open" aria-hidden="true"></i> Resources</a>
-                <a href="market-insights"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Market Insights</a>
-                <a href="join-expert" class="is-active" aria-current="page"><i class="fas fa-hands-helping" aria-hidden="true"></i> Experts</a>
-            </nav>
+            <?php eco_hub_nav('join-expert'); ?>
         </div>
         <div class="container je-layout">
 

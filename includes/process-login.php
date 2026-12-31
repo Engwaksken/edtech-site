@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/mail-function.php';
+require_once __DIR__ . '/audit-log.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -127,6 +128,13 @@ $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
+$guardAccount = $user ? 'id:' . (int)$user['access_id'] : $email;
+$blocked = login_guard_begin($conn, 'venture', $guardAccount);
+if ($blocked !== '') {
+    $_SESSION['login_error'] = $blocked;
+    vp_login_back();
+}
+
 if (!$user) {
     $_SESSION['login_error'] = 'Invalid email or password.';
     vp_login_back();
@@ -150,6 +158,8 @@ if ($stored_hash === '' || !password_verify($password, $stored_hash)) {
     $_SESSION['login_error'] = 'Invalid email or password.';
     vp_login_back();
 }
+
+login_guard_passed($conn, 'venture', $guardAccount);
 
 $otp        = (string)random_int(100000, 999999);
 $otp_hash   = password_hash($otp, PASSWORD_DEFAULT);

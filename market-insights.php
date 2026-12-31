@@ -110,7 +110,12 @@ $link = static function (array $over): string {
     return 'market-insights' . ($p ? '?' . http_build_query($p) : '');
 };
 
+$school_points = $detail ? eco_district_schools($conn, (int)$detail['id']) : [];
+
 $page_extra_css = ['assets/css/knowledge-hub.css'];
+if ($school_points) {
+    $page_extra_css[] = 'assets/vendor/leaflet/leaflet.css';
+}
 include __DIR__ . '/includes/header.php';
 ?>
 
@@ -138,11 +143,7 @@ include __DIR__ . '/includes/header.php';
     <section class="kh-section">
         <div class="container">
 
-            <nav class="kh-subnav" aria-label="Knowledge Hub sections">
-                <a href="resources"><i class="fas fa-book-open" aria-hidden="true"></i> Resources</a>
-                <a href="market-insights" class="is-active" aria-current="page"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Market Insights</a>
-                <a href="join-expert"><i class="fas fa-hands-helping" aria-hidden="true"></i> Experts</a>
-            </nav>
+            <?php eco_hub_nav('market-insights'); ?>
 
             <nav class="kh-cats kh-cats--regions" aria-label="Filter by region">
                 <a class="kh-cat<?= $region === '' ? ' is-active' : '' ?>" href="<?= h($link(['region' => '', 'district' => ''])) ?>">
@@ -223,13 +224,28 @@ include __DIR__ . '/includes/header.php';
                             <h4>Market notes</h4>
                             <p class="mi-notes"><?= h($detail['notes']) ?></p>
                         <?php endif; ?>
-                        <?php if ($detail['data_source'] !== '' || $detail['data_year']): ?>
-                            <p class="mi-muted">Source: <?= h(trim($detail['data_source'] . ($detail['data_year'] ? ' (' . $detail['data_year'] . ')' : ''))) ?></p>
-                        <?php endif; ?>
+                        <?php eco_render_district_trend($conn, (int)$detail['id'], 'mi-table'); ?>
+                        <?php if (($source = eco_district_source_line($conn, $detail)) !== ''): ?><p class="mi-muted"><?= h($source) ?></p><?php endif; ?>
                         <a class="kh-btn kh-btn--ghost" href="<?= h($link(['district' => ''])) ?>">Close</a>
                     <?php endif; ?>
                 </aside>
             </div>
+
+            <?php if ($school_points): $level_counts = array_count_values(array_column($school_points, 'level')); ?>
+            <div class="kh-block" role="region" aria-labelledby="miSchoolsTitle">
+                <div class="kh-block__head"><h2 id="miSchoolsTitle">Schools in <?= h($detail['name']) ?></h2></div>
+                <ul class="mi-legend">
+                    <?php foreach (ECO_SCHOOL_LEVELS as $k => $l): if (!empty($level_counts[$k])): ?><li><span class="mi-dot mi-dot--<?= h($k) ?>" aria-hidden="true"></span> <?= h($l) ?>: <?= number_format($level_counts[$k]) ?></li><?php endif; endforeach; ?>
+                </ul>
+                <div id="schoolMap" class="mi-map" role="application" aria-label="Map of schools in <?= h($detail['name']) ?>"></div>
+                <details class="mi-more"><summary>Show the schools as a list</summary>
+                    <div class="mi-table-wrap"><table class="mi-table"><thead><tr><th scope="col">School</th><th scope="col">Level</th><th scope="col">Sub-county</th></tr></thead><tbody>
+                    <?php foreach ($school_points as $s): ?><tr><th scope="row"><?= h($s['name']) ?></th><td><?= h(ECO_SCHOOL_LEVELS[$s['level']] ?? '') ?></td><td><?= h($s['sub_county'] ?: '—') ?></td></tr><?php endforeach; ?>
+                    </tbody></table></div>
+                </details>
+                <p class="mi-muted">Source: <?= h(implode('; ', array_unique(array_map(static fn($s) => $s['data_source'] . ' (' . $s['data_year'] . ')', $school_points)))) ?></p>
+            </div>
+            <?php endif; ?>
 
             <div class="kh-block" role="region" aria-labelledby="miInsightsTitle">
                 <div class="kh-block__head">
@@ -303,5 +319,27 @@ include __DIR__ . '/includes/header.php';
         </div>
     </section>
 </main>
+
+<?php if ($school_points): ?>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script>
+(function () {
+    const schools = <?= json_encode(array_map(static fn($s) => [(float)$s['latitude'], (float)$s['longitude'], $s['name'], $s['level']], $school_points), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+    const colours = { pre_primary: '#b45309', primary: '#1d4ed8', secondary: '#15803d', tertiary: '#6d28d9' };
+    const labels = <?= json_encode(ECO_SCHOOL_LEVELS) ?>;
+    const map = L.map('schoolMap', { preferCanvas: true, scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    schools.forEach(function (s) {
+        const label = document.createElement('span');
+        label.textContent = s[2] + ' · ' + (labels[s[3]] || '');
+        L.circleMarker([s[0], s[1]], { radius: 6, weight: 1.5, color: '#fff', fillColor: colours[s[3]] || '#475569', fillOpacity: .9 }).bindPopup(label).addTo(map);
+    });
+    map.fitBounds(schools.map(function (s) { return [s[0], s[1]]; }), { padding: [30, 30], maxZoom: 14 });
+})();
+</script>
+<?php endif; ?>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

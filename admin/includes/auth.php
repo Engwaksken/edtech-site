@@ -487,3 +487,7 @@ if (!function_exists('admin_current_mentor_id')) {
 
 require_once __DIR__ . '/page-access.php';
 admin_enforce_script_access($conn);
+
+/* Record every admin form submission in the audit log. */
+require_once __DIR__ . '/../../includes/audit-log.php';
+audit_log_request($conn);

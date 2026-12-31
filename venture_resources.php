@@ -15,6 +15,7 @@ if (!isset($conn) || !($conn instanceof mysqli)) {
 
 $conn->set_charset('utf8mb4');
 require_once __DIR__ . '/includes/ecosystem.php';
+eco_ensure_schema($conn);
 $kh_auto_approve = eco_auto_approve_resources($conn);
 $kh_regulatory = eco_regulatory_updates($conn, 4);
 
@@ -415,6 +416,7 @@ $type_labels = [
 $filter_type = trim((string) ($_GET['type'] ?? ''));
 $filter_cat = trim((string) ($_GET['category'] ?? ''));
 $search = trim((string) ($_GET['q'] ?? ''));
+$filter_stage = isset(ECO_LIFECYCLE_STAGES[$_GET['stage'] ?? '']) ? (string) $_GET['stage'] : '';
 
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = 12;
@@ -438,6 +440,13 @@ if ($filter_type !== '' && isset($type_labels[$filter_type])) {
 if ($filter_cat !== '') {
     $where[] = 'r.category = ?';
     $params[] = $filter_cat;
+    $types .= 's';
+}
+
+if ($filter_stage !== '') {
+    // Untagged resources suit every stage.
+    $where[] = "(r.lifecycle_stages = '' OR FIND_IN_SET(?, r.lifecycle_stages))";
+    $params[] = $filter_stage;
     $types .= 's';
 }
 
@@ -1118,6 +1127,8 @@ include __DIR__ . '/layout.php';
                     >
                 <?php endif; ?>
 
+                <?php if ($filter_stage !== ''): ?><input type="hidden" name="stage" value="<?= dash_h($filter_stage) ?>"><?php endif; ?>
+
                 <div class="resource-search">
                     <input
                         type="text"
@@ -1139,6 +1150,7 @@ include __DIR__ . '/layout.php';
                         $search !== ''
                         || $filter_type !== ''
                         || $filter_cat !== ''
+                        || $filter_stage !== ''
                     ): ?>
                         <a
                             href="venture_resources"
@@ -1184,6 +1196,13 @@ include __DIR__ . '/layout.php';
                     </a>
                 <?php endforeach; ?>
 
+            </div>
+
+            <div class="filter-chips" aria-label="Filter by venture stage">
+                <a href="<?= dash_h(dash_filter_url(['stage' => null])) ?>" class="filter-chip <?= $filter_stage === '' ? 'active' : '' ?>"><i class="fa fa-seedling"></i> All stages</a>
+                <?php foreach (ECO_LIFECYCLE_STAGES as $stageKey => $stageLabel): ?>
+                    <a href="<?= dash_h(dash_filter_url(['stage' => $stageKey])) ?>" class="filter-chip <?= $filter_stage === $stageKey ? 'active' : '' ?>"><?= dash_h($stageLabel) ?></a>
+                <?php endforeach; ?>
             </div>
         </div>
 
@@ -1410,6 +1429,7 @@ include __DIR__ . '/layout.php';
                                         <a class="kh-card__cat kh-tone-text-<?= dash_h($khTone) ?>" href="<?= dash_h(dash_filter_url(['category' => $khCategory])) ?>"><?= dash_h($khCategory) ?></a>
                                     <?php endif; ?>
                                     <h3 class="kh-card__title"><?= dash_h($resourceTitle) ?></h3>
+                                    <?php if (($published = eco_publication_line($resource)) !== ''): ?><p class="kh-card__byline"><?= dash_h($published) ?></p><?php endif; ?>
                                     <?php if ($resourceDescription !== ''): ?>
                                         <p class="kh-card__desc"><?= dash_h(eco_excerpt($resourceDescription, 160)) ?></p>
                                     <?php endif; ?>

@@ -12,13 +12,35 @@ eco_ensure_schema($conn);
 eco_register_admin_pages($conn);
 require_page_access($conn, 'market_intelligence');
 
-$tab = ($_GET['tab'] ?? '') === 'insights' ? 'insights' : 'districts';
+$tab = in_array($_GET['tab'] ?? '', ['insights', 'years'], true) ? (string)$_GET['tab'] : 'districts';
 $region = in_array($_GET['region'] ?? '', ECO_REGIONS, true) ? (string)$_GET['region'] : '';
 
 $districts = eco_districts($conn, $region);
 $allDistricts = $region === '' ? $districts : eco_districts($conn);
 $districtNames = array_column($allDistricts, 'name', 'id');
 $reach = eco_reach_by_district($conn, array_values($districtNames));
+
+$years = $conn->query("
+    SELECT y.*, d.name AS district, e.full_name AS entered_name, v.full_name AS verified_name
+    FROM eco_district_years y
+    JOIN eco_districts d ON d.id = y.district_id
+    LEFT JOIN admin_users e ON e.id = y.entered_by
+    LEFT JOIN admin_users v ON v.id = y.verified_by
+    ORDER BY (y.status = 'unverified') DESC, y.data_year DESC, d.name
+")->fetch_all(MYSQLI_ASSOC);
+$pending = [];
+$latestYear = [];
+foreach ($years as $y) {
+    if ($y['status'] === 'unverified') {
+        $pending[(int)$y['data_year']] = ($pending[(int)$y['data_year']] ?? 0) + 1;
+    }
+    $did = (int)$y['district_id'];
+    if (!isset($latestYear[$did]) || $y['data_year'] > $latestYear[$did]['data_year']) {
+        $latestYear[$did] = $y;
+    }
+}
+$figureKeys = array_flip(array_merge(array_keys(ECO_DISTRICT_INDICATORS), ['data_source', 'data_year']));
+[$licence] = eco_open_data_licence($conn);
 
 $insights = [];
 $res = $conn->query('
@@ -99,6 +121,7 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
 
 <div class="tabs">
     <button class="tab-btn <?= $tab === 'districts' ? 'active' : '' ?>" onclick="setTab('districts',this)" type="button"><i class="fa fa-map"></i> District Data</button>
+    <button class="tab-btn <?= $tab === 'years' ? 'active' : '' ?>" onclick="setTab('years',this)" type="button"><i class="fa fa-calendar-check"></i> Data by year<?= $pending ? ' (' . array_sum($pending) . ' to verify)' : '' ?></button>
     <button class="tab-btn <?= $tab === 'insights' ? 'active' : '' ?>" onclick="setTab('insights',this)" type="button"><i class="fa fa-lightbulb"></i> Insights (<?= count($insights) ?>)</button>
 </div>
 
@@ -106,7 +129,8 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
 <div id="tab_districts" class="tab-content <?= $tab === 'districts' ? 'active' : '' ?>">
     <div class="mi-help">
         <strong>Bulk import:</strong> download the CSV template (it includes any districts already saved), fill it in from a trusted source such as UBOS or the Ministry of Education EMIS, and import it.
-        Rows are matched by district name, so re-importing updates existing districts. Percentages are 0–100. Leave a cell blank when the figure is not known.
+        Every row needs a data source and a data year. Rows are matched by district name and year, so a new year is added next to the older ones. Percentages are 0–100. Leave a cell blank when the figure is not known.
+        New figures appear on the site after someone else verifies them under <em>Data by year</em>.
         <em>Learners reached</em> is calculated automatically from ventures' M&amp;E participant records.
     </div>
 
@@ -148,11 +172,77 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
                 <td class="wrap"><span class="mi-muted"><?= h(trim($d['data_source'] . ($d['data_year'] ? ' (' . $d['data_year'] . ')' : ''))) ?: '—' ?></span></td>
                 <td>
                     <div class="mi-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick='editDistrict(<?= json_encode($d, $json) ?>)'><i class="fa fa-edit"></i></button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick='editDistrict(<?= json_encode(array_merge($d, array_intersect_key($latestYear[(int)$d['id']] ?? [], $figureKeys)), $json) ?>)'><i class="fa fa-edit"></i></button>
                         <form method="POST" action="includes/process-market-intelligence.php" onsubmit="return confirm('Delete this district?')">
                             <input type="hidden" name="action" value="delete_district">
                             <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
                             <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete district"><i class="fa fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div></div>
+</div>
+
+<!-- DATA BY YEAR -->
+<div id="tab_years" class="tab-content <?= $tab === 'years' ? 'active' : '' ?>">
+    <div class="mi-help">
+        New and changed figures wait here until someone other than the person who entered them compares them with the source and verifies them.
+        The website shows the newest verified year of each district. Figures that were already online before this step was added stay online and are marked as not yet verified.
+    </div>
+    <div class="filter-bar">
+        <form class="mi-import" method="POST" action="includes/process-market-intelligence.php">
+            <input type="hidden" name="action" value="save_licence">
+            <label for="licence"><strong>Open data licence</strong></label>
+            <select name="licence" id="licence" class="form-control" style="width:auto">
+                <option value="">Not chosen: downloads are off</option>
+                <?php foreach (ECO_OPEN_DATA_LICENCES as $name => $url): ?><option value="<?= h($name) ?>" <?= $licence === $name ? 'selected' : '' ?>><?= h($name) ?></option><?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-save"></i> Save</button>
+        </form>
+        <?php if ($pending): ?>
+        <form class="mi-import" method="POST" action="includes/process-market-intelligence.php" onsubmit="return confirm('Have you compared these figures with their source? They will be published.')">
+            <input type="hidden" name="action" value="verify_all_years">
+            <select name="data_year" class="form-control" style="width:auto" aria-label="Year to verify">
+                <?php foreach ($pending as $yr => $n): ?><option value="<?= (int)$yr ?>"><?= (int)$yr ?> (<?= (int)$n ?> to verify)</option><?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-teal btn-sm"><i class="fa fa-check"></i> Verify all for this year</button>
+        </form>
+        <?php endif; ?>
+    </div>
+    <div class="card"><div class="table-wrap">
+    <table class="mi-table">
+        <thead><tr><th>District</th><th>Year</th>
+            <?php foreach (ECO_DISTRICT_INDICATORS as [$label]): ?><th><?= h($label) ?></th><?php endforeach; ?>
+            <th>Source</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        <?php if (!$years): ?>
+            <tr><td colspan="14"><div class="empty-state"><i class="fa fa-calendar-check"></i><h3>No yearly figures yet</h3><p>Add figures to a district, or import a CSV file.</p></div></td></tr>
+        <?php endif; ?>
+        <?php foreach ($years as $y): ?>
+            <tr>
+                <td><strong><?= h($y['district']) ?></strong></td>
+                <td><?= (int)$y['data_year'] ?></td>
+                <?php foreach (ECO_DISTRICT_INDICATORS as $k => [$label, $unit]): ?><td><?= h(eco_format_indicator($y[$k], $unit)) ?></td><?php endforeach; ?>
+                <td class="wrap"><span class="mi-muted"><?= h($y['data_source']) ?></span></td>
+                <td>
+                    <span class="badge <?= $y['status'] === 'verified' ? 'badge-success' : 'badge-warning' ?>"><?= $y['status'] === 'verified' ? 'Verified' : 'Not verified' ?></span>
+                    <div class="mi-muted"><?= h($y['status'] === 'verified' ? 'by ' . ($y['verified_name'] ?: 'unknown') : ($y['entered_name'] ? 'entered by ' . $y['entered_name'] : 'entered before this step')) ?></div>
+                </td>
+                <td>
+                    <div class="mi-actions">
+                        <?php if ($y['status'] !== 'verified'): ?>
+                        <form method="POST" action="includes/process-market-intelligence.php">
+                            <input type="hidden" name="action" value="verify_year"><input type="hidden" name="id" value="<?= (int)$y['id'] ?>">
+                            <button type="submit" class="btn btn-secondary btn-sm" title="Verify"><i class="fa fa-check"></i></button>
+                        </form>
+                        <?php endif; ?>
+                        <form method="POST" action="includes/process-market-intelligence.php" onsubmit="return confirm('Delete the figures for this year?')">
+                            <input type="hidden" name="action" value="delete_year"><input type="hidden" name="id" value="<?= (int)$y['id'] ?>">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Delete"><i class="fa fa-trash"></i></button>
                         </form>
                     </div>
                 </td>
@@ -226,6 +316,7 @@ $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT;
                 <div class="form-group"><label>Data source</label><input type="text" name="data_source" id="d_data_source" class="form-control" maxlength="255" placeholder="e.g. UBOS Census"></div>
                 <div class="form-group"><label>Data year</label><input type="number" name="data_year" id="d_data_year" class="form-control" min="1990" max="<?= (int)date('Y') + 1 ?>"></div>
             </div>
+            <p class="mi-muted">Figures need a data source and a data year. Change the year to add a new year next to the older ones.</p>
             <div class="form-group"><label>Notes for ventures</label><textarea name="notes" id="d_notes" class="form-control" rows="3" placeholder="Context, market characteristics, distribution channels, key partners…"></textarea></div>
         </div>
         <div class="modal-footer">

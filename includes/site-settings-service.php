@@ -830,22 +830,80 @@ function ss_format_bytes(int $bytes): string
    UAT, security and go-live checklists
    -------------------------------------------------------------------------- */
 
-function ss_uat_modules(): array
+/**
+ * Acceptance test cases for the agreed outputs of each phase:
+ * output => list of test cases.
+ */
+function ss_uat_cases(): array
 {
     return [
-        '1.1 Public website',
-        '1.2 Online application portal',
-        '1.3 Admin / back office',
-        '1.4 Reviewer / scoring',
-        '1.5 Venture profiles & documents',
-        '1.6 Mentor engagement',
-        '1.7 Venture directory',
-        '1.8 Investor directory',
-        '1.9 Events',
-        '1.10 Content library',
-        'Integrations',
-        'Security',
+        'Phase 1: Sign-in, roles and admin portal' => [
+            'An admin signs in with a password and the emailed code',
+            'A venture signs in with a password and the emailed code',
+            'Five wrong passwords block that account for 15 minutes, then sign-in works again',
+            'A signed-out visitor who opens an admin or portal page is sent to sign-in',
+            'Each staff role opens only the pages ticked for it in Role Permissions',
+            'A change to a role in Role Permissions takes effect for a user with that role',
+            'A super admin creates a login from the Staff page and that person can sign in',
+            'A saved change appears in the Audit Log with the right person and time',
+        ],
+        'Phase 1: Startup reporting and staff review' => [
+            'A venture enters KPI data and sees it in My Progress',
+            'A venture downloads its progress report as a PDF and the figures match',
+            'Staff find the submitted data and it matches what the venture entered',
+            'A venture uploads milestone evidence and staff approve or return it',
+            'A venture cannot see the data of another venture',
+        ],
+        'Phase 1: Consultant and Expert Directory' => [
+            'A venture finds an expert by name, skill, district and type',
+            'A venture sends a request and the team and expert receive an email',
+            'An expert or staff member accepts, declines and completes requests',
+            'A hidden expert does not appear in the directory',
+        ],
+        'Phase 1: Foundation Knowledge Hub' => [
+            'Staff add a resource with a category and it appears in the hub',
+            'A visitor finds a resource by search and by category',
+            'A visitor downloads a public resource',
+            'A signed-out visitor cannot download a restricted resource',
+            'A visitor requests a restricted resource and receives a link after approval',
+        ],
+        'Phase 1: Quality and release' => [
+            'Main pages work on a phone and on a computer',
+            'Main tasks can be done with the keyboard only',
+            'A backup is restored on a separate copy and the data is complete',
+        ],
+        'Phase 2: Expanded Knowledge Hub and Resource Library' => [
+            'Staff publish a research report with author, publisher and publication date',
+            'Staff publish a policy brief and it appears in its category',
+            'A visitor filters resources by venture stage',
+        ],
+        'Phase 2: Ecosystem Directory' => [
+            'Staff add one organisation of each type',
+            'A private organisation is not visible to signed-out visitors',
+            'A signed-in venture sees public and private organisations',
+            'Existing investors and partners appear in the directory',
+        ],
+        'Phase 2: Opportunities Board' => [
+            'Staff publish funding, a tender, an event and a challenge',
+            'A visitor filters opportunities by type and opens the application link',
+            'An opportunity disappears from the public page after its deadline',
+            'A draft opportunity is not visible to the public',
+        ],
+        'Phase 3: Market Intelligence Hub' => [
+            'Data for a new year is added and the previous year is still available',
+            'District data cannot be saved without a source and a year',
+            'Unverified data is not shown publicly until a second person verifies it',
+            'Schools from the official source are imported and appear on the map',
+        ],
+        'Phase 3: Open data' => [
+            'A visitor downloads verified district data as CSV with source, year and licence',
+        ],
     ];
+}
+
+function ss_uat_modules(): array
+{
+    return array_keys(ss_uat_cases());
 }
 
 function ss_uat_statuses(): array

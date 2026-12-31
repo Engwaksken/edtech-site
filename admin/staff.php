@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/config.php';
 require_once 'includes/auth.php';
+require_once __DIR__ . '/includes/staff-login.php';
 
 if (!isset($conn) || !($conn instanceof mysqli)) {
     die('Database connection not found.');
@@ -65,14 +66,8 @@ $categories = [
     'partner_staff' => 'Partner Staff',
 ];
 
-$loginRoles = [
-    'Program Staff'  => 'Program Staff',
-    'Mentor'         => 'Mentor',
-    'Advisor'        => 'Advisor',
-    'Reviewer'       => 'Reviewer',
-    'Programs Lead'  => 'Programs Lead',
-    'Administrator'  => 'Administrator',
-];
+$canManageLogins = staff_can_manage_logins($conn);
+$loginRoles = staff_login_roles($conn);
 
 $filter_cat = trim($_GET['category'] ?? '');
 $search = trim($_GET['q'] ?? '');
@@ -524,10 +519,14 @@ $site_name = function_exists('get_setting')
 
     <div class="tab-content" id="loginTab">
       <div class="alert alert-info legacy-style-905d8b3da3">
-        Create or update a login account in <strong>admin_users</strong>.
-        Leave password blank while editing to keep the current password.
+        <?php if ($canManageLogins): ?>
+          Give this person a login for the admin panel, or update the one they have. To turn a login off, use the Users page.
+        <?php else: ?>
+          Your role can edit staff profiles but not login accounts.
+        <?php endif; ?>
       </div>
 
+      <fieldset <?= $canManageLogins ? '' : 'disabled' ?> style="border:0;margin:0;padding:0;min-width:0">
       <div class="form-grid form-grid-2">
 
         <div class="form-group full">
@@ -537,7 +536,7 @@ $site_name = function_exists('get_setting')
           </label>
 
           <div class="form-hint">
-            The account will be saved in admin_users and can be used to access the admin panel.
+            The person signs in with this username or their email address, and a code sent to that email.
           </div>
         </div>
 
@@ -549,6 +548,7 @@ $site_name = function_exists('get_setting')
         <div class="form-group">
           <label>Admin Role</label>
           <select name="login_role" id="f_login_role" class="form-control">
+            <option value="">Select a role</option>
             <?php foreach ($loginRoles as $key => $label): ?>
               <option value="<?= h($key) ?>"><?= h($label) ?></option>
             <?php endforeach; ?>
@@ -571,11 +571,12 @@ $site_name = function_exists('get_setting')
           </div>
 
           <div class="form-hint">
-            For new login accounts, enter a password. For existing accounts, only enter a password when resetting it.
+            At least 8 characters. For existing accounts, only enter a password when resetting it.
           </div>
         </div>
 
       </div>
+      </fieldset>
     </div>
 
   </div>
@@ -604,10 +605,10 @@ document.getElementById('sidebarToggle')?.addEventListener('click', () => {
 const modal = document.getElementById('staffModal');
 
 const defaultRoles = {
-  program_staff: 'Program Staff',
-  mentor: 'Mentor',
-  advisor: 'Advisor',
-  partner_staff: 'Program Staff'
+  program_staff: 'staff',
+  mentor: 'mentor',
+  advisor: '',
+  partner_staff: 'staff'
 };
 
 function resetStaffForm() {
@@ -657,11 +658,11 @@ function activateTab(id) {
 
 function setDefaultLoginRole() {
   const category = document.getElementById('f_category').value || 'program_staff';
-  const role = defaultRoles[category] || 'Program Staff';
+  const role = defaultRoles[category] || '';
   const roleEl = document.getElementById('f_login_role');
 
   if (roleEl && !roleEl.dataset.userChanged) {
-    roleEl.value = role;
+    roleEl.value = Array.from(roleEl.options).some(o => o.value === role) ? role : '';
   }
 }
 
@@ -711,7 +712,12 @@ function editStaff(d) {
   if (d.admin_user_id) {
     document.getElementById('f_create_login').checked = true;
     document.getElementById('f_username').value = d.admin_username || '';
-    document.getElementById('f_login_role').value = d.admin_role || defaultRoles[d.category] || 'Program Staff';
+    const roleEl = document.getElementById('f_login_role');
+    // Keep the account's current role selected even when it is not in the list.
+    if (d.admin_role && !Array.from(roleEl.options).some(o => o.value === d.admin_role)) {
+      roleEl.add(new Option(d.admin_role, d.admin_role));
+    }
+    roleEl.value = d.admin_role || '';
     document.getElementById('f_login_password').placeholder = 'Leave blank to keep existing password';
   } else {
     setDefaultLoginRole();

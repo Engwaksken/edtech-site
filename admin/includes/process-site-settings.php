@@ -500,18 +500,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             case 'uat_seed': {
-                $count = (int)($conn->query('SELECT COUNT(*) FROM uat_test_cases')->fetch_row()[0] ?? 0);
-                if ($count > 0) {
-                    throw new RuntimeException('Test cases already exist.');
+                // Remove only starter cases of the older scope that nobody has used.
+                $conn->query("
+                    DELETE FROM uat_test_cases
+                    WHERE title LIKE 'End-to-end acceptance of %' AND status = 'not_tested'
+                      AND COALESCE(tester, '') = '' AND COALESCE(notes, '') = '' AND tested_at IS NULL
+                ");
+                $removed = (int)$conn->affected_rows;
+                $have = [];
+                $res = $conn->query('SELECT module, title FROM uat_test_cases');
+                while ($res && ($row = $res->fetch_assoc())) {
+                    $have[$row['module'] . '|' . $row['title']] = true;
                 }
+                $added = 0;
                 $stmt = $conn->prepare("INSERT INTO uat_test_cases (module, title, status) VALUES (?, ?, 'not_tested')");
-                foreach (ss_uat_modules() as $module) {
-                    $title = 'End-to-end acceptance of ' . preg_replace('/^[\d.]+\s*/', '', $module);
-                    $stmt->bind_param('ss', $module, $title);
-                    $stmt->execute();
+                foreach (ss_uat_cases() as $module => $titles) {
+                    foreach ($titles as $title) {
+                        if (isset($have[$module . '|' . $title])) {
+                            continue;
+                        }
+                        $stmt->bind_param('ss', $module, $title);
+                        $stmt->execute();
+                        $added++;
+                    }
                 }
                 $stmt->close();
-                ss_redirect($tab, 'One starter test case was added per module. Edit or add detailed cases as needed.');
+                ss_redirect($tab, "{$added} test cases added" . ($removed ? " and {$removed} unused starter cases removed" : '') . '. Recorded results were kept.');
             }
 
             case 'uat_update': {

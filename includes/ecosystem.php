@@ -30,6 +30,8 @@ if (!function_exists('eco_h')) {
 const ECO_KH_CATEGORIES = [
     'Best Practices',
     'Case Studies',
+    'Research Reports',
+    'Policy Briefs',
     'Regulatory Updates',
     'Toolkits',
     'Market Intelligence',
@@ -41,6 +43,8 @@ const ECO_KH_CATEGORIES = [
 const ECO_KH_CATEGORY_ICONS = [
     'Best Practices'      => 'fa-star',
     'Case Studies'        => 'fa-book-reader',
+    'Research Reports'    => 'fa-microscope',
+    'Policy Briefs'       => 'fa-file-contract',
     'Regulatory Updates'  => 'fa-balance-scale',
     'Toolkits'            => 'fa-toolbox',
     'Market Intelligence' => 'fa-chart-area',
@@ -112,6 +116,8 @@ const ECO_DISTRICT_INDICATORS = [
     'mobile_phone_access'   => ['Mobile phone access', '%'],
 ];
 
+require_once __DIR__ . '/ecosystem-data.php';
+
 /* --------------------------------------------------------------------------
    Schema
    -------------------------------------------------------------------------- */
@@ -138,7 +144,7 @@ function eco_column_exists(mysqli $conn, string $table, string $column): bool
 function eco_ensure_schema(mysqli $conn): void
 {
     static $done = false;
-    if ($done || !empty($_SESSION['eco_schema_v1'])) {
+    if ($done || !empty($_SESSION['eco_schema_v2'])) {
         return;
     }
     $done = true;
@@ -255,8 +261,10 @@ function eco_ensure_schema(mysqli $conn): void
         }
     }
 
+    eco_ensure_data_schema($conn, $opts);
+
     if (session_status() === PHP_SESSION_ACTIVE && eco_table_exists($conn, 'eco_community_replies')) {
-        $_SESSION['eco_schema_v1'] = 1;
+        $_SESSION['eco_schema_v2'] = 1;
     }
 }
 
@@ -271,7 +279,7 @@ function eco_ensure_schema(mysqli $conn): void
  */
 function eco_register_admin_pages(mysqli $conn): void
 {
-    if (!empty($_SESSION['eco_admin_pages_v2']) || !eco_table_exists($conn, 'admin_pages')) {
+    if (!empty($_SESSION['eco_admin_pages_v3']) || !eco_table_exists($conn, 'admin_pages')) {
         return;
     }
 
@@ -280,6 +288,11 @@ function eco_register_admin_pages(mysqli $conn): void
         ['market_intelligence', 'Market Intelligence', 'market-intelligence', 'fa-chart-area', 'resources'],
         ['expert_requests',     'Expert Requests',     'expert-requests',     'fa-hands-helping', 'mentor-assignments'],
         ['community',           'Community',           'community',           'fa-comments',   'resources'],
+        ['organisations',       'Organisations',       'organisations',       'fa-sitemap',    'resources'],
+        ['opportunities',       'Opportunities',       'opportunities',       'fa-bullhorn',   'resources'],
+        ['schools',             'Schools',             'schools',             'fa-school',     'resources'],
+        // Same roles as the people who manage admin accounts.
+        ['audit_log',           'Audit Log',           'audit-log',           'fa-clipboard-list', 'users'],
     ];
 
     foreach ($pages as [$key, $title, $url, $icon, $refUrl]) {
@@ -341,7 +354,7 @@ function eco_register_admin_pages(mysqli $conn): void
         }
     }
 
-    $_SESSION['eco_admin_pages_v2'] = 1;
+    $_SESSION['eco_admin_pages_v3'] = 1;
 }
 
 /* --------------------------------------------------------------------------

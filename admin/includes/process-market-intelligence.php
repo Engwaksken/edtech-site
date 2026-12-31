@@ -42,42 +42,42 @@ function mi_region(string $region): string
     return '';
 }
 
-/** Insert or update one district by name. Returns true on success. */
-function mi_upsert_district(mysqli $conn, array $d, int $id = 0): bool
+/** Create or update the district itself (not its yearly figures). Returns its id, or 0. */
+function mi_upsert_district(mysqli $conn, array $d, int $id = 0, bool $merge = false): int
 {
-    $cols = ['name', 'region', 'sub_region'];
-    foreach (array_keys(ECO_DISTRICT_INDICATORS) as $k) {
-        $cols[] = $k;
+    if ($id === 0) {
+        $stmt = $conn->prepare('SELECT id FROM eco_districts WHERE name = ?');
+        $stmt->bind_param('s', $d['name']);
+        $stmt->execute();
+        $id = (int)($stmt->get_result()->fetch_row()[0] ?? 0);
+        $stmt->close();
     }
-    $cols = array_merge($cols, ['notes', 'data_source', 'data_year']);
-
-    $values = [];
-    foreach ($cols as $c) {
-        $values[] = $d[$c] ?? null;
-    }
-    $types = str_repeat('s', count($cols));
-
     if ($id > 0) {
-        $set = implode(', ', array_map(static fn($c) => "`$c` = ?", $cols));
-        $stmt = $conn->prepare("UPDATE eco_districts SET $set WHERE id = ?");
-        if (!$stmt) {
-            return false;
-        }
-        $values[] = $id;
-        $stmt->bind_param($types . 'i', ...$values);
-    } else {
-        $place = implode(',', array_fill(0, count($cols), '?'));
-        $update = implode(', ', array_map(static fn($c) => "`$c` = VALUES(`$c`)", array_slice($cols, 1)));
-        $stmt = $conn->prepare('INSERT INTO eco_districts (`' . implode('`,`', $cols) . "`) VALUES ($place) ON DUPLICATE KEY UPDATE $update");
-        if (!$stmt) {
-            return false;
-        }
-        $stmt->bind_param($types, ...$values);
+        // An import leaves the sub-region and notes alone where the cell is blank.
+        $stmt = $conn->prepare($merge
+            ? "UPDATE eco_districts SET name = ?, region = ?, sub_region = IF(? = '', sub_region, ?), notes = IF(? = '', notes, ?) WHERE id = ?"
+            : 'UPDATE eco_districts SET name = ?, region = ?, sub_region = COALESCE(?, ?), notes = COALESCE(?, ?) WHERE id = ?');
+        $stmt->bind_param('ssssssi', $d['name'], $d['region'], $d['sub_region'], $d['sub_region'], $d['notes'], $d['notes'], $id);
+        $stmt->execute();
+        $stmt->close();
+        return $id;
     }
-
-    $ok = $stmt->execute();
+    $stmt = $conn->prepare('INSERT INTO eco_districts (name, region, sub_region, notes) VALUES (?, ?, ?, ?)');
+    $stmt->bind_param('ssss', $d['name'], $d['region'], $d['sub_region'], $d['notes']);
+    $stmt->execute();
+    $id = (int)$stmt->insert_id;
     $stmt->close();
-    return $ok;
+    return $id;
+}
+
+function mi_has_figures(array $d): bool
+{
+    foreach (array_keys(ECO_DISTRICT_INDICATORS) as $k) {
+        if ($d[$k] !== null) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function mi_district_from_input(array $in): array
@@ -94,7 +94,7 @@ function mi_district_from_input(array $in): array
         $d[$k] = mi_num($in[$k] ?? '', $unit === '%');
     }
     $year = (int)($in['data_year'] ?? 0);
-    if ($year >= 1990 && $year <= (int)date('Y') + 1) {
+    if (eco_valid_year($year)) {
         $d['data_year'] = $year;
     }
     return $d;
@@ -110,6 +110,7 @@ if ($action === 'template') {
     $out = fopen('php://output', 'w');
     fputcsv($out, $header);
     foreach (eco_districts($conn) as $row) {
+        $row = array_merge($row, eco_district_history($conn, (int)$row['id'], false)[0] ?? []);
         $line = [];
         foreach ($header as $col) {
             $line[] = $row[$col] ?? '';
@@ -136,23 +137,87 @@ if ($action === 'save_district') {
     if ($d['region'] === '') {
         mi_redirect('districts', 'Choose a region for the district.', 'error');
     }
-    $ok = mi_upsert_district($conn, $d, $id);
-    mi_redirect('districts', $ok ? 'District saved.' : 'Could not save district: ' . $conn->error, $ok ? 'success' : 'error');
+    $hasFigures = mi_has_figures($d);
+    if (($hasFigures || $d['data_source'] !== '' || $d['data_year']) && ($d['data_source'] === '' || !$d['data_year'])) {
+        mi_redirect('districts', 'Give both the data source and the data year.', 'error');
+    }
+    try {
+        $districtId = mi_upsert_district($conn, $d, $id);
+    } catch (mysqli_sql_exception $e) {
+        mi_redirect('districts', $e->getCode() === 1062 ? 'Another district already has that name.' : 'Could not save the district.', 'error');
+    }
+    if (!$hasFigures) {
+        mi_redirect('districts', 'District saved.');
+    }
+    $result = eco_save_district_year($conn, $districtId, (int)$d['data_year'], $d, $d['data_source'], (int)($ADMIN['id'] ?? 0));
+    mi_redirect($result === 'saved' ? 'years' : 'districts', $result === 'saved'
+        ? 'Figures for ' . $d['data_year'] . ' saved. Someone else must verify them before they are published.'
+        : 'District saved. The figures for ' . $d['data_year'] . ' did not change.');
 }
 
 if ($action === 'delete_district') {
     $id = (int)($_POST['id'] ?? 0);
+    if ((int)$conn->query('SELECT COUNT(*) FROM eco_schools WHERE district_id = ' . $id)->fetch_row()[0] > 0) {
+        mi_redirect('districts', 'This district still has schools. Move or delete them on the Schools page first.', 'error');
+    }
     $stmt = $conn->prepare('DELETE FROM eco_districts WHERE id = ? LIMIT 1');
     $stmt->bind_param('i', $id);
     $ok = $stmt->execute();
     $stmt->close();
     if ($ok) {
+        $conn->query('DELETE FROM eco_district_years WHERE district_id = ' . $id);
         $u = $conn->prepare('UPDATE eco_market_insights SET district_id = NULL WHERE district_id = ?');
         $u->bind_param('i', $id);
         $u->execute();
         $u->close();
     }
     mi_redirect('districts', $ok ? 'District deleted.' : 'Delete failed.', $ok ? 'success' : 'error');
+}
+
+/* ---------------- Yearly figures ---------------- */
+
+if ($action === 'verify_year' || $action === 'verify_all_years') {
+    $userId = (int)($ADMIN['id'] ?? 0);
+    $sql = "SELECT id, district_id FROM eco_district_years WHERE status = 'unverified' AND (entered_by IS NULL OR entered_by <> {$userId})";
+    if ($action === 'verify_year') {
+        $sql .= ' AND id = ' . (int)($_POST['id'] ?? 0);
+    } elseif (($year = (int)($_POST['data_year'] ?? 0)) > 0) {
+        $sql .= ' AND data_year = ' . $year;
+    }
+    $found = $conn->query($sql)->fetch_all(MYSQLI_ASSOC);
+    foreach ($found as $row) {
+        $conn->query("UPDATE eco_district_years SET status = 'verified', verified_by = {$userId}, verified_at = NOW() WHERE id = " . (int)$row['id']);
+        eco_publish_district($conn, (int)$row['district_id']);
+    }
+    $n = count($found);
+    mi_redirect('years', $n ? $n . ' record' . ($n === 1 ? '' : 's') . ' verified and published.'
+        : 'Nothing was verified. Someone other than the person who entered the figures must verify them.', $n ? 'success' : 'error');
+}
+
+if ($action === 'delete_year') {
+    $id = (int)($_POST['id'] ?? 0);
+    $row = $conn->query('SELECT * FROM eco_district_years WHERE id = ' . $id)->fetch_assoc();
+    if (!$row) {
+        mi_redirect('years', 'That record no longer exists.', 'error');
+    }
+    $conn->query('DELETE FROM eco_district_years WHERE id = ' . $id);
+    // If this year was the one on display, clear it, then fall back to the newest verified year.
+    $clear = implode(', ', array_map(static fn($c) => "{$c} = NULL", array_keys(ECO_DISTRICT_INDICATORS)));
+    $conn->query("UPDATE eco_districts SET {$clear}, data_source = '', data_year = NULL WHERE id = " . (int)$row['district_id'] . ' AND data_year = ' . (int)$row['data_year']);
+    eco_publish_district($conn, (int)$row['district_id']);
+    mi_redirect('years', 'Record deleted.');
+}
+
+if ($action === 'save_licence') {
+    $licence = (string)($_POST['licence'] ?? '');
+    if ($licence !== '' && !isset(ECO_OPEN_DATA_LICENCES[$licence])) {
+        mi_redirect('years', 'Choose a licence from the list.', 'error');
+    }
+    $stmt = $conn->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES ('open_data_licence', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+    $stmt->bind_param('s', $licence);
+    $stmt->execute();
+    $stmt->close();
+    mi_redirect('years', $licence !== '' ? 'Open data downloads are on, under ' . $licence . '.' : 'Open data downloads are off.');
 }
 
 if ($action === 'import_districts') {
@@ -175,6 +240,7 @@ if ($action === 'import_districts') {
     }
 
     $saved = 0;
+    $unchanged = 0;
     $skipped = [];
     $line = 1;
     while (($row = fgetcsv($fh)) !== false) {
@@ -187,24 +253,26 @@ if ($action === 'import_districts') {
             $in[$col] = $row[$i] ?? '';
         }
         $d = mi_district_from_input($in);
-        if ($d['name'] === '' || $d['region'] === '') {
+        if ($d['name'] === '' || $d['region'] === '' || $d['data_source'] === '' || !$d['data_year'] || !mi_has_figures($d)) {
             $skipped[] = $line;
             continue;
         }
-        if (mi_upsert_district($conn, $d)) {
+        $districtId = mi_upsert_district($conn, $d, 0, true);
+        if (eco_save_district_year($conn, $districtId, (int)$d['data_year'], $d, $d['data_source'], (int)($ADMIN['id'] ?? 0), true) === 'saved') {
             $saved++;
         } else {
-            $skipped[] = $line;
+            $unchanged++;
         }
     }
     fclose($fh);
 
-    $msg = "Imported {$saved} district" . ($saved === 1 ? '' : 's') . '.';
+    $msg = "Saved {$saved} district record" . ($saved === 1 ? '' : 's') . '.' . ($saved ? ' Someone else must verify them before they are published.' : '')
+        . ($unchanged ? " {$unchanged} had no changes." : '');
     if ($skipped) {
         $msg .= ' Skipped rows ' . implode(', ', array_slice($skipped, 0, 15)) . (count($skipped) > 15 ? '…' : '')
-            . ' (missing name or a region other than Central, Eastern, Northern or Western).';
+            . ' (each row needs a name, a region of Central, Eastern, Northern or Western, a data source, a data year and at least one figure).';
     }
-    mi_redirect('districts', $msg, $saved > 0 ? 'success' : 'error');
+    mi_redirect($saved > 0 ? 'years' : 'districts', $msg, $saved + $unchanged > 0 ? 'success' : 'error');
 }
 
 /* ---------------- Insights ---------------- */
