@@ -648,13 +648,13 @@ include __DIR__ . '/layout.php';
         </div>
 
   
-        <div class="session-extra-actions">
+        <div class="session-extra-actions" data-action-menu>
           <button type="button" class="btn btn-outline btn-sm" onclick="toggleExpand(<?= $sid ?>)">
             <i class="fa fa-comments"></i> Comments<?= $cmt_count ? ' (' . $cmt_count . ')' : '' ?>
           </button>
 
           <?php if ($is_done): ?>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openReportModal(<?= $sid ?>)">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openReportModal(<?= $sid ?>)"<?= in_array($fb_status, ['', 'draft'], true) ? ' data-action-keep' : '' ?>>
               <i class="fa fa-file-signature"></i>
               <?= $fb_status === '' ? 'Submit Session Report' : ($fb_status === 'draft' ? 'Continue Session Report' : 'View Session Report') ?>
               <?php if ($fb_status !== ''): ?>

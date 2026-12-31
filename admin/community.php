@@ -97,7 +97,7 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
     <h2><?= h($post['title']) ?></h2>
     <div class="cm-body"><?= h($post['body']) ?></div>
 
-    <div class="cm-actions" style="margin-top:14px">
+    <div class="cm-actions" style="margin-top:14px" data-action-menu>
         <form method="POST" action="includes/process-community.php"><input type="hidden" name="action" value="toggle_pin"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><input type="hidden" name="stay" value="1"><button class="btn btn-secondary btn-sm" type="submit"><i class="fa fa-thumbtack"></i> <?= (int)$post['is_pinned'] === 1 ? 'Unpin' : 'Pin' ?></button></form>
         <form method="POST" action="includes/process-community.php"><input type="hidden" name="action" value="toggle_visibility"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><input type="hidden" name="stay" value="1"><button class="btn btn-secondary btn-sm" type="submit"><i class="fa fa-eye-slash"></i> <?= $post['status'] === 'visible' ? 'Hide' : 'Unhide' ?></button></form>
         <form method="POST" action="includes/process-community.php" onsubmit="return confirm('Delete this discussion and all replies?')"><input type="hidden" name="action" value="delete_post"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><button class="btn btn-danger btn-sm" type="submit"><i class="fa fa-trash"></i> Delete</button></form>
@@ -108,7 +108,7 @@ $site_name = get_setting($conn, 'site_name', 'EdTech Fellowship');
         <div class="cm-reply <?= $r['status'] === 'hidden' ? 'is-hidden' : '' ?>">
             <div class="cm-muted"><?= h($r['author_name']) ?><?= $r['admin_id'] ? ' (staff)' : '' ?> · <?= h(date('j M Y, H:i', strtotime($r['created_at']))) ?><?= $r['status'] === 'hidden' ? ' · Hidden' : '' ?></div>
             <div class="cm-body"><?= h($r['body']) ?></div>
-            <div class="cm-actions" style="margin-top:6px">
+            <div class="cm-actions" style="margin-top:6px" data-action-menu>
                 <form method="POST" action="includes/process-community.php"><input type="hidden" name="action" value="toggle_reply"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><input type="hidden" name="reply_id" value="<?= (int)$r['id'] ?>"><button class="btn btn-secondary btn-sm" type="submit"><?= $r['status'] === 'visible' ? 'Hide' : 'Unhide' ?></button></form>
                 <form method="POST" action="includes/process-community.php" onsubmit="return confirm('Delete this reply?')"><input type="hidden" name="action" value="delete_reply"><input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>"><input type="hidden" name="reply_id" value="<?= (int)$r['id'] ?>"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
             </div>

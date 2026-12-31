@@ -792,7 +792,7 @@ $status_badge = [
                                                 type="button"
                                                 class="btn btn-sm btn-red"
                                                 title="Delete"
-                                                onclick="openDeleteModal(<?php echo (int)$milestone['milestone_id']; ?>, <?php echo json_encode((string)$milestone['milestone_name']); ?>)"
+                                                onclick="openDeleteModal(<?php echo (int)$milestone['milestone_id']; ?>, <?php echo h(json_encode((string)$milestone['milestone_name'])); ?>)"
                                             >
                                                 <i class="fas fa-trash"></i>
                                             </button>

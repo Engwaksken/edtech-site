@@ -136,7 +136,7 @@ include 'layout.php';
         <?php else: ?>
           <span></span>
         <?php endif; ?>
-        <div style="display:flex;gap:7px">
+        <div style="display:flex;gap:7px" data-action-menu>
           <button class="btn btn-sm btn-outline" title="Edit"
                   onclick='openEditModal(<?= json_encode($member, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>)'>
             <i class="fa fa-edit"></i>
