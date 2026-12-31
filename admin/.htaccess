@@ -115,6 +115,10 @@ ErrorDocument 503 /admin/error.php?code=503
     #
     # ========================================================
 
+    # Shared files are loaded by PHP only. The same rule in the root .htaccess
+    # does not apply here, because this file has its own rewrite rules.
+    RewriteRule ^includes/(?:auth|header|footer|sidebar|staff-login|page-access|eco-page-top|eco-page-bottom|report-engine|report-schemas)(?:\.php)?/?$ - [F,L,NC]
+
     RewriteRule ^includes/[^/]+\.php$ - [L,NC]
 
 
