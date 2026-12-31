@@ -578,7 +578,7 @@ $header_style = $survey['header_style'] ?? 'color';
 
           <div class="form-group">
             <label>Section Title <em class="legacy-style-f065b45a89">(optional)</em></label>
-            <input type="text" name="section_title" id="q_section" class="form-control" placeholder="e.g. Personal Info">
+            <input data-form-tab="Question" type="text" name="section_title" id="q_section" class="form-control" placeholder="e.g. Personal Info">
           </div>
           <div class="form-group">
             <label>Sort Order</label>
@@ -596,7 +596,7 @@ $header_style = $survey['header_style'] ?? 'color';
           </div>
           <div class="form-group">
             <label>Field Type</label>
-            <select name="field_type" id="q_type" class="form-control"
+            <select data-form-tab="Answer &amp; rules" name="field_type" id="q_type" class="form-control"
                     onchange="toggleQuestionConfig('q')">
               <?php foreach ($field_types as $key => $label): ?>
                 <option value="<?= sb_h($key) ?>"><?= sb_h($label) ?></option>

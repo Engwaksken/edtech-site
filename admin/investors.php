@@ -286,7 +286,7 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
 
       <div class="form-group">
         <label>Full Name <span class="req">*</span></label>
-        <input type="text" name="name" id="inv_name" class="form-control" required>
+        <input data-form-tab="Profile" type="text" name="name" id="inv_name" class="form-control" required>
       </div>
       <div class="form-group">
         <label>Email <span class="req">*</span></label>
@@ -321,7 +321,7 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
         <div id="inv_stages_wrap" class="legacy-style-183c813566">
           <?php foreach ($stages as $k=>$v): ?>
             <label class="legacy-style-fbdb057441">
-              <input type="checkbox" name="investment_stages[]" value="<?= $k ?>" class="inv-stage-cb"> <?= $v ?>
+              <input data-form-tab="Investment" type="checkbox" name="investment_stages[]" value="<?= $k ?>" class="inv-stage-cb"> <?= $v ?>
             </label>
           <?php endforeach; ?>
         </div>
@@ -340,7 +340,7 @@ $statuses        = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected'
       </div>
       <div class="form-group full">
         <label>Bio / Description</label>
-        <textarea name="bio" id="inv_bio" class="form-control" rows="4"></textarea>
+        <textarea data-form-tab="Contact &amp; notes" name="bio" id="inv_bio" class="form-control" rows="4"></textarea>
       </div>
       <div class="form-group">
         <label>LinkedIn URL</label>

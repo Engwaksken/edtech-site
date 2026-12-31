@@ -572,7 +572,7 @@ function media_url(?string $path): string
 <div class="modal-body">
 <div class="form-grid form-grid-2">
 
-<div class="section-label">Venture Info</div>
+<div data-form-tab="Venture" class="section-label">Venture Info</div>
 
 <div class="form-group">
     <label>Venture Name <span class="req">*</span></label>
@@ -666,7 +666,7 @@ function media_url(?string $path): string
 
 <hr class="section-divider">
 
-<div class="section-label">Co-Founder 1</div>
+<div data-form-tab="Founders" class="section-label">Co-Founder 1</div>
 
 <div class="form-group">
     <label>Co-Founder 1 Name</label>
@@ -685,7 +685,7 @@ function media_url(?string $path): string
 
 <hr class="section-divider">
 
-<div class="section-label">Co-Founder 2</div>
+<div data-form-tab="Founders" class="section-label">Co-Founder 2</div>
 
 <div class="form-group">
     <label>Co-Founder 2 Name</label>
@@ -732,7 +732,7 @@ function media_url(?string $path): string
 
 <hr class="section-divider">
 
-<div class="section-label">Venture Portal Login</div>
+<div data-form-tab="Portal login" class="section-label">Venture Portal Login</div>
 
 <div class="hint-box full">
     <strong>Login account:</strong>
@@ -776,7 +776,7 @@ function media_url(?string $path): string
 
 <hr class="section-divider">
 
-<div class="section-label">Media &amp; Notes</div>
+<div data-form-tab="Media &amp; notes" class="section-label">Media &amp; Notes</div>
 
 <div class="form-group full">
     <label>Featured Image</label>

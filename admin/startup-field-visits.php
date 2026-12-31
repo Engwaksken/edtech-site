@@ -261,7 +261,7 @@ $scoreFields = [
                     <div class="form-row">
                         <div class="form-group">
                             <label>Actual Visit Date</label>
-                            <input type="date" name="actual_visit_date" class="form-control" value="<?php echo h($selectedVisit['actual_visit_date'] ?? date('Y-m-d')); ?>">
+                            <input data-form-tab="Visit" type="date" name="actual_visit_date" class="form-control" value="<?php echo h($selectedVisit['actual_visit_date'] ?? date('Y-m-d')); ?>">
                         </div>
                         <div class="form-group">
                             <label>Business Status</label>
@@ -279,7 +279,7 @@ $scoreFields = [
                         </div>
                     </div>
 
-                    <div class="section-title legacy-style-e7673d9ced">
+                    <div data-form-tab="Scores" class="section-title legacy-style-e7673d9ced">
                         <h3><i class="fas fa-star-half-alt"></i> Field Scores /10</h3>
                     </div>
 
@@ -294,7 +294,7 @@ $scoreFields = [
 
                     <div class="form-group">
                         <label>Field Recommendation</label>
-                        <select name="field_recommendation" class="form-control">
+                        <select data-form-tab="Findings" name="field_recommendation" class="form-control">
                             <?php foreach (['Pending','Strongly Recommend','Recommend','Needs Support','Do Not Recommend'] as $recommendation): ?>
                                 <option value="<?php echo h($recommendation); ?>" <?php echo (($selectedVisit['field_recommendation'] ?? '') === $recommendation) ? 'selected' : ''; ?>>
                                     <?php echo h($recommendation); ?>
@@ -327,7 +327,7 @@ $scoreFields = [
 
                     <div class="form-group">
                         <label>Upload Startup Field Report</label>
-                        <input type="file" name="report_file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip">
+                        <input data-form-tab="Report" type="file" name="report_file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip">
                         <small class="legacy-style-93e6231cbb">Allowed: PDF, Word, Excel, images, ZIP. Max 15MB.</small>
                     </div>
 

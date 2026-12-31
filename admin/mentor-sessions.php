@@ -1782,7 +1782,7 @@ if ($view === 'calendar'):
     <input type="hidden" name="id" id="s_id">
     <input type="hidden" name="all_ventures" id="s-all-ventures-flag" value="0">
     <div class="modal-body"><div class="form-grid form-grid-2">
-      <div class="form-group full"><label>Session Title <span class="req">*</span></label><input type="text" name="title" id="s_title" class="form-control" required></div>
+      <div class="form-group full"><label>Session Title <span class="req">*</span></label><input data-form-tab="People" type="text" name="title" id="s_title" class="form-control" required></div>
 
       <?php if ($CAN_MANAGE): ?>
       <div class="form-group full">
@@ -1829,7 +1829,7 @@ if ($view === 'calendar'):
         <div id="s-venture-hidden-inputs"></div>
       </div>
 
-      <div class="form-group"><label>Date &amp; Time</label><input type="datetime-local" name="scheduled_at" id="s_scheduled_at" class="form-control"></div>
+      <div class="form-group"><label>Date &amp; Time</label><input data-form-tab="Schedule" type="datetime-local" name="scheduled_at" id="s_scheduled_at" class="form-control"></div>
       <div class="form-group"><label>Duration (minutes)</label><input type="number" name="duration_minutes" id="s_duration" class="form-control" value="60" min="15" step="15"></div>
       <div class="form-group"><label>Session Type</label>
         <select name="session_type" id="s_type" class="form-control">
@@ -1851,7 +1851,7 @@ if ($view === 'calendar'):
         </select>
       </div>
       <div class="form-group"><label>Meeting Link</label><input type="text" name="meeting_link" id="s_link" class="form-control" placeholder="https://zoom.us/..."></div>
-      <div class="form-group full"><label>Description / Agenda</label><textarea name="description" id="s_description" class="form-control" rows="3"></textarea></div>
+      <div class="form-group full"><label>Description / Agenda</label><textarea data-form-tab="Notes" name="description" id="s_description" class="form-control" rows="3"></textarea></div>
       <?php if ($CAN_MANAGE): ?>
       <div class="form-group full"><label>Shared Notes (visible to venture)</label><textarea name="notes_shared" id="s_notes_shared" class="form-control" rows="3"></textarea></div>
       <div class="form-group full"><label>Action Items</label><textarea name="action_items" id="s_action_items" class="form-control" rows="2" placeholder="- Item 1&#10;- Item 2"></textarea></div>

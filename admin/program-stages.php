@@ -528,7 +528,7 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
                 <div class="form-grid form-grid-2">
                     <div class="form-group">
                         <label>Stage Number</label>
-                        <input type="text" name="stage_number" id="f_num" class="form-control" placeholder="01">
+                        <input data-form-tab="Stage" type="text" name="stage_number" id="f_num" class="form-control" placeholder="01">
                     </div>
 
                     <div class="form-group">
@@ -538,7 +538,7 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
 
                     <div class="form-group full">
                         <label>Background Type</label>
-                        <select name="background_type" id="f_background_type" class="form-control" onchange="toggleStageMediaFields()">
+                        <select data-form-tab="Background" name="background_type" id="f_background_type" class="form-control" onchange="toggleStageMediaFields()">
                             <option value="color">Color Background</option>
                             <option value="image">Image Background</option>
                             <option value="video">Video Background</option>
@@ -569,7 +569,7 @@ $banner_overlay  = get_setting($conn, 'program_stages_banner_overlay') ?: '45';
 
                     <div class="form-group full">
                         <label>Title <span class="req">*</span></label>
-                        <input type="text" name="title" id="f_title" class="form-control" required>
+                        <input data-form-tab="Text" type="text" name="title" id="f_title" class="form-control" required>
                     </div>
 
                     <div class="form-group full">

@@ -611,7 +611,7 @@ $stats = [
 
                 <div class="form-group">
                     <label for="review_id" class="required">Application Review</label>
-                    <select name="review_id" id="review_id" class="form-control" required>
+                    <select data-form-tab="Milestone" name="review_id" id="review_id" class="form-control" required>
                         <option value="">Select reviewed startup...</option>
                         <?php foreach ($reviewOptions as $review): ?>
                             <option
@@ -651,7 +651,7 @@ $stats = [
                 <div class="form-row">
                     <div class="form-group">
                         <label for="start_date">Start Date</label>
-                        <input type="date" name="start_date" id="start_date" class="form-control">
+                        <input data-form-tab="Schedule &amp; progress" type="date" name="start_date" id="start_date" class="form-control">
                     </div>
 
                     <div class="form-group">
@@ -711,7 +711,7 @@ $stats = [
 
                 <div class="form-group">
                     <label for="notes">Notes</label>
-                    <textarea name="notes" id="notes" class="form-control" rows="3"></textarea>
+                    <textarea data-form-tab="Notes" name="notes" id="notes" class="form-control" rows="3"></textarea>
                 </div>
 
                 <div class="modal-footer">

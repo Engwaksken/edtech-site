@@ -1034,7 +1034,7 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
 
                 <div class="form-group">
                     <label for="deliverable_title" class="required">Deliverable Title</label>
-                    <input type="text" id="deliverable_title" name="deliverable_title" class="form-control" required>
+                    <input data-form-tab="Deliverable" type="text" id="deliverable_title" name="deliverable_title" class="form-control" required>
                 </div>
 
                 <div class="form-row legacy-style-9f693216a7">
@@ -1077,7 +1077,7 @@ $entityIcon  = strtolower($entityType) === 'project' ? 'fa-project-diagram' : 'f
                 <div class="form-row">
                     <div class="form-group">
                         <label for="deliverable_budget_allocation">Budget Allocation</label>
-                        <input type="number" id="deliverable_budget_allocation" name="budget_allocation"
+                        <input data-form-tab="Budget &amp; notes" type="number" id="deliverable_budget_allocation" name="budget_allocation"
                                class="form-control" min="0" step="0.01">
                     </div>
                     <div class="form-group">

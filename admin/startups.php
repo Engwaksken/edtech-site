@@ -281,7 +281,7 @@ $site_name = function_exists('get_setting')
         <div class="form-grid form-grid-2">
           <div class="form-group">
             <label>Cohort <span class="req">*</span></label>
-            <select name="cohort_id" id="f_cohort_id" class="form-control" required>
+            <select data-form-tab="Startup" name="cohort_id" id="f_cohort_id" class="form-control" required>
               <option value="">Select Cohort</option>
               <?php if ($cohorts_list): ?>
                 <?php while ($c = $cohorts_list->fetch_assoc()): ?>
@@ -317,7 +317,7 @@ $site_name = function_exists('get_setting')
 
           <div class="form-group">
             <label>Sector / Focus Area</label>
-            <input type="text" name="sector" id="f_sector" class="form-control">
+            <input data-form-tab="Business &amp; contact" type="text" name="sector" id="f_sector" class="form-control">
           </div>
 
           <div class="form-group">
@@ -357,7 +357,7 @@ $site_name = function_exists('get_setting')
 
           <div class="form-group full">
             <label>Impact Metric</label>
-            <input type="text" name="impact_metric" id="f_impact" class="form-control">
+            <input data-form-tab="Impact &amp; media" type="text" name="impact_metric" id="f_impact" class="form-control">
           </div>
 
           <div class="form-group">

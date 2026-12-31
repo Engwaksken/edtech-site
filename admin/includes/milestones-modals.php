@@ -128,7 +128,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
             <form method="POST" action="includes/milestones-process.php" id="addMilestoneForm">
                 <div class="form-group">
                     <label for="entity_type" class="required">Entity Type</label>
-                    <select id="entity_type" name="entity_type" class="form-control" required onchange="toggleEntitySelection()">
+                    <select data-form-tab="Milestone" id="entity_type" name="entity_type" class="form-control" required onchange="toggleEntitySelection()">
                         <option value="">Select Type</option>
                         <option value="Project" selected>Project</option>
                         <?php if ($hasPrograms): ?>
@@ -190,7 +190,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                 <div class="form-row">
                     <div class="form-group">
                         <label for="start_date">Start Date</label>
-                        <input type="date" id="start_date" name="start_date" class="form-control">
+                        <input data-form-tab="Schedule" type="date" id="start_date" name="start_date" class="form-control">
                     </div>
 
                     <div class="form-group">
@@ -225,7 +225,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                 <div class="form-row">
                     <div class="form-group">
                         <label for="budget_allocation">Budget Allocation</label>
-                        <input type="number" id="budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" placeholder="0.00">
+                        <input data-form-tab="Budget" type="number" id="budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" placeholder="0.00">
                     </div>
 
                     <div class="form-group">
@@ -243,7 +243,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                             <div class="deliverable-grid">
                                 <div>
                                     <label class="mini-label">Deliverable</label>
-                                    <input type="text" name="deliverables[]" class="form-control" placeholder="Enter deliverable">
+                                    <input data-form-tab="Deliverables" type="text" name="deliverables[]" class="form-control" placeholder="Enter deliverable">
                                 </div>
 
                                 <div>
@@ -275,7 +275,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                     <div id="dependenciesContainer">
                         <div class="dynamic-item">
                             <div style="display:flex; gap:10px; margin-bottom:10px;">
-                                <input type="text" name="dependencies[]" class="form-control" placeholder="Enter dependency">
+                                <input data-form-tab="Notes" type="text" name="dependencies[]" class="form-control" placeholder="Enter dependency">
                                 <button type="button" class="btn btn-success" onclick="addDependency()">
                                     <i class="fas fa-plus"></i>
                                 </button>
@@ -319,7 +319,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
 
                     <div class="form-group">
                         <label for="edit_entity_type" class="required">Entity Type</label>
-                        <select id="edit_entity_type" name="entity_type" class="form-control" required onchange="toggleEditEntitySelection()">
+                        <select data-form-tab="Milestone" id="edit_entity_type" name="entity_type" class="form-control" required onchange="toggleEditEntitySelection()">
                             <option value="Project" <?php echo $edit_entity_type === 'Project' ? 'selected' : ''; ?>>Project</option>
                             <?php if ($hasPrograms): ?>
                                 <option value="Program" <?php echo $edit_entity_type === 'Program' ? 'selected' : ''; ?>>Program</option>
@@ -379,7 +379,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                     <div class="form-row">
                         <div class="form-group">
                             <label for="edit_start_date">Start Date</label>
-                            <input type="date" id="edit_start_date" name="start_date" class="form-control" value="<?php echo h($edit_milestone['start_date'] ?? ''); ?>">
+                            <input data-form-tab="Schedule" type="date" id="edit_start_date" name="start_date" class="form-control" value="<?php echo h($edit_milestone['start_date'] ?? ''); ?>">
                         </div>
 
                         <div class="form-group">
@@ -421,7 +421,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                     <div class="form-row">
                         <div class="form-group">
                             <label for="edit_budget_allocation">Budget Allocation</label>
-                            <input type="number" id="edit_budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['budget_allocation'] ?? ''); ?>">
+                            <input data-form-tab="Budget" type="number" id="edit_budget_allocation" name="budget_allocation" class="form-control" step="0.01" min="0" value="<?php echo h($edit_milestone['budget_allocation'] ?? ''); ?>">
                         </div>
 
                         <div class="form-group">
@@ -440,7 +440,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                                     <div class="deliverable-grid">
                                         <div>
                                             <label class="mini-label">Deliverable</label>
-                                            <input type="text" name="deliverables[]" class="form-control" value="<?php echo h($deliverable['title'] ?? ''); ?>" placeholder="Enter deliverable">
+                                            <input data-form-tab="Deliverables" type="text" name="deliverables[]" class="form-control" value="<?php echo h($deliverable['title'] ?? ''); ?>" placeholder="Enter deliverable">
                                         </div>
 
                                         <div>
@@ -480,7 +480,7 @@ $editDependencies = normalizeListField($edit_milestone['dependencies'] ?? '');
                             <?php foreach ($editDependencies as $index => $dependency): ?>
                                 <div class="dynamic-item">
                                     <div style="display:flex; gap:10px; margin-bottom:10px;">
-                                        <input type="text" name="dependencies[]" class="form-control" value="<?php echo h($dependency); ?>" placeholder="Enter dependency">
+                                        <input data-form-tab="Notes" type="text" name="dependencies[]" class="form-control" value="<?php echo h($dependency); ?>" placeholder="Enter dependency">
 
                                         <?php if ($index === 0): ?>
                                             <button type="button" class="btn btn-success" onclick="addEditDependency()">

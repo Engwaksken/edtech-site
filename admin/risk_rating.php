@@ -421,7 +421,7 @@ try {
                 </ul> -->
 
                 <div class="tab-content">
-                    <div class="tab-pane fade show active rr-pane" id="tab-summary" role="tabpanel">
+                    <div data-form-tab="Summary" class="tab-pane fade show active rr-pane" id="tab-summary" role="tabpanel">
                         <div class="row g-3">
                             <div class="col-lg-8">
                                 <label class="form-label fw-semibold">Report Title</label>
@@ -456,7 +456,7 @@ try {
                         </div>
                     </div>
 
-                    <div class="tab-pane fade rr-pane" id="tab-scoring" role="tabpanel">
+                    <div data-form-tab="Scoring" class="tab-pane fade rr-pane" id="tab-scoring" role="tabpanel">
                         <div class="rr-box">
                             <div class="row g-3 align-items-end">
                                 <div class="col-lg-6">
@@ -563,8 +563,8 @@ try {
                                     </table>
                                 </div>
                             <?php endif; ?>
-                        </div>
-                    </div> -->
+                        </div> -->
+                    </div>
 
                     <?php foreach ($sections as $index => $sec): ?>
                         <?php
@@ -572,7 +572,7 @@ try {
                         $scoreValue = (float)($sec['rating_score'] ?? 1);
                         $currentLabel = (string)(($sec['rating_label'] ?? '') !== '' ? $sec['rating_label'] : riskLabelFromScore($scoreValue));
                         ?>
-                        <div class="tab-pane fade rr-pane" id="tab-<?= $sectionId ?>" role="tabpanel">
+                        <div data-form-tab="<?= ($index + 1) . '. ' . h($sec['pillar_label']) ?>" class="tab-pane fade rr-pane" id="tab-<?= $sectionId ?>" role="tabpanel">
                             <div class="rr-box">
                                 <div class="rr-box-head">
                                     <h5><?= ($index + 1) . '. ' . h($sec['pillar_label']) ?></h5>
@@ -629,7 +629,7 @@ try {
                         </div>
                     <?php endforeach; ?>
 
-                    <div class="tab-pane fade rr-pane" id="tab-docs" role="tabpanel">
+                    <div data-form-tab="Documents" class="tab-pane fade rr-pane" id="tab-docs" role="tabpanel">
                         <div class="table-responsive">
                             <table class="table table-bordered align-middle">
                                 <thead class="table-light">

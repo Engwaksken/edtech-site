@@ -269,7 +269,7 @@ $site_name = function_exists('get_setting')
       <!-- ── Core fields ── -->
       <div class="form-group full">
         <label>Cohort Name <span class="req">*</span></label>
-        <input type="text" name="name" id="f_name" class="form-control" required>
+        <input data-form-tab="Cohort" type="text" name="name" id="f_name" class="form-control" required>
       </div>
 
       <div class="form-group full">
@@ -284,7 +284,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Start Date</label>
-        <input type="date" name="start_date" id="f_start_date" class="form-control">
+        <input data-form-tab="Dates &amp; status" type="date" name="start_date" id="f_start_date" class="form-control">
       </div>
 
       <div class="form-group">
@@ -322,7 +322,7 @@ $site_name = function_exists('get_setting')
 
       <div class="form-group">
         <label>Cohort Image</label>
-        <input type="file" name="image" class="form-control" accept="image/*"
+        <input data-form-tab="Images" type="file" name="image" class="form-control" accept="image/*"
                onchange="previewImg(this,'prev_img')">
         <img id="prev_img" class="img-preview legacy-style-66253c00ea" alt="">
       </div>
@@ -337,7 +337,7 @@ $site_name = function_exists('get_setting')
       <!-- ════════════════════════════════════════
            SECTION BACKGROUND PANEL
       ════════════════════════════════════════ -->
-      <div class="bg-section-divider">
+      <div data-form-tab="Background" class="bg-section-divider">
         <span class="bsd-label"><span class="bsd-icon"><i class="fa fa-paint-brush"></i></span> Section Background</span>
       </div>
 

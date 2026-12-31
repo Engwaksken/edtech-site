@@ -81,13 +81,13 @@ show_flash('organisations');
         <div class="modal-body">
             <p class="ea-note" data-locked-note hidden>Name, website, focus and location come from this organisation's own page and are edited there.</p>
             <div class="form-grid form-grid-2">
-                <div class="form-group"><label for="o_name">Name <span class="req">*</span></label><input id="o_name" name="name" class="form-control" maxlength="190" required data-locked></div>
+                <div class="form-group"><label for="o_name">Name <span class="req">*</span></label><input data-form-tab="Organisation" id="o_name" name="name" class="form-control" maxlength="190" required data-locked></div>
                 <div class="form-group"><label for="o_type">Type <span class="req">*</span></label><select id="o_type" name="type" class="form-control" required><option value="">Select…</option>
                     <?php foreach (ECO_ORG_TYPES as $k => [$one]): ?><option value="<?= h($k) ?>"><?= h($one) ?></option><?php endforeach; ?></select></div>
                 <div class="form-group"><label for="o_website">Website</label><input id="o_website" type="url" name="website" class="form-control" maxlength="500" placeholder="https://" data-locked></div>
                 <div class="form-group"><label for="o_location">Location</label><input id="o_location" name="location" class="form-control" maxlength="190" data-locked></div>
                 <div class="form-group"><label for="o_focus">Focus areas</label><input id="o_focus" name="focus" class="form-control" maxlength="255" placeholder="e.g. Early learning, teacher training" data-locked></div>
-                <div class="form-group"><label for="o_email">Contact email</label><input id="o_email" type="email" name="email" class="form-control" maxlength="190"></div>
+                <div class="form-group"><label for="o_email">Contact email</label><input data-form-tab="Contact &amp; visibility" id="o_email" type="email" name="email" class="form-control" maxlength="190"></div>
                 <div class="form-group"><label for="o_phone">Contact phone</label><input id="o_phone" name="phone" class="form-control" maxlength="60"></div>
                 <div class="form-group"><label for="o_visibility">Visibility</label><select id="o_visibility" name="visibility" class="form-control"><option value="private">Private: signed-in ventures</option><option value="public">Public: everyone</option></select></div>
             </div>

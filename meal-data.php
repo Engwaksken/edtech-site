@@ -2203,7 +2203,7 @@ body > .meal-modal.open,
             <div class="form-grid-3">
               <div class="form-group">
                 <label>Entry Date <span style="color:red">*</span></label>
-                <input type="date" name="entry_date" class="form-control" required value="<?= date('Y-m-d') ?>">
+                <input data-form-tab="Learner" type="date" name="entry_date" class="form-control" required value="<?= date('Y-m-d') ?>">
               </div>
               <div class="form-group">
                 <label>Learner Number (Unique ID) <span style="color:red">*</span></label>
@@ -2240,7 +2240,7 @@ body > .meal-modal.open,
               </div>
               <div class="form-group">
                 <label>Specific Location (District/Village)</label>
-                <input type="text" name="specific_location" class="form-control" placeholder="Kampala / Kiira">
+                <input data-form-tab="Location &amp; background" type="text" name="specific_location" class="form-control" placeholder="Kampala / Kiira">
               </div>
               <div class="form-group">
                 <label>Urban/Rural</label>
@@ -2303,7 +2303,7 @@ body > .meal-modal.open,
               </div>
               <div class="form-group">
                 <label>Education Level</label>
-                <select name="education_level" class="form-control">
+                <select data-form-tab="Education &amp; outcomes" name="education_level" class="form-control">
                   <option value="">Select</option>
                   <option>Primary</option>
                   <option>Secondary</option>
@@ -2338,7 +2338,7 @@ body > .meal-modal.open,
               </div>
               <div class="form-group">
                 <label>YIW (Youth In Work) Before</label>
-                <select name="working_at_entry" class="form-control">
+                <select data-form-tab="Work" name="working_at_entry" class="form-control">
                   <option value="">Select</option>
                   <option value="Self-employment">Self-employment</option>
                   <option value="Wage employment">Wage employment</option>

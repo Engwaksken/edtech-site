@@ -137,15 +137,15 @@ show_flash('schools');
     <form method="POST" action="includes/process-schools.php">
         <input type="hidden" name="action" value="save"><input type="hidden" name="id">
         <div class="modal-body"><div class="form-grid form-grid-2">
-            <div class="form-group"><label for="s_name">Name <span class="req">*</span></label><input id="s_name" name="name" class="form-control" maxlength="190" required></div>
+            <div class="form-group"><label for="s_name">Name <span class="req">*</span></label><input data-form-tab="School" id="s_name" name="name" class="form-control" maxlength="190" required></div>
             <div class="form-group"><label for="s_code">Official code</label><input id="s_code" name="code" class="form-control" maxlength="60"></div>
             <div class="form-group"><label for="s_level">Level <span class="req">*</span></label><select id="s_level" name="level" class="form-control" required><option value="">Select…</option><?php foreach (ECO_SCHOOL_LEVELS as $k => $l): ?><option value="<?= h($k) ?>"><?= h($l) ?></option><?php endforeach; ?></select></div>
             <div class="form-group"><label for="s_own">Ownership</label><select id="s_own" name="ownership" class="form-control"><option value="">Not known</option><?php foreach (ECO_SCHOOL_OWNERSHIP as $k => $l): ?><option value="<?= h($k) ?>"><?= h($l) ?></option><?php endforeach; ?></select></div>
-            <div class="form-group"><label for="s_district">District <span class="req">*</span></label><select id="s_district" name="district" class="form-control" required><option value="">Select…</option><?php foreach ($districts as $d): ?><option value="<?= h($d['name']) ?>"><?= h($d['name']) ?></option><?php endforeach; ?></select></div>
+            <div class="form-group"><label for="s_district">District <span class="req">*</span></label><select data-form-tab="Location" id="s_district" name="district" class="form-control" required><option value="">Select…</option><?php foreach ($districts as $d): ?><option value="<?= h($d['name']) ?>"><?= h($d['name']) ?></option><?php endforeach; ?></select></div>
             <div class="form-group"><label for="s_sub">Sub-county</label><input id="s_sub" name="sub_county" class="form-control" maxlength="120"></div>
             <div class="form-group"><label for="s_lat">Latitude</label><input id="s_lat" type="number" step="0.000001" min="-1.6" max="4.4" name="latitude" class="form-control"></div>
             <div class="form-group"><label for="s_lng">Longitude</label><input id="s_lng" type="number" step="0.000001" min="29.4" max="35.2" name="longitude" class="form-control"></div>
-            <div class="form-group"><label for="s_src">Data source <span class="req">*</span></label><input id="s_src" name="data_source" class="form-control" maxlength="255" required></div>
+            <div class="form-group"><label for="s_src">Data source <span class="req">*</span></label><input data-form-tab="Source" id="s_src" name="data_source" class="form-control" maxlength="255" required></div>
             <div class="form-group"><label for="s_year">Data year <span class="req">*</span></label><input id="s_year" type="number" name="data_year" class="form-control" min="1990" max="<?= (int)date('Y') + 1 ?>" required></div>
         </div></div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary" data-ea-close>Cancel</button><button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button></div>
